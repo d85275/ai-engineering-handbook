@@ -1,0 +1,42 @@
+site_name: AI Engineering for Software Engineers
+site_description: A practical handbook for software engineers using AI agents
+site_url: https://d85275.github.io/ai-engineering-handbook/
+repo_url: https://github.com/d85275/ai-engineering-handbook
+repo_name: d85275/ai-engineering-handbook
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+plugins:
+  - search
+nav:
+  - Home: index.md
+  - Harness engineering:
+      - Lesson 1 - Agent architecture: harness-engineering/01-agent-architecture.md
+      - Lesson 2 - Context engineering: harness-engineering/02-context-engineering.md

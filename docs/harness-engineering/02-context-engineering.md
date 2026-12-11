@@ -4,7 +4,7 @@
 
 Recommended study time: 30–40 minutes, plus exercises. Prerequisite: Lesson 1.
 
-Context engineering is the discipline of making useful, accurate information available to a model at the appropriate moment. For a coding agent, the challenge is not merely writing a better prompt; it is designing how knowledge is discovered, selected, stored, transferred, refreshed and measured. This lesson applies those ideas to ordinary software development, without requiring an AI-powered product.
+Context engineering is the discipline of making useful, accurate information available to a model at the appropriate moment. For a coding agent, the challenge is not merely writing a better prompt; it is designing how knowledge is discovered, selected, stored, transferred, refreshed and measured. This lesson applies those ideas to ordinary software development, without requiring an AI-powered product. Building on [Lesson 1](01-agent-architecture.md), we distinguish the context management already supplied by an agent runtime from the additional context engineering that a team can design around it.
 
 ## 1. Prompt engineering versus context engineering
 
@@ -12,7 +12,7 @@ Context engineering is the discipline of making useful, accurate information ava
 |---|---|---|
 | Prompt engineering | How to express instructions | Explain a bug-fixing objective clearly |
 | Context engineering | What information is supplied to each model request | Retrieve relevant requirements, source files and tests |
-| Harness engineering | The runtime and controls that support task execution | Provide file tools, hooks and verification capabilities |
+| Harness engineering | Design and improve the overall agent execution environment, including context management | Combine tools, project knowledge, workflow guidance, controls and evaluation |
 
 Context includes instructions, tool definitions, conversation history, retrieved documents and tool outputs. It is finite and can grow during a long task. A model's ability to use information may degrade as input grows; a large context window does not establish that every included document is useful. [Source: Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
 
@@ -28,6 +28,36 @@ flowchart TD
  M --> T[Runtime executes permitted action]
  T --> E
 ```
+
+### Built-in context management versus custom context engineering
+
+A coding agent such as Claude Code already gathers information using tools, supplies context to the model and manages the finite context window. It also provides mechanisms for persistent instructions, memory and subagent isolation. The model decides which information to retrieve during execution; the runtime carries out permitted requests and assembles the resulting context. Engineers do not need to build a separate context-management system merely to use these capabilities. See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works), [Memory](https://code.claude.com/docs/en/memory), [Context window](https://code.claude.com/docs/en/context-window) and [Subagents](https://code.claude.com/docs/en/sub-agents).
+
+| Context concern | Existing runtime capability | Possible team customisation |
+|---|---|---|
+| Discovery and retrieval | Model requests file searches and reads through tools | Document repository navigation and important sources of truth |
+| Persistent knowledge | Supports project instructions and auto memory | Maintain concise project guidance, architecture and decision records |
+| Compression | Supports context compaction | Preserve critical decisions, constraints and progress in durable records |
+| Isolation | Supports subagents with separate context windows | Define specialised roles and scope their tasks and capabilities |
+| Freshness | Agent can inspect current source and other accessible evidence | Define when critical claims must be revalidated; add checks where enforcement is needed |
+| Measurement | Exposes context and usage information and optional telemetry | Attribute resource usage to tasks and evaluate correctness, rework and cost |
+
+These customisations are examples, not prerequisites. Support and defaults vary by runtime and version. Memory and summaries are not guarantees of accuracy, and instructions alone do not enforce a revalidation policy. See [Monitoring](https://code.claude.com/docs/en/monitoring-usage).
+
+```mermaid
+flowchart TD
+ A[Team context engineering] --> B[Knowledge structure and maintenance]
+ A --> C[Task-specific guidance and evaluation]
+ B --> D[Built-in context management]
+ C --> D
+ D --> E[Model request]
+ E --> F[Requested tools and execution results]
+ F --> D
+```
+
+**Three levels of responsibility:** the runtime manages context assembly and compaction; custom configuration provides project-specific instructions and capabilities; engineering design determines what knowledge should exist, when it should be retrieved, how it should stay current and how its effectiveness should be measured. These are conceptual responsibilities, not a claim about internal implementation boundaries.
+
+For example, an engineer can ask an unmodified coding agent to investigate a checkout defect, and the agent can search the code and read failing tests. A team might improve that experience by maintaining a short architecture guide, recording API contracts and providing a consistent handoff format for larger tasks. This is context engineering without replacing the built-in runtime. Add such mechanisms when they solve a real problem, not simply because they are available.
 
 ## 2. A design-pattern vocabulary
 
@@ -148,7 +178,7 @@ Suggested illustrative metadata:
 
 ```yaml
 claim: PricingService owns discount calculation
-source: src/pricing/PricingService.kt
+source: src/pricing/discount-service  # illustrative source path
 verified_revision: example-commit-id
 status: verified_at_revision
 recheck_when:
@@ -209,7 +239,21 @@ Formula: tokens per successful task = total tokens consumed across successful an
 
 An ablation experiment removes or changes one context component and compares results. Try a shorter project overview or a different retrieval policy, keeping required constraints intact. Token count is observable; the usefulness of a particular context fragment requires an outcome-based experiment or careful qualitative analysis.
 
-## 6. Practical exercises
+## 6. Common context engineering anti-patterns
+
+| Anti-pattern | Why it can fail | Better approach |
+|---|---|---|
+| Context dumping | Unrelated documents consume context and may obscure useful evidence | Start with essential constraints; retrieve relevant details on demand |
+| Over-compression | Summaries can omit important requirements, exceptions or unresolved issues | Preserve critical facts and links to original evidence |
+| Stale context | Previously correct notes may no longer reflect the implementation | Record provenance and revalidate important claims |
+| Over-isolation | Workers may miss shared contracts or repeat discovery | Give each worker sufficient task context and access to necessary shared knowledge |
+| Excessive documentation | Duplicated or unowned knowledge can drift | Maintain concise, authoritative documents with clear ownership |
+| Premature optimisation | Fewer tokens may coincide with more failures or rework | Compare correctness, cost and interventions on representative tasks |
+| Reinventing built-in capabilities | Extra infrastructure can increase maintenance without improving outcomes | Start with the existing runtime; extend it when observed gaps justify doing so |
+
+These are engineering recommendations, not measured rankings of failure causes. The trade-offs follow from the retrieval, compression and isolation strategies discussed in [Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) and the repository knowledge practices described in [Harness engineering](https://openai.com/index/harness-engineering/).
+
+## 7. Practical exercises
 
 **Exercise A — Selective loading.** In a disposable repository, create a short entry point, two specialised architecture documents and a small coding task. Ask an agent to inspect and implement the task. Observe which documents it retrieves and whether the acceptance tests pass. Repeat with both architecture documents loaded initially.
 
@@ -217,7 +261,7 @@ An ablation experiment removes or changes one context component and compares res
 
 **Exercise C — Measurement.** Record initial context footprint and cumulative token usage where available. Compare the two loading strategies over several repeated tasks using the same model and settings. Record task correctness, cost and rework before drawing conclusions.
 
-## 7. Check your understanding
+## 8. Check your understanding
 
 1. Why is context scoping different from progressive disclosure?
 
@@ -233,7 +277,7 @@ An ablation experiment removes or changes one context component and compares res
 
 ## Key takeaways
 
-Provide the right information at the right time. Preserve reusable discoveries with provenance, keep critical claims verifiable and separate task-specific context when useful. Start simple: more documentation, more subagents and more complex retrieval do not inherently improve outcomes. Measure quality and cost together before adopting a more complex context architecture.
+Provide the right information at the right time. Preserve reusable discoveries with provenance, keep critical claims verifiable and separate task-specific context when useful. Start simple: more documentation, more subagents and more complex retrieval do not inherently improve outcomes. Measure quality and cost together before adopting a more complex context architecture. Understand the runtime's existing capabilities before introducing custom context management; customise only where there is a meaningful engineering gap.
 
 ## Further reading
 

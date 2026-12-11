@@ -8,7 +8,28 @@ An AI coding agent is more than a language model. To use one effectively, engine
 
 ## 1. What is an AI agent harness?
 
-An **agent harness** is the software layer surrounding a language model that enables it to carry out a task as an agent. It assembles the context for model requests, exposes available tools, handles requested actions, applies execution controls and feeds results back into the next model call. Claude Code is one concrete example of this surrounding layer. [Source: How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works).
+An **agent harness** is the software orchestration layer that enables a language model to operate as an agent by managing its execution loop, context, tool interactions and execution controls.
+
+The harness coordinates model requests and actions; it can invoke external tools or services rather than implementing all capabilities itself. Claude Code is one concrete example. Anthropic describes the harness in its Claude Code documentation as the surrounding layer responsible for tools and context, and in its evaluation article as the system that processes inputs, coordinates tool calls and returns results. [Sources: How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) · [Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents).
+
+### Harness, runtime and behavioural definitions
+
+Separate the definition of intended behaviour from its execution. A configuration can select models, define agents, supply instructions, describe workflows and register lifecycle callbacks. The runtime implements the agentic loop, invokes models, manages execution state and dispatches tool requests and callbacks. The model reasons over its supplied context and dynamically chooses actions. A workflow specification does not necessarily enforce its own steps; the runtime or an orchestration layer must implement any required transition guards.
+
+The runtime is central to the harness, but the terms are sometimes used interchangeably. Do not interpret the harness as merely a collection of configuration files, or assume that every tool, session store or security mechanism must be implemented inside it. For example, Anthropic's Managed Agents architecture separates session storage, the harness loop and the sandbox behind distinct interfaces. [Source: Scaling Managed Agents](https://www.anthropic.com/research/managed-agents).
+
+| Architectural concern | Responsibility | Example |
+|---|---|---|
+| Runtime | Execute and manage the agentic loop | Invoke the model, route tool requests, dispatch events and handle termination |
+| Configuration | Define and customise behaviour | Model selection, agent definitions, instructions and hook registration |
+| Capabilities | Make actions, knowledge and delegation available | File tools, shell commands, MCP integrations, skills and subagents |
+| Context management | Select, assemble and maintain information for model requests | Relevant project guidance, tool results and compaction |
+| Execution controls | Govern authorised actions and enforce applicable conditions | Permissions, sandbox boundaries and delivery checks |
+| Observability | Provide evidence about execution and outcomes | Traces, resource usage, test results and evaluations |
+
+These are architectural concerns, not a formal industry-standard formula or a list of mutually exclusive software modules. For example, an MCP connection can be configured by a team, expose a capability and be invoked through runtime-controlled permissions. The MCP server may run independently of the harness.
+
+**Mental model:** the harness orchestrates; configuration defines intended behaviour; the runtime executes the loop and applicable controls; the model reasons and requests actions; tools act on the environment. The agent is the model and harness operating together.
 
 **Harness engineering** is the practice of designing, configuring and improving that environment so agents can perform useful work within appropriate boundaries. It can involve building a runtime from scratch, but most software engineers can start by configuring an existing coding agent, improving repository documentation, providing test commands and defining safe workflows.
 
@@ -45,38 +66,57 @@ OpenAI's published Codex engineering experiment provides a practical example: th
 |---|---|---|
 | Model (LLM) | Generates responses and requests actions from the supplied context | Reasoning engine |
 | Agent | Pursues an objective through model calls and actions | Goal-directed worker |
-| Harness | Runs the agent loop, exposes tools and manages execution | Application runtime and infrastructure |
+| Harness | Orchestrates model execution, context and tool interactions under applicable controls | Application orchestration layer |
+| Agent runtime | Implements and runs the agentic loop, manages execution state and dispatches actions | Execution engine |
+| Harness configuration | Defines or customises behaviour through supported settings, instructions and callbacks | Application configuration and extension registration |
 | Session | Logical scope for conversation, working context and execution state | Stateful execution scope |
 | Tool | Capability the model can request | Callable function or API |
 | Workflow | Organisation of engineering tasks and their dependencies | Process orchestration |
 
 These are conceptual distinctions, not a claim that every product uses the same internal classes or terminology. In particular, an agent is not a second model sitting beside the first; it is the model operating as part of a task-solving system. A runtime is not necessarily a virtual machine or an isolated security boundary. See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) and [Building effective agents](https://www.anthropic.com/research/building-effective-agents).
 
+**Conceptual architecture — the model, harness and execution environment**
+
 ```mermaid
 flowchart TD
- U[Developer objective] --> H[Harness runtime]
- H --> S[Session context]
- S --> M[Language model]
- M --> H
- H --> T[Tools and execution environment]
- T --> H
- H --> V[Verified result or reported limitations]
+ U["Developer objective"] --> R
+ C["Configuration and extensions: models, instructions, hooks, policies"] --> R
+ subgraph H["Agent harness: orchestration"]
+  R["Agent runtime: execution loop and event dispatch"]
+  R <--> X["Context management and execution controls"]
+ end
+ R <--> S["Session state and history"]
+ R -->|Model request| M["Language model"]
+ M -->|Response or action request| R
+ R -->|Authorised request| T["Tools and execution environment"]
+ T -->|Result or failure| R
+ R --> V["Outcome and verification evidence"]
+ R --> O["Observability and evaluation"]
 ```
+
+The diagram illustrates responsibilities and information flow, not mandatory deployment boundaries. Configuration and connected services may be implemented inside or outside the runtime. The model does not directly execute the tool; the harness coordinates execution.
 
 ## 4. The agentic loop
 
 Suppose a developer asks an agent to fix a failing shopping-cart test. The model can request the relevant source files; the harness runs the file tools, returns the results, and invokes the model again. The agent can then propose an edit, run the test, inspect a failure and retry. Claude Code describes its loop in terms of gathering context, acting and checking results. [Source: agentic loop](https://code.claude.com/docs/en/how-claude-code-works).
 
+**Runtime agentic loop — model decisions and software execution**
+
 ```mermaid
 flowchart TD
- A[Receive task] --> B[Gather context]
- B --> C[Choose and request action]
- C --> D[Runtime executes permitted tool]
- D --> E[Observe results]
- E --> F{Acceptance criteria met?}
- F -->|No| B
- F -->|Yes| G[Report result and evidence]
+ A["Receive task"] --> B["Runtime assembles context"]
+ B --> C["Invoke model"]
+ C --> D{"Model response"}
+ D -->|Tool request| E["Runtime evaluates permissions and applicable hooks"]
+ E --> F["Execute authorised request or return denial"]
+ F --> G["Return result or error and update context"]
+ G --> H{"Continue within runtime limits?"}
+ H -->|Yes| B
+ H -->|No| I["Stop and report state or limitations"]
+ D -->|Final response| I
 ```
+
+The model determines which action to request next; the runtime defines how that request is processed. Termination does not by itself establish that the acceptance criteria have been met. The team may require additional verification gates before delivery.
 
 Conceptual language-neutral pseudocode (not an actual vendor implementation):
 
@@ -86,7 +126,7 @@ while budget remains:
     if response is final:
         break
     for request in response.tool_calls:
-        result = harness.execute_authorized(request)
+        result = runtime.execute_authorized(request)
         context.add(result)
 ```
 
@@ -117,16 +157,30 @@ First-party and third-party describe who supplies a harness relative to the mode
 
 Harness development means implementing the underlying agent runtime; harness configuration means adapting an existing runtime through supported settings and instructions; harness extension means adding reusable capabilities or behaviours to that runtime. These categories overlap and are useful teaching labels rather than an official taxonomy. Think of a web application framework: it already handles requests, routing and lifecycle management. Developers extend it with middleware, authentication, validation and error-handling policies instead of rebuilding the framework. Likewise, custom instructions, skills and hooks extend the existing agent loop. See [Claude Code extensibility](https://code.claude.com/docs/en/features-overview) and [OpenAI's harness engineering case study](https://openai.com/index/harness-engineering/).
 
+**Conceptual architecture — customising a first-party harness**
+
 ```mermaid
 flowchart TD
- A[Team workflow and custom configuration] --> B[Built-in agent runtime]
- B --> C[Language model]
- B --> D[Authorised tools and environment]
- C --> B
- D --> B
+ W["Team engineering workflow and requirements"] --> C["Custom configuration and third-party extensions"]
+ C --> R
+ subgraph H["Claude Code: first-party harness"]
+  R["Shared agent runtime capabilities"]
+  subgraph A["Session A"]
+   A1["Main agent context"]
+   A1 <--> A2["Optional subagent context"]
+  end
+  subgraph B["Session B"]
+   B1["Main agent context"]
+   B1 <--> B2["Optional subagent context"]
+  end
+  R <--> A1
+  R <--> B1
+ end
+ R <--> M["Configured Claude model or models"]
+ R <--> T["Authorised tools and execution environment"]
 ```
 
-A conceptual architecture showing custom configuration on top of a built-in runtime, not the internal implementation of a specific product.
+This conceptual view combines the first-party harness, team-specific configuration, sessions and optional delegated agents. Sessions and subagents have logical context scopes; the diagram does not assert that they share one process, have isolated filesystems or use identical models. See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) and [Subagents](https://code.claude.com/docs/en/sub-agents).
 
 ## 7. Capabilities and controls
 
@@ -189,6 +243,8 @@ For example, a hook can log tool failures or check test evidence before an autho
 
 For a nontrivial feature, a useful starting workflow is understand requirements, investigate the code, implement, test, review and deliver. Define the required outcomes and identify checkpoints where a reliable control is necessary. Prefer simple permissions for straightforward authorisation, hooks for event-driven checks and genuine isolation for security boundaries. Do not add a callback to every step just because the runtime supports one.
 
+The engineering workflow is not the agentic loop. Each engineering phase can require many model requests and tool calls. The runtime supplies the underlying loop; the team defines the desired phases and outcomes, and implements explicit orchestration or controls when particular transitions must be enforced.
+
 Anthropic distinguishes predefined workflows from agents that dynamically choose their actions, and recommends simplicity where appropriate. OpenAI's published agent-first development experiment also illustrates investment in repository legibility and feedback mechanisms. Neither source establishes one universally optimal workflow. [Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [Harness engineering](https://openai.com/index/harness-engineering/).
 
 ### Error handling and recovery
@@ -223,17 +279,21 @@ In a disposable repository, create a small function and a failing test. Ask a co
 
 **Check your understanding:** (1) Who actually runs a Bash tool? (2) Does a subagent's context isolate its filesystem? (3) Should an automatic commit be triggered by every file edit? (4) Which mechanism should enforce a protected remote branch?
 
-**Answer guide:** (1) The harness executes the requested tool. (2) Not by itself. (3) No; an edit is not evidence of completion. (4) Enforce it on the server, with local permissions and validation as additional controls.
+**Answer guide:** (1) The harness runtime coordinates execution of the requested tool. (2) Not by itself. (3) No; an edit is not evidence of completion. (4) Enforce it on the server, with local permissions and validation as additional controls.
 
 ## Key takeaways
 
-An agent combines model reasoning with a runtime capable of taking actions. Harness engineering is designing the environment, capabilities, controls and verification that support successful execution. Give the agent clear outcomes and sufficient autonomy, but enforce critical boundaries independently of its judgement.
+An agent combines model reasoning with harness orchestration. The runtime implements the agentic loop; configuration and extensions customise its behaviour. Context management, capabilities, controls and observability are architectural concerns, not a rigid formula for the harness. Harness engineering is designing and evaluating the environment that supports successful execution. Give the agent clear outcomes and sufficient autonomy, but enforce critical boundaries independently of its judgement.
 
 ## Further reading
 
 - [Anthropic — Building effective agents](https://www.anthropic.com/research/building-effective-agents) (architectural guidance; December 2024)
 
 - [Claude Code — How it works](https://code.claude.com/docs/en/how-claude-code-works)
+
+- [Anthropic — Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) (January 2026)
+
+- [Anthropic — Scaling Managed Agents](https://www.anthropic.com/research/managed-agents) (April 2026)
 
 - [Claude Code — Subagents](https://code.claude.com/docs/en/sub-agents)
 

@@ -16,18 +16,24 @@ Think of an LLM as a reasoning component in an application. The surrounding infr
 
 ## 2. Why is harness engineering important?
 
-Imagine two coding agents using the same model to fix a failing checkout test. One can only suggest a patch in text. The other can inspect the repository, edit files within its authorised scope, run the failing test and inspect the results. The underlying model can be identical; what it can accomplish differs because of the environment it operates in.
+Imagine two developers using Claude Code with the same model to fix a failing checkout test. Both already have a built-in agent runtime that can inspect the repository, investigate failures, edit authorised files and rerun tests. One developer relies on the default configuration and manually describes the desired process. The other uses a customised configuration with reusable project knowledge, debugging procedures, specialised reviewers, permission policies and event-driven checks. Both can solve the problem; their working practices, verification standards and recovery policies may differ. [Source: How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works).
 
-| Engineering concern | Minimal environment | Task-appropriate harness |
+| Engineering concern | Prompt-focused use of default runtime | Customised runtime environment |
 |---|---|---|
-| Context | Developer supplies snippets manually | Retrieve relevant requirements and code |
-| Actions | Suggest changes | Inspect and modify authorised files |
-| Verification | Report a proposed fix | Run tests and return evidence |
-| Safety | Rely on instructions | Apply permissions and enforced boundaries |
-| Repeatability | Re-explain procedures for each task | Provide reusable conventions and procedures |
-| Efficiency | Repeat investigation without measurement | Reuse verified knowledge and measure outcomes |
+| Context | Supply task details manually; runtime retrieves code | Provide reusable project knowledge and scoped context |
+| Workflow | Model selects its approach | Establish shared procedures and completion criteria |
+| Verification | Model chooses which tests to run | Define required checks and enforce appropriate quality gates |
+| Safety | Built-in authorisation controls | Configure team-specific policies and external safeguards |
+| Recovery | Model investigates and retries failures | Add retry budgets, monitoring and escalation where needed |
+| Lifecycle | Built-in events and execution management | Register handlers that react to relevant events |
 
 This comparison is illustrative, not a benchmark. A more elaborate harness is not necessarily better: unnecessary tools, instructions and coordination can add cost, latency and failure modes. Start with the simplest environment that supports the task, then improve it when observed failures reveal missing capabilities. [Source: Anthropic, Building effective agents](https://www.anthropic.com/research/building-effective-agents).
+
+### Prompt engineering, context engineering and harness engineering
+
+Prompt engineering improves the instructions given to the model. Context engineering selects and manages the information available to it. Capability engineering determines what it can do; workflow engineering establishes how tasks should progress; control and safety mechanisms define what is permitted or enforced. Harness engineering brings these concerns together and evaluates their combined effectiveness. These are useful teaching distinctions, not mutually exclusive or formally standardised categories.
+
+For example, a developer can manually prompt an agent to investigate a defect, follow project conventions, run tests and request review. A team can instead encode much of this guidance in reusable instructions, skills and specialised agents, and enforce selected conditions using hooks, permissions or CI. A short task prompt can then be sufficient. Both approaches still use the built-in harness; customisation reduces repeated manual instructions rather than creating agency from nothing.
 
 OpenAI's published Codex engineering experiment provides a practical example: the team identified missing tools and poorly specified environments as obstacles, then invested in making repository knowledge, application behaviour and verification accessible to agents. This is a case study rather than evidence that any particular configuration will work for every team. [Source: OpenAI, Harness engineering](https://openai.com/index/harness-engineering/).
 
@@ -72,17 +78,16 @@ flowchart TD
  F -->|Yes| G[Report result and evidence]
 ```
 
-Conceptual Kotlin-like pseudocode (not an actual vendor implementation):
+Conceptual language-neutral pseudocode (not an actual vendor implementation):
 
-```kotlin
-while (withinBudget()) {
-    val response = model.generate(context)
-    if (response.isFinal) break
-    for (request in response.toolCalls) {
-        val result = harness.executeAuthorized(request)
+```text
+while budget remains:
+    response = model.generate(context)
+    if response is final:
+        break
+    for request in response.tool_calls:
+        result = harness.execute_authorized(request)
         context.add(result)
-    }
-}
 ```
 
 The runtime may stop for other reasons, including an error, a resource limit or human intervention. A final answer is not proof of success: the engineering workflow needs appropriate verification.
@@ -108,9 +113,20 @@ Separate contexts are useful for specialised work, but they do not automatically
 
 ## 6. First-party and third-party harnesses
 
-A first-party harness is supplied by the underlying model provider; a third-party harness is supplied by a different party. For example, Claude Code using Claude is a first-party combination. A custom runtime calling the Claude API is a third-party combination. These labels are relational, not quality rankings.
+First-party and third-party describe who supplies a harness relative to the model provider, not its quality. Claude Code using Claude is a first-party combination. An independently developed runtime calling the Claude API is a standalone third-party harness. A plugin developed by another party for Claude Code is a third-party extension, but it still relies on the first-party runtime.
 
-A custom configuration built on top of an existing coding agent is different from building a replacement runtime. Project instructions, skills and hooks customise the existing harness; a standalone runtime would implement the model–tool loop itself. See [Claude Code extensibility](https://code.claude.com/docs/en/features-overview) and [OpenAI's harness engineering case study](https://openai.com/index/harness-engineering/).
+Harness development means implementing the underlying agent runtime; harness configuration means adapting an existing runtime through supported settings and instructions; harness extension means adding reusable capabilities or behaviours to that runtime. These categories overlap and are useful teaching labels rather than an official taxonomy. Think of a web application framework: it already handles requests, routing and lifecycle management. Developers extend it with middleware, authentication, validation and error-handling policies instead of rebuilding the framework. Likewise, custom instructions, skills and hooks extend the existing agent loop. See [Claude Code extensibility](https://code.claude.com/docs/en/features-overview) and [OpenAI's harness engineering case study](https://openai.com/index/harness-engineering/).
+
+```mermaid
+flowchart TD
+ A[Team workflow and custom configuration] --> B[Built-in agent runtime]
+ B --> C[Language model]
+ B --> D[Authorised tools and environment]
+ C --> B
+ D --> B
+```
+
+A conceptual architecture showing custom configuration on top of a built-in runtime, not the internal implementation of a specific product.
 
 ## 7. Capabilities and controls
 
@@ -163,11 +179,43 @@ flowchart TD
 
 Example policy: allow ordinary Git inspection, require approval for remote pushes, and reject pushes to protected branches. A dynamic hook can inspect the destination and test state, but command-text matching alone is not a security boundary. Use server-side branch protection for critical remote restrictions. A command executed directly by a hook runs under the hook's execution privileges rather than the agent's ordinary tool permission path. Treat hook code as trusted software. [Sources: hook reference](https://code.claude.com/docs/en/hooks) and [GitHub protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches).
 
+### Runtime lifecycle events versus workflow states
+
+Claude Code emits lifecycle events such as SessionStart, PreToolUse, PostToolUse, SubagentStop and Stop. Hooks react to events supplied by the runtime. A team-defined phase such as investigation complete or review approved is different: the runtime does not automatically emit an event for every custom workflow state. Represent those states explicitly if a policy depends on them, then connect state transitions to supported events or an orchestration layer. TaskCompleted refers to the runtime's task lifecycle, not arbitrary tickets stored in documentation. [Source: Hooks reference](https://code.claude.com/docs/en/hooks).
+
+For example, a hook can log tool failures or check test evidence before an authorised delivery action. Instructions such as “always test before pushing” guide the model; they do not guarantee compliance. Enforce specific invariants through correctly implemented controls, and use server-side required checks or branch protection for critical delivery restrictions.
+
 ## 9. Design the workflow before the controls
 
 For a nontrivial feature, a useful starting workflow is understand requirements, investigate the code, implement, test, review and deliver. Define the required outcomes and identify checkpoints where a reliable control is necessary. Prefer simple permissions for straightforward authorisation, hooks for event-driven checks and genuine isolation for security boundaries. Do not add a callback to every step just because the runtime supports one.
 
 Anthropic distinguishes predefined workflows from agents that dynamically choose their actions, and recommends simplicity where appropriate. OpenAI's published agent-first development experiment also illustrates investment in repository legibility and feedback mechanisms. Neither source establishes one universally optimal workflow. [Building effective agents](https://www.anthropic.com/research/building-effective-agents) · [Harness engineering](https://openai.com/index/harness-engineering/).
+
+### Error handling and recovery
+
+The built-in agent loop can already investigate a failed build or test, correct code and try again. Custom error handling is not needed merely to make that possible. It becomes valuable when the team needs explicit recovery limits, consistent failure classification, reliable monitoring, checkpoints or human escalation.
+
+| Failure | Built-in capability | Possible custom policy |
+|---|---|---|
+| Compilation or test failure | Model reads errors and attempts a fix | Bound retries; require test evidence before delivery |
+| Repeated failures | Model may choose another approach | Track attempts and escalate after a defined limit |
+| Transient network error | Runtime or model may retry | Bounded backoff for safe, idempotent operations |
+| Permission denial | Runtime enforces applicable policy | Stop or seek authorised human intervention; never bypass policy |
+| Runtime/API failure | Runtime reports or handles the error | Persist progress and trigger an external recovery path |
+
+```mermaid
+flowchart TD
+ A[Run verification] --> B{Successful?}
+ B -->|Yes| C[Continue]
+ B -->|No| D{Recoverable and within budget?}
+ D -->|Yes| E[Investigate or retry safely]
+ E --> A
+ D -->|No| F[Save progress and escalate]
+```
+
+Use deterministic recovery for predictable failures, and model reasoning when diagnosis requires understanding code or requirements. Claude Code exposes failure-related events including PostToolUseFailure and StopFailure, but event semantics differ: a hook cannot automatically resume every failed model turn. A reliable retry budget or state machine may require persistent counters, wrapper code or an orchestrator. [Source: Hooks reference](https://code.claude.com/docs/en/hooks).
+
+Standardise required outcomes and safeguards, not every investigative action. Do not reimplement built-in capabilities without evidence of a gap.
 
 ## 10. Practical exercise
 

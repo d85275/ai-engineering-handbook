@@ -6,7 +6,7 @@ Recommended study time: 30–40 minutes, plus exercises. Prerequisite: Lesson 1.
 
 Context engineering is the discipline of making useful, accurate information available to a model at the appropriate moment. For a coding agent, the challenge is not merely writing a better prompt; it is designing how knowledge is discovered, selected, stored, transferred, refreshed and measured. This lesson applies those ideas to ordinary software development, without requiring an AI-powered product. Building on [Lesson 1](01-agent-architecture.md), we distinguish the context management already supplied by an agent runtime from the additional context engineering that a team can design around it.
 
-## 1. Prompt engineering versus context engineering
+## 1. Prompt engineering, context engineering and harness engineering
 
 | Discipline | Primary concern | Example |
 |---|---|---|
@@ -18,6 +18,34 @@ Context includes instructions, tool definitions, conversation history, retrieved
 
 Think of a new engineer working on a checkout bug. Giving them no architecture information risks incorrect assumptions; handing them an entire organisation's documentation wastes attention. A useful starting package is the current ticket, relevant architecture and acceptance criteria, together with a way to retrieve additional evidence.
 
+The three disciplines overlap. Prompt engineering improves instructions; context engineering manages the broader information available to the model, including those instructions. Harness engineering designs the environment that supports both, along with capabilities, workflow, controls and evaluation.
+
+**Diagram 1 — How the three disciplines relate**
+
+```mermaid
+flowchart TD
+ subgraph H["Harness engineering — overall execution environment"]
+  direction TB
+  subgraph CE["Context engineering — curate model input"]
+   P["Prompt engineering: task instructions"] --> C["Assembled context"]
+   K["Selected project knowledge and source code"] --> C
+   R["Relevant history and tool results"] --> C
+   D["Available tool definitions"] --> C
+  end
+  C --> M["Language model"]
+  M --> T["Runtime: tools, hooks and permissions"]
+  T --> R
+ end
+```
+
+This is a conceptual relationship between responsibilities, not a strict taxonomy or a literal implementation diagram. Prompt engineering can also be performed independently of harness development.
+
+### How context evolves during the agentic loop
+
+Context changes as the agent investigates and acts. A tool result can supply new evidence for the next request. The runtime manages the context passed to the model, while the team's context engineering choices influence which knowledge is available and retained.
+
+**Diagram 2 — Context evolution during execution**
+
 ```mermaid
 flowchart TD
  A[Project rules and task objective] --> C[Current model context]
@@ -28,6 +56,8 @@ flowchart TD
  M --> T[Runtime executes permitted action]
  T --> E
 ```
+
+The feedback arrow represents new execution results becoming available for subsequent model requests; it does not imply that every previous result must be retained. See [Anthropic's context engineering discussion](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
 
 ### Built-in context management versus custom context engineering
 
@@ -44,6 +74,8 @@ A coding agent such as Claude Code already gathers information using tools, supp
 
 These customisations are examples, not prerequisites. Support and defaults vary by runtime and version. Memory and summaries are not guarantees of accuracy, and instructions alone do not enforce a revalidation policy. See [Monitoring](https://code.claude.com/docs/en/monitoring-usage).
 
+**Diagram 3 — Team context design and the existing runtime**
+
 ```mermaid
 flowchart TD
  A[Team context engineering] --> B[Knowledge structure and maintenance]
@@ -59,48 +91,82 @@ flowchart TD
 
 For example, an engineer can ask an unmodified coding agent to investigate a checkout defect, and the agent can search the code and read failing tests. A team might improve that experience by maintaining a short architecture guide, recording API contracts and providing a consistent handoff format for larger tasks. This is context engineering without replacing the built-in runtime. Add such mechanisms when they solve a real problem, not simply because they are available.
 
-## 2. A design-pattern vocabulary
+## 2. Context engineering strategies and common design patterns
 
-LangChain's engineering article organises context management into four categories: write, select, compress and isolate. This is a useful taxonomy, not a formal industry standard. [Source: Context Engineering](https://www.langchain.com/blog/context-engineering-for-agents). The expanded pattern names below are teaching labels for related approaches.
+A strategy is a broad approach to managing context. A design pattern is a reusable arrangement that addresses a recurring problem and has identifiable trade-offs. A workflow operation, such as transferring findings between agents, may combine several patterns. These terms are useful distinctions for learning; there is no single canonical pattern catalogue established by the sources below.
 
-| Category | Purpose | Familiar analogy |
+### Four context engineering strategies
+
+[LangChain's context engineering article](https://www.langchain.com/blog/context-engineering-for-agents) groups common approaches into four categories:
+
+| Strategy | Objective | Example techniques |
 |---|---|---|
-| Write | Preserve knowledge outside the current request | Persistent storage |
-| Select | Retrieve relevant information | Query and lazy loading |
-| Compress | Retain important information in fewer tokens | Lossy compression |
-| Isolate | Separate independent task contexts | Execution scopes |
+| Write | Persist information outside the model's current context | Scratchpads, durable memory |
+| Select | Bring relevant information into context | Search, retrieval, scoped loading |
+| Compress | Reduce context volume | Summarisation, trimming |
+| Isolate | Separate working contexts | Focused subagent sessions |
 
-### Pattern 1 — Externalised memory
+These categories describe what we want to achieve. They are complementary, not competing alternatives.
 
-Store verified investigation results, decisions or progress notes in a repository document or other durable store. For example, a discovery agent records the location of a checkout API and its error-handling contract so that a future agent can resume investigation. Preserve references to original evidence. Risk: incorrect or outdated notes can mislead every subsequent reader.
+### Common reusable patterns
 
-### Pattern 2 — Progressive disclosure
+The following pattern-style explanations are grounded in practices described by [Anthropic's context engineering article](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), [LangChain's context engineering article](https://www.langchain.com/blog/context-engineering-for-agents) and [Anthropic's Agent Skills article](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills). They are not a formal industry-standard list.
 
-Use a small, discoverable entry point that directs the agent to detailed resources only when needed. Risk: a missing or unclear pointer may prevent the agent from finding essential requirements. [Source: OpenAI, Harness engineering](https://openai.com/index/harness-engineering/).
+#### Structured note-taking (externalised memory)
 
-### Pattern 3 — Just-in-time retrieval
+**Problem:** Useful discoveries and task progress must survive context resets or session changes.
 
-Fetch missing evidence when a task requires it: search for a symbol, inspect a relevant test or query an issue tracker. Avoid retrieving broad result sets without a reason. Progressive disclosure structures access to knowledge; just-in-time retrieval determines when to fetch it.
+**Solution:** Persist a compact, evidence-backed record outside the active context and retrieve it when needed. A task scratchpad can hold short-lived state; durable project knowledge can be reused across tasks.
 
-### Pattern 4 — Context isolation and scoping
+**Example:** Record the checkout API contract, relevant files, unresolved questions and verification evidence in a Markdown note.
 
-Assign a focused task to a worker with relevant context rather than sharing an entire investigation transcript. Have it return concise findings and evidence. Separate contexts help contain unrelated information; they can also increase coordination overhead, repeat work and lose details during handoff. [Source: Claude Code subagents](https://code.claude.com/docs/en/sub-agents).
+**Trade-off:** Stored interpretations may become stale or incorrect. Record their provenance and validate significant claims. Persistent storage alone does not guarantee that the right information will be retrieved.
 
-### Pattern 5 — Context compression
+**Strategies:** Write and Select.
 
-Distil long logs or investigation history into summaries that retain constraints, conclusions, evidence and unresolved issues. Runtime compaction is another form of compression. Compression is lossy: keep references to original material so that critical details can be recovered.
+#### Progressive disclosure and just-in-time retrieval
 
-### Pattern 6 — Hierarchical context
+**Problem:** Loading all project knowledge at the beginning of a task is expensive and may distract the model.
 
-Organise information by scope and lifetime: organisation policy, project architecture, feature requirements and task-local observations. Load the levels required by the current task rather than combining everything into one document.
+**Solution:** Provide a compact index or entry point; follow references to more detailed information as the task requires it. Progressive disclosure is the organisation of access to increasing levels of detail; just-in-time retrieval is the act of obtaining the needed evidence at runtime. Context scoping determines which information is relevant.
 
-### Pattern 7 — Context handoff
+**Example:** A repository guide points to payment architecture and relevant test conventions. The agent follows those references for a payment defect, then searches for the precise implementation.
 
-Transfer the current objective, decisions, dependencies, verification criteria and unresolved questions when changing agents or sessions. A handoff should enable continuation without assuming the recipient inherits all prior conversation history. Treat claims as evidence-backed or unverified, not automatically true.
+**Trade-off:** Poor navigation or selection can hide important information. Retrieval also adds tool calls, so essential global constraints may be better loaded initially.
 
-Anthropic discusses retrieval, compaction, structured note-taking and subagent-based approaches in [Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
+**Strategy:** Select.
 
-## 3. Progressive disclosure in practice
+#### Compaction and summarisation
+
+**Problem:** A long-running task accumulates history and tool results beyond the useful working context.
+
+**Solution:** Replace selected history with a concise representation that preserves decisions, constraints, current progress and outstanding work. Keep access to original evidence when needed.
+
+**Example:** After a long investigation, retain the identified root cause, relevant source references, failed hypotheses and test plan rather than every raw log.
+
+**Trade-off:** Summarisation is lossy; overly aggressive compression can omit critical details. Use the runtime's existing compaction before introducing custom mechanisms.
+
+**Strategy:** Compress.
+
+#### Subagent context isolation
+
+**Problem:** Independent investigations compete for the same context and introduce unnecessary detail into the coordinator's working state.
+
+**Solution:** Delegate a bounded task to a subagent with its own working context. Supply the objective and relevant constraints, and return a compact, evidence-backed result to the coordinator.
+
+**Example:** Separate investigations of payment validation and inventory behaviour return findings to a main agent.
+
+**Trade-off:** Delegation introduces coordination overhead and may duplicate investigation or omit shared requirements. Separate context is not automatically a filesystem or security boundary.
+
+**Strategies:** Isolate, Select and Compress.
+
+The terminology above follows documented techniques rather than claiming that every technique is a formally named design pattern. Hierarchical knowledge organisation is an information structure, and context handoff is an operation; both are covered in the following section as ways to apply the strategies.
+
+## 3. Applying context engineering in software development
+
+A practical application is a real engineering situation in which one or more strategies and patterns are used. It is not another category of design pattern.
+
+### Progressive disclosure in repository navigation
 
 Context scoping determines which information is relevant; progressive disclosure determines when to load it. A compact task description can contain everything necessary for a simple change without additional lazy-loading machinery. Use selective loading when documents are large, specialised or rarely used.
 
@@ -147,6 +213,28 @@ Example entry-point content (a suggested convention, not a special runtime schem
 
 Agent Skills demonstrate progressive disclosure through discoverable metadata, skill instructions and additional resources loaded when needed. [Source: Anthropic, Equipping agents with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills). OpenAI also describes replacing an overly broad repository instruction file with a compact navigation entry point in its [harness engineering case study](https://openai.com/index/harness-engineering/).
 
+### Hierarchical knowledge management
+
+Organise knowledge according to its scope and expected lifetime: organisation policies, project architecture, component contracts, feature requirements and task-local findings. Keep mandatory constraints available and load specialised material only when relevant. This is an information organisation strategy that supports selective retrieval, not a separate standardised pattern.
+
+### Context handoff and resuming interrupted tasks
+
+A handoff is the transfer of information between agents or sessions. It can use structured note-taking to preserve findings, scoping to select relevant material, summarisation to limit volume, and isolated contexts for delegated work. The receiving agent should be given access to original evidence, not merely an unverified conclusion.
+
+For example, an investigation agent hands over a confirmed defect location, requirements, affected interfaces, test criteria, source references and open questions to an implementation agent. The implementation agent validates critical claims against current code before acting. The same approach can help a new session resume interrupted work.
+
+```mermaid
+flowchart TD
+ A["Investigation agent"] --> B["Write evidence-backed findings"]
+ B --> C["Select and summarise relevant context"]
+ C --> D["Handoff record"]
+ D --> E["Implementation agent or resumed session"]
+ E --> F["Validate critical evidence"]
+ F --> G["Continue task"]
+```
+
+**Diagram 4 — Handoff as a workflow operation that combines context engineering techniques.** This is an illustrative design, not a required runtime feature or a security boundary.
+
 ## 4. Context freshness and invalidation
 
 Freshness asks whether supplied information still represents reality. Invalidation identifies knowledge that needs checking again. These concepts resemble cache consistency: source code is evidence of current implementation, while an investigation note is a cached interpretation. However, requirements and architecture decisions may describe intended behaviour; do not automatically rewrite them to match a buggy implementation.
@@ -173,6 +261,27 @@ flowchart TD
 | Dependency-aware checks | Identify notes affected by changes to referenced paths | More precise, but dependencies can be incomplete |
 | Review-time refresh | Update affected knowledge alongside an architectural change | Requires ownership and discipline |
 | Expiry policy | Recheck volatile information after a defined interval | Easy to implement, but age is not proof of staleness |
+
+### Combining invalidation strategies in the task-completion workflow
+
+A useful team workflow is to review the effect of a completed implementation on relevant knowledge before delivery. Do not regenerate every Markdown document after every task.
+
+Dependency-aware checks identify **which** documents may be affected. Review-time refresh specifies **when** to update them. Validate on use checks whether critical claims are still accurate when a later task relies on them. The strategies complement each other.
+
+For example, after moving discount calculation from CartService to PricingService, inspect the changed source and known document dependencies. The checkout and pricing architecture guides may need refreshing; unrelated authentication documentation does not. Update and verify affected knowledge alongside the implementation in the same change when appropriate. A later agent should still check critical assumptions against the current source.
+
+```mermaid
+flowchart TD
+ A["Implement and verify task"] --> B["Dependency-aware checks: identify affected documents"]
+ B --> C{"Any relevant knowledge invalidated?"}
+ C -->|Yes| D["Review-time refresh: verify and update affected documents"]
+ C -->|No| E["Keep existing documents"]
+ D --> F["Deliver code and knowledge changes"]
+ E --> F
+ F --> G["Next task: validate critical knowledge on use"]
+```
+
+**Diagram 5 — Knowledge maintenance from one task to the next.** A documentation impact check is a useful completion step, not proof that all knowledge is fresh. Explicit source references and dependency mappings make detection more systematic; an agent reviewing a diff without such mappings can help but may miss affected knowledge. Treat requirements and design decisions as intended behaviour rather than automatically rewriting them to match code. Critical enforcement requires an appropriate check, not just a prompt.
 
 Suggested illustrative metadata:
 
@@ -257,7 +366,7 @@ These are engineering recommendations, not measured rankings of failure causes. 
 
 **Exercise A — Selective loading.** In a disposable repository, create a short entry point, two specialised architecture documents and a small coding task. Ask an agent to inspect and implement the task. Observe which documents it retrieves and whether the acceptance tests pass. Repeat with both architecture documents loaded initially.
 
-**Exercise B — Freshness.** Write a short evidence-backed note about a function's ownership. Move the function in a separate commit, then start a new session using the note. Require the agent to validate the relevant symbol against current code. Observe whether the outdated assumption is detected before implementation.
+**Exercise B — Freshness.** Write evidence-backed notes about a function's ownership, then move the function in a separate change. Identify affected documents using their source references, refresh the relevant notes before delivery and leave unrelated documents unchanged. Compare this with a run where the stale note is retained. Start a new session and validate the relevant symbol against current code in both cases. Observe correctness and repeated discovery work.
 
 **Exercise C — Measurement.** Record initial context footprint and cumulative token usage where available. Compare the two loading strategies over several repeated tasks using the same model and settings. Record task correctness, cost and rework before drawing conclusions.
 
@@ -273,7 +382,11 @@ These are engineering recommendations, not measured rankings of failure causes. 
 
 5. Which metric would expose a context-saving strategy that causes more failed attempts?
 
-**Answer guide:** (1) Scoping determines relevance; disclosure determines loading time. (2) When validating assumptions or obtaining missing evidence. (3) Yes. (4) The implementation could be wrong. (5) Task success rate and total cost or tokens per successful task, alongside failure severity.
+6. Is context handoff a strategy, pattern or workflow operation? Which techniques can it combine?
+
+7. How do dependency-aware checks, review-time refresh and validate on use work together?
+
+**Answer guide:** (1) Scoping determines relevance; disclosure determines loading time. (2) When validating assumptions or obtaining missing evidence. (3) Yes. (4) The implementation could be wrong. (5) Task success rate and total cost or tokens per successful task, alongside failure severity. (6) A workflow operation; it can combine note-taking, scoping, compression and isolation. (7) Identify affected knowledge, refresh it at delivery, and verify important claims when the next task uses them.
 
 ## Key takeaways
 

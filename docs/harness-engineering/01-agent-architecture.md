@@ -2,7 +2,7 @@
 
 **Module 1 · Harness engineering · Foundations**
 
-**Version 1.0.0 · Last revised 12 December 2026**
+**Version 1.0.1 · Last revised 12 December 2026**
 
 Recommended study time: 20–30 minutes, plus a practical exercise. No AI product development experience required.
 
@@ -52,15 +52,23 @@ Imagine two developers using Claude Code with the same model to fix a fictional 
 
 This comparison is illustrative, not a benchmark. A more elaborate harness is not necessarily better: unnecessary tools, instructions and coordination can add cost, latency and failure modes. Start with the simplest environment that supports the task, then improve it when observed failures reveal missing capabilities. [Source: Anthropic, Building effective agents](https://www.anthropic.com/research/building-effective-agents).
 
-### Prompt engineering, context engineering and harness engineering
-
-Prompt engineering improves how instructions are expressed. Context engineering designs and manages the information supplied to the model at each invocation, including retrieval, retention and freshness. Capability engineering determines what it can do; workflow engineering establishes how tasks should progress; control and safety mechanisms define what is permitted or enforced. Harness engineering brings these concerns together and evaluates their combined effectiveness. These are useful teaching distinctions, not mutually exclusive or formally standardised categories.
-
-For example, a developer can manually prompt an agent to investigate a defect, follow project conventions, run tests and request review. A team can instead encode much of this guidance in reusable instructions, skills and specialised agents, and enforce selected conditions using hooks, permissions or CI. A short task prompt can then be sufficient. Both approaches still use the built-in harness; customisation reduces repeated manual instructions rather than creating agency from nothing.
-
 OpenAI's published Codex engineering experiment provides a practical example: the team identified missing tools and poorly specified environments as obstacles, then invested in making repository knowledge, application behaviour and verification accessible to agents. This is a case study rather than evidence that any particular configuration will work for every team. [Source: OpenAI, Harness engineering](https://openai.com/index/harness-engineering/).
 
 **The engineering implication:** when a coding agent repeatedly fails, do not assume the model is the only problem. Investigate missing context, inaccessible tools, weak feedback and unclear success criteria. Evaluate changes using correctness, reliability, safety and resource consumption, rather than judging the harness by its complexity.
+
+### Where this module goes next
+
+This lesson establishes the agent architecture and execution fundamentals. The remaining lessons examine individual engineering concerns in more depth:
+
+| Lesson | Focus |
+|---|---|
+| [2 — Context engineering](02-context-engineering.md) | Design the information available to the model. Includes the comparison with prompt engineering and harness engineering. |
+| 3 — Capability engineering | Design and expose reusable tools, skills and integrations. |
+| 4 — Control and safety | Define and enforce appropriate execution boundaries. |
+| 5 — Workflow engineering | Design task progression and verification checkpoints. |
+| 6 — Harness optimisation | Measure outcomes and improve the execution environment. |
+
+These topics overlap in practice; the lesson boundaries are a teaching structure, not a formal architecture taxonomy.
 
 ## 3. The building blocks
 

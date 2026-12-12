@@ -1,6 +1,6 @@
 # Lesson 2 — Context engineering
 
-**Module 1 · Harness engineering · Version 2.0.0 · Last revised 12 December 2026**
+**Module 1 · Harness engineering · Version 2.0.1 · Last revised 12 December 2026**
 
 About 20 minutes. Read [Lesson 1](01-agent-architecture.md) first.
 
@@ -10,16 +10,17 @@ In Lesson 1, the agent fixed the checkout bug because the right file was in fron
 
 ## 1. What fills the context?
 
-More than your message. In Claude Code, context also holds system instructions, your project's `CLAUDE.md`, the conversation, the files the agent has read and the output of its commands ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)). Some of it is loaded before you type anything.
+More than your message. **Context** is everything the model is given for one request. In Claude Code, you can think of it in three parts ([Explore the context window](https://code.claude.com/docs/en/context-window)):
 
-Models measure text in **tokens**, which are small pieces of text, often part of a word. The **context window** is the most tokens a model can work with at once, including its own reply ([Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)). Claude Code's documentation walks through an example session ([Explore the context window](https://code.claude.com/docs/en/context-window)):
+| Part of the context | Example from the checkout bug |
+|---|---|
+| **What your setup loads**, before you type | Claude Code's own instructions, your `CLAUDE.md`, the names of available tools |
+| **What you type** | "Fix the discount on the checkout total" |
+| **What the agent adds** as it works | The code in `CheckoutService`, the test output, the agent's own replies |
 
-| Moment in the example session | Tokens in use |
-|---|---:|
-| Before you type anything | about 7,900 |
-| Near the end, just before the conversation is shortened | about 22,200 |
+During a task, you write only the second part. The other two fill up without you typing anything, so they are easy to forget. To see what is in your own context, run `/context` in Claude Code.
 
-These are the documentation's illustrative figures. Run `/context` in Claude Code to see your own.
+All of this has to fit in a limited space. Models measure text in **tokens**, which are small pieces of text, often part of a word. The **context window** is the most tokens a model can work with at once, including its own reply ([Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)).
 
 A larger window does not remove the problem. Anthropic reports that as the number of tokens grows, a model's ability to recall information from them accurately falls, although some models degrade more gently than others. Its advice is to find the smallest set of useful tokens that makes the result you want likely ([Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
 

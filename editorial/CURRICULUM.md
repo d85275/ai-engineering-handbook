@@ -33,7 +33,7 @@ The harness and Freehand entries are starting points for research. Verify them u
 
 - **Starts from:** the agentic loop, session and model request (1).
 - **Reader can:** decide what a task's context should contain, keep it current, and test whether a change to it helped.
-- **Owns:** context and the context window; prompt, context and harness engineering compared; write, select, compress, isolate; progressive disclosure; note-taking; compaction; handoff content; freshness; context footprint.
+- **Owns:** context and the context window; prompt, context and harness engineering compared; write, select, compress, isolate; project instructions (what to put in them and how long they should be); progressive disclosure; note-taking; compaction; handoff content; freshness; context footprint.
 - **Leaves out:** how to write a skill or subagent (3); enforcing a context rule (4); handoff as a step in a process (5); experiment design in general (6).
 - **Harness example:** `docs/planning.md`: findings cite file and line, and unproven claims are marked `UNVERIFIED`.
 - **Freehand example:** the model prunes its own history, in contrast to compaction at a threshold.
@@ -82,6 +82,7 @@ Each facet is taught once, in the lesson shown.
 |---|---|
 | Context | Plain definition: 1 · everything else: 2 |
 | Subagents | That delegation exists: 1 · separate context: 2 · defining one: 3 · restricting one: 4 · coordinating several: 5 |
+| Project instructions | What they are: 1 · what to put in them: 2 · rules that must hold: 4 |
 | Skills | As progressive disclosure: 2 · designing one: 3 |
 | Hooks | What a hook is, and that the runtime triggers it: 1 · everything else: 4 · connecting them to workflow state: 5 |
 | Handoff | What to pass on: 2 · when, and who accepts it: 5 |

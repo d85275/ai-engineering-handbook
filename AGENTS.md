@@ -2,10 +2,10 @@
 
 Start here before editing or reviewing this repository.
 
-- Read [editorial/RUNBOOK.md](editorial/RUNBOOK.md) and [editorial/CURRICULUM.md](editorial/CURRICULUM.md) first. They define the editorial workflow, quality gates, lesson ownership, recurring example and versioning.
-- Read current lesson files directly from the repository. Review the full proposed lesson and all related lessons, not only the changed paragraphs. With the current small handbook, read all published lessons.
-- Before publication, complete the technical, internal consistency, cross-lesson overlap, educational, diagram/example and regression reviews in the runbook. A missing check is not a pass. Use independent reviewers where available; otherwise disclose structured self-review.
-- Keep factual claims linked to verified primary sources; distinguish engineering recommendations and fictional examples from established facts. Keep public material free of private or employer-specific information.
+- Read [editorial/RUNBOOK.md](editorial/RUNBOOK.md) (sources, lesson structure, procedure, review gates) and [editorial/CURRICULUM.md](editorial/CURRICULUM.md) (lesson contracts, concept ownership, known gaps) first.
+- Read the target lesson and every published lesson directly from the repository, in full, not only the changed paragraphs.
+- Before publication, complete the six review gates in the runbook and report each as pass, fail or not run. Use independent reviewers where available; otherwise disclose self-review.
+- Use only public material. Keep private, local and employer-specific information out.
 - Preserve unrelated changes. Update versions of affected lessons. Report the actual commit, checks performed and any limitations; verify committed content and deployment separately.
 
 Published lesson sources are under `docs/`; editorial guidance stays outside that directory. `mkdocs.yml` defines site navigation. Local validation: install `requirements.txt`, then run `mkdocs build --strict`.

@@ -1,78 +1,172 @@
 # Handbook editorial runbook
 
-**Version 1.0.1 · Last revised 12 December 2026**
+**Version 2.0.0 · Last revised 12 December 2026**
 
-This is the repository's maintained authoring and review procedure. It applies to new lessons, revisions, diagrams, exercises and answers. Follow [the curriculum map](CURRICULUM.md) for scope. The goal is a coherent handbook, not a collection of independently plausible articles.
+How every lesson is planned, written, reviewed and published. [CURRICULUM.md](CURRICULUM.md) says *what* each lesson teaches; this file says *how* to produce it.
 
-## 1. Plan and establish scope
+A lesson is ready when all five are true:
 
-- Read the current repository entry point, curriculum map, target lesson in full, and all relevant published lessons. For the current small handbook, read every published lesson before an editorial revision. Do not rely on cached excerpts, previous chat summaries or a README alone.
-- Record the requested change, affected concepts, owner lesson, prerequisites, intended learning outcome and acceptance criteria. Determine whether an existing explanation should be linked, moved, shortened or removed instead of repeated.
-- Preserve unrelated material and respect the user's explicit scope. Treat feedback to discuss a change differently from an instruction to publish it. When asked to update the handbook, make the requested changes; do not silently alter unrelated lessons.
-- Use the current branch revision as the base. If another edit intervenes, inspect and reconcile the changes rather than overwriting them.
+1. **Correct**: every factual claim is supported by a source someone opened.
+2. **In scope**: every section serves this lesson's question and nothing else.
+3. **Chained**: each section creates the need for the next.
+4. **Unique**: nothing is taught twice, within the lesson or across lessons.
+5. **Bridged**: it starts where the previous lesson ended and ends on the question the next one answers.
 
-## 2. Draft the content
+## 1. Sources
 
-- Teach the concept before introducing classifications, implementations or exceptions. Section headings should answer the reader's learning question; build from definition to mechanism, application, trade-offs and evaluation.
-- Use clear professional English, portable software-engineering examples and practical decisions. Use the recurring fictional checkout example where helpful. Avoid private repository settings, employer information, personal details and unnecessary stack-specific examples.
-- Distinguish definitions, conceptual models, documented vendor behaviour, engineering recommendations and hypothetical examples. Do not present a teaching taxonomy as an official standard.
-- Every factual technical claim must be supported by a credible linked source. Prefer primary documentation, specifications and original research; verify the actual passage and relevant version. A link alone does not prove a claim. Mark limitations and uncertainty; remove or qualify unsupported claims. Do not invent citations, results or benchmark data.
-- Explain what the existing runtime already provides before recommending custom infrastructure. Distinguish model decisions, runtime execution, guidance and enforced controls.
-- Give every diagram one explicit learning objective. Label what starts the flow, what arrows mean, which responsibilities belong to which actor, and whether it is a conceptual example or a real implementation. Avoid diagrams that simply restate another lesson's architecture.
-- Explain when a technique is useful, when it is unnecessary, what can fail and how to evaluate it. Align examples, exercises and answer keys with the definitions.
+The handbook draws on four kinds of source. Each supports a different kind of claim.
 
-## 3. Review the whole candidate, not just the diff
+| Source | Use it for | Do not use it for |
+|---|---|---|
+| Official documentation: [Claude Code](https://code.claude.com/docs/en/overview), [Anthropic engineering articles](https://www.anthropic.com/engineering), [Codex](https://developers.openai.com/codex/llms.txt), [OpenAI harness engineering](https://openai.com/index/harness-engineering/), specifications such as [MCP](https://modelcontextprotocol.io/specification) | How a product behaves; definitions | Claims about other products |
+| [dev-harness](https://github.com/d85275/claude-harness), the author's public plugin | A real worked example: "one way to do this, and what it cost" | Proof that a practice is best, or how Claude Code itself behaves |
+| [Freehand](https://github.com/microsoft/FreeHand) and its [paper](https://arxiv.org/abs/2612.02442) | The opposing design: fewer presets, more left to the model | Settled fact. Its benchmark results are the authors' own; always say so |
+| Other articles | Named ideas, credited to their author | Product behaviour |
 
-Complete the following gates **before publication**. A checked item needs evidence. A review that cannot be performed is not a pass.
+Rules:
 
-| Gate | Required check and evidence |
+- **Open the source and find the passage.** A working link, a search summary or a news article is not verification.
+- **Official documentation wins** when sources disagree about product behaviour. When dev-harness and a vendor document disagree, recheck and correct the lesson, not the quote.
+- **Vendor behaviour has a version.** Where behaviour depends on a version or setting, say which. Claude Code and Codex are different products: never generalise from one to "coding agents" without checking both.
+- **Pin repository examples to a commit**, for example `https://github.com/d85275/claude-harness/blob/<commit>/docs/guards.md`, so the example cannot change under the text.
+- **Simplify harness excerpts** to the part that teaches, and state what was removed. Only public repository content may be used: no local settings, employer information or personal details.
+- **Label the kind of statement** when it is not obvious: documented behaviour, author's recommendation, dev-harness practice, or fictional example. Never invent a result, number or citation.
+
+## 2. Lesson contract
+
+Before drafting, complete the lesson's contract in [CURRICULUM.md](CURRICULUM.md):
+
+| Field | Meaning |
 |---|---|
-| Technical accuracy | Check material factual claims against original sources; record sources inspected and any unresolved claims. Verify vendor-specific semantics and version assumptions. |
-| Internal consistency | Read the complete proposed lesson, including unchanged sections, headings, captions, tables, exercises and answers. Check consistent definitions and arithmetic. |
-| Handbook consistency and duplication | Compare candidate sections with every related published lesson and the curriculum map. For each concept, identify its owner, where it is introduced and where it is applied. Flag repeated explanations, diagrams and examples that teach the same objective; prefer a link or a shorter prerequisite recap. |
-| Educational quality | Read the complete heading outline in order, then inspect transitions between sections. Check the lesson's outcome, prerequisites, progression, clarity, depth and practical trade-offs. Place definitions before dependent material, examples after the necessary concepts, and concluding roadmaps after the main teaching and exercises. Ask why each section exists and why it is located there. After replacing or moving content, reassess its position rather than assuming the original location still fits. Remove filler and redundant summaries. |
-| Diagrams and examples | Inspect information flow, actor responsibilities, labels, scenario continuity and computed values. Compare every diagram with its surrounding prose. Render Mermaid and visually inspect the changed diagrams when available. |
-| Regression and build | Review the full diff; confirm unrelated content is preserved, links and code fences are intact, versions are updated and navigation is correct. Run `mkdocs build --strict` where possible. Do not equate a passing build with factual or editorial correctness. |
+| Question | The one question the lesson answers |
+| Starts from | What the reader already knows, and the lesson that taught it |
+| Reader can | One observable outcome |
+| Owns | Concepts taught in full here and nowhere else |
+| Leaves out | Nearby concepts, each with the lesson that owns it |
+| Ends on | The problem still unsolved, which is the next lesson's question |
 
-### Cross-lesson overlap check (mandatory)
+If the contract cannot be written, the lesson is not ready to draft. If a draft breaks the contract, change the draft, or change the contract first and recheck the neighbouring lessons.
 
-Construct a compact comparison during the review:
+## 3. Lesson structure
 
-| Candidate concept or section | Owner lesson | Existing explanation elsewhere | Action |
+Every lesson uses this order. Only the numbered teaching sections vary.
+
+```markdown
+# Lesson N — Title
+
+**Module · Version X.Y.Z · Last revised D Month YYYY**
+
+Study time and prerequisites (one line).
+
+Opening: the problem the previous lesson left, this lesson's question,
+and what the reader will be able to do. One or two short paragraphs.
+
+## 1. … ## n.        Teaching sections
+## Common mistakes    Optional. Only mistakes not already covered as trade-offs
+## Try it             Optional practice. See "Practice and questions"
+## What would you do? Optional. Situations to reason through, with answers
+## Key takeaways      Three to five points; nothing new
+## Next               The bridge: what is still unsolved, and the next lesson
+## Sources            Every source cited, once, with its date if it has one
+```
+
+### Teaching sections
+
+- **One section, one question.** Be able to write it down. Two questions means two sections; no question means delete it.
+- **Order inside a section:** problem, concept, example, trade-off or limit. Define a term before using it.
+- **Use the recurring checkout example** unless it fits badly. State its figures in full once per lesson at most; after that, refer to it.
+- **One diagram, one point** the prose cannot make as easily. Say what starts the flow and what the arrows mean.
+- **Say what the product already does** before recommending anything custom, and when the technique is not worth using.
+
+### Practice and questions
+
+Include practice only when doing it teaches something that reading cannot, and keep its setup smaller than the lesson. Prefer observing the reader's own next task over building a sample project. A hands-on exercise is worth its setup where the skill is in the doing, such as writing a hook and seeing it block a command.
+
+Questions are optional, at most three. Each must ask the reader to apply an idea to a new situation. Drop any question that only asks for a definition or that the practice already covers.
+
+### Leading to the next section
+
+The end of a section should expose a limit, consequence or open question that the next section takes up.
+
+- Good: "The runtime can now run any tool the model asks for. Nothing yet decides whether it should." The next section is about permissions.
+- Weak: "Now let us look at permissions." It announces the next section without giving a reason for it.
+
+Do not add a stock transition sentence to every section. If the link is hard to write, the order is probably wrong: move the section.
+
+**Swap test:** if two neighbouring sections could trade places and nothing would break, they are not chained. Parallel items, such as a set of patterns, are the exception: put them under one section that says why they belong together.
+
+### Bridging lessons
+
+The opening and `Next` are a pair. Lesson N's `Next` poses the question; lesson N+1's opening picks up the same question in different words, in at most two sentences of recap. `Next` must not start teaching the next lesson.
+
+## 4. No duplicate content
+
+Duplication means teaching the same point twice, even in different words. Each concept has one owner in CURRICULUM.md. Everywhere else it may appear only as:
+
+| Form | Limit |
+|---|---|
+| **Mention** | The term, a plain definition of one or two sentences the first time the handbook uses it, and a link to the owning lesson (or its number, if unpublished) |
+| **Recap** | At most two sentences, only when the next paragraph depends on it |
+| **Application** | Uses the concept to teach something this lesson owns, without explaining it again |
+
+Beyond these forms, never repeat a definition, diagram, comparison table or exercise objective.
+
+A reader must never meet a term that this lesson or an earlier one has not explained. Saying what something is belongs where it first appears; teaching how to use it belongs to its owner.
+
+Some topics, such as subagents and hooks, span several lessons. CURRICULUM.md splits each into facets with one owner per facet. If a needed facet is missing, add it there before writing.
+
+Within a lesson, the same rule applies between sections. Usual offenders: a pattern defined and then redefined when applied; "common mistakes" that repeat the trade-offs; takeaways that introduce or re-argue material; disclaimers restated under every table.
+
+When material belongs to a lesson that is not written yet, **move** it to `editorial/drafts/`, where it is not published. When that lesson is written, reuse the draft and delete it. Do not write a second version.
+
+## 5. Procedure
+
+1. **Read** both editorial files, the target lesson and every published lesson from the current branch, not from memory or an earlier summary.
+2. **Contract.** Write or confirm it (section 2).
+3. **Outline.** List the sections as the table below. Fix scope, order and overlap here, where it is cheap.
+4. **Draft** to the structure in section 3.
+5. **Review** the whole lesson through the gates in section 6.
+6. **Publish** as in section 7.
+
+| Section | Question it answers | Owned concept | Why the next section follows |
 |---|---|---|---|
-| Example: prompt vs context vs harness engineering | Lesson 2 | Earlier comparison in Lesson 1 | Keep the full comparison in Lesson 2; reference it from Lesson 1. |
-| Example: agentic loop vs evolving input | Lessons 1 and 2 respectively | Both discuss successive requests | Keep the loop in Lesson 1 and the changing information in Lesson 2; link instead of duplicating the loop. |
+| 3. Example section | … | … | … |
 
-This is not a text-similarity test. The same idea can be repeated in different words, and repeated terms can be legitimate. Assess learning objectives and concept ownership. Intentional recap or practice must add value and should be brief. If the comparison exposes a wider curriculum problem, resolve it within scope or report the blocker before publishing.
+For a small correction, skip steps 2 to 4, but still run gates 1 and 6 and any other gate the change touches.
 
-### Independent review
+## 6. Review gates
 
-Where the environment supports genuinely separate reviewers, use independent reviews of the full candidate and related lessons: one for source accuracy and architecture, one for curriculum and pedagogy, and one for examples/diagrams/regression where justified. Give each reviewer the current source, candidate, requirements and this runbook. Require specific locations, severity and recommended corrections; the author must resolve findings and re-review affected sections.
+Review the complete lesson, not only the diff. Each gate needs its evidence; a check that was not done is "not run", never "pass".
 
-If independent reviewers are unavailable, conduct separate structured self-review passes and disclose that limitation. Do not claim to have spawned reviewers or run checks that were not actually performed. Do not make the learner responsible for catching defects.
+| # | Gate | How to check | Evidence | Fails when |
+|---|---|---|---|---|
+| 1 | **Correct** | List each factual claim. Open its source and find the passage. Recompute every number. | Claim table: claim, source, passage, result | A claim has no supporting passage and is not labelled as opinion or fiction |
+| 2 | **In scope** | Match every section to the contract's "Owns". | Section table from step 3, updated to the final text | A section teaches something owned elsewhere, or serves no part of the contract |
+| 3 | **Chained** | Read only the headings, then only the first and last paragraph of each section. Apply the swap test. Check that every term is explained here or in an earlier lesson before it is used. | "Why the next section follows" filled in for every section | A link is missing or only announces the next topic, or a term is used before it is explained |
+| 4 | **Unique** | Compare each section with every other section and every published lesson, by meaning, not wording. | Overlap table: concept, owner, where else it appears, form, action | Anything beyond a mention, recap or application |
+| 5 | **Bridged** | Read the previous lesson's `Next`, this opening, this `Next` and the next lesson's opening in sequence. | The four passages, or the contract line if a neighbour is unpublished | The question changes between a `Next` and the opening it leads to |
+| 6 | **Works** | Run `mkdocs build --strict`, look at each rendered diagram, open the links, and check that exercises, answers and text agree. | Build result and list of checks | Broken build, link or diagram; contradictory example; practice or a question that breaks the rules in section 3 |
 
-## 4. Version and publish
+Use separate reviewers when available: one for gate 1, another for gates 2 to 5. Give them the lesson, its neighbours and the editorial files, not the author's conclusions. Otherwise do separate passes yourself and report it as self-review. Fix findings and rerun the affected gates.
 
-Each published lesson has a visible independent version and revision date, for example `Version 1.0.0 · Last revised 12 December 2026`. Use the actual revision date.
+A build proves only that the site builds. Gates 1 to 5 need a reader.
 
-- Patch: corrections, wording, diagram fixes and removal of redundant material without changing the core learning framework.
-- Minor: substantive new explanations, examples or sections that preserve the core framework.
-- Major: fundamental changes to the lesson's conceptual framework or learning contract.
-- New reviewed lessons start at 1.0.0. Do not bump unaffected lessons. This is an editorial versioning convention, not a claim of API compatibility.
+## 7. Version, publish, report
 
-Resolve blocking review findings first. For substantive edits, prefer a branch and pull request with review evidence when that workflow is available and authorised; follow the user's requested publication workflow. If only direct commit is authorised, use the same review gates before committing. If a necessary check is unavailable, disclose the exact limitation and do not represent the result as fully reviewed; do not bypass existing required checks.
+Each lesson has its own version and revision date:
 
-After publication, fetch the committed files and verify their intended contents, versions and affected links. Check CI and website deployment separately when accessible. The existing site build checks Markdown/site configuration, not conceptual quality. Never infer deployment or rendered diagram success from a commit alone.
+- **Patch:** corrections, wording, removed repetition.
+- **Minor:** new or moved teaching material within the same contract.
+- **Major:** the contract's question or outcome changes.
 
-## 5. Report review evidence
+New lessons start at 1.0.0. Do not change the version of a lesson that was not edited. These levels are an editorial convention.
 
-Include a concise delivery record in the PR description or final response:
+Publish only what was asked for, preferably through a pull request. Pushing to `main` deploys the site. Afterwards, check the committed files, the workflow run and the live page separately; one does not prove another.
 
-- Change scope, lesson versions and commit/PR link.
-- Cross-lesson review: which lessons were inspected, overlap findings and how each was resolved.
-- Technical sources actually inspected; unresolved uncertainties.
-- Full candidate review, diagram/rendering checks, numerical checks, build/CI status, and reviewer mode (independent or structured self-review).
-- Explicitly list unperformed checks and blockers. Use pass / fail / not run, not a blanket “verified”.
-- Identify any changes outside the explicit request and why they were necessary.
+Report in the pull request or final message:
 
-Repository instructions and this runbook are guidance, not enforcement. Automated checks can enforce mechanical invariants, and required human or independent reviews can provide stronger process controls. No checklist, model review or passing CI build guarantees a perfect lesson. Improve the runbook when an editorial defect exposes a missing gate.
+- What changed, with lesson versions and the commit or pull request.
+- Each gate as **pass**, **fail** or **not run**, with its evidence table and whether review was independent or self-review.
+- Claims still uncertain, and anything changed outside the request.
+
+When a defect reaches a published lesson, fix it and ask which gate should have caught it. Change the runbook only if the gate was missing or unclear.

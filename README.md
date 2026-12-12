@@ -11,6 +11,10 @@ Upcoming: capability engineering, control and safety, workflow engineering, and 
 
 Each lesson includes practical examples, exercises, trade-offs and primary sources. Examples are illustrative rather than measured performance claims.
 
+## Contributing and agent handover
+
+Start with [AGENTS.md](AGENTS.md), then read the [editorial runbook](editorial/RUNBOOK.md) and [curriculum map](editorial/CURRICULUM.md). These define the authoring process, cross-lesson concept ownership, versioning and review requirements. Claude Code also has a [CLAUDE.md](CLAUDE.md) entry point. Agents that do not load repository instructions automatically must read these files explicitly.
+
 ## Local preview
 
 ```sh

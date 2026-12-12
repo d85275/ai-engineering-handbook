@@ -2,7 +2,7 @@
 
 **Module 1 · Harness engineering · Foundations**
 
-**Version 1.0.1 · Last revised 12 December 2026**
+**Version 1.0.2 · Last revised 12 December 2026**
 
 Recommended study time: 20–30 minutes, plus a practical exercise. No AI product development experience required.
 
@@ -55,20 +55,6 @@ This comparison is illustrative, not a benchmark. A more elaborate harness is no
 OpenAI's published Codex engineering experiment provides a practical example: the team identified missing tools and poorly specified environments as obstacles, then invested in making repository knowledge, application behaviour and verification accessible to agents. This is a case study rather than evidence that any particular configuration will work for every team. [Source: OpenAI, Harness engineering](https://openai.com/index/harness-engineering/).
 
 **The engineering implication:** when a coding agent repeatedly fails, do not assume the model is the only problem. Investigate missing context, inaccessible tools, weak feedback and unclear success criteria. Evaluate changes using correctness, reliability, safety and resource consumption, rather than judging the harness by its complexity.
-
-### Where this module goes next
-
-This lesson establishes the agent architecture and execution fundamentals. The remaining lessons examine individual engineering concerns in more depth:
-
-| Lesson | Focus |
-|---|---|
-| [2 — Context engineering](02-context-engineering.md) | Design the information available to the model. Includes the comparison with prompt engineering and harness engineering. |
-| 3 — Capability engineering | Design and expose reusable tools, skills and integrations. |
-| 4 — Control and safety | Define and enforce appropriate execution boundaries. |
-| 5 — Workflow engineering | Design task progression and verification checkpoints. |
-| 6 — Harness optimisation | Measure outcomes and improve the execution environment. |
-
-These topics overlap in practice; the lesson boundaries are a teaching structure, not a formal architecture taxonomy.
 
 ## 3. The building blocks
 
@@ -332,4 +318,16 @@ An agent combines model reasoning with harness orchestration. The runtime implem
 
 - [OpenAI — Harness engineering](https://openai.com/index/harness-engineering/) (engineering case study; February 2026)
 
-**Next lesson:** Context engineering — how to make the right information available at the right moment.
+## Where this module goes next
+
+With the architecture and execution fundamentals established, the remaining lessons examine individual engineering concerns in more depth:
+
+| Lesson | Focus |
+|---|---|
+| [2 — Context engineering](02-context-engineering.md) | Design the information available to the model. Includes the comparison with prompt engineering and harness engineering. |
+| 3 — Capability engineering | Design and expose reusable tools, skills and integrations. |
+| 4 — Control and safety | Define and enforce appropriate execution boundaries. |
+| 5 — Workflow engineering | Design task progression and verification checkpoints. |
+| 6 — Harness optimisation | Measure outcomes and improve the execution environment. |
+
+These topics overlap in practice; the lesson boundaries are a teaching structure, not a formal architecture taxonomy.

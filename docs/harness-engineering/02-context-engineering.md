@@ -6,6 +6,19 @@ Recommended study time: 30–40 minutes, plus exercises. Prerequisite: Lesson 1.
 
 Context engineering is the discipline of making useful, accurate information available to a model at the appropriate moment. For a coding agent, the challenge is not merely writing a better prompt; it is designing how knowledge is discovered, selected, stored, transferred, refreshed and measured. This lesson applies those ideas to ordinary software development, without requiring an AI-powered product. Building on [Lesson 1](01-agent-architecture.md), we distinguish the context management already supplied by an agent runtime from the additional context engineering that a team can design around it.
 
+### Running example — a checkout discount defect
+
+Throughout this lesson, we use one fictional, technology-neutral repository. A 10% discount must apply to the merchandise subtotal before delivery is added. The current CheckoutService incorrectly discounts the subtotal plus delivery.
+
+| Calculation | Expected | Actual |
+|---|---:|---:|
+| Subtotal | £100 | £100 |
+| Delivery | £5 | £5 |
+| Discount | £10 | £10.50 |
+| Final price | £95 | £94.50 |
+
+The developer asks the coding agent to investigate, fix and verify this defect. Later, a separate refactor moves the calculation into PricingService. The examples illustrate context engineering choices, not measured agent behaviour.
+
 ## 1. Prompt engineering, context engineering and harness engineering
 
 | Discipline | Primary concern | Example |
@@ -16,52 +29,57 @@ Context engineering is the discipline of making useful, accurate information ava
 
 Context includes instructions, tool definitions, conversation history, retrieved documents and tool outputs. It is finite and can grow during a long task. A model's ability to use information may degrade as input grows; a large context window does not establish that every included document is useful. [Source: Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
 
-Think of a new engineer working on a checkout bug. Giving them no architecture information risks incorrect assumptions; handing them an entire organisation's documentation wastes attention. A useful starting package is the current ticket, relevant architecture and acceptance criteria, together with a way to retrieve additional evidence.
+Think of a new engineer working on this defect. Giving them no architecture or business rules risks incorrect assumptions; handing them every project document wastes attention. Give them the objective, relevant constraints and a way to discover more evidence.
 
-The three disciplines overlap. Prompt engineering improves instructions; context engineering manages the broader information available to the model, including those instructions. Harness engineering designs the environment that supports both, along with capabilities, workflow, controls and evaluation.
+The disciplines overlap. Prompt engineering improves how the task is expressed. Context engineering improves the information available at each model invocation. Harness engineering concerns the surrounding execution system (see Lesson 1).
 
-**Diagram 1 — How the three disciplines relate**
+### What information does the model receive?
 
-```mermaid
-flowchart TD
- subgraph H["Harness engineering — overall execution environment"]
-  direction TB
-  subgraph CE["Context engineering — curate model input"]
-   P["Prompt engineering: task instructions"] --> C["Assembled context"]
-   K["Selected project knowledge and source code"] --> C
-   R["Relevant history and tool results"] --> C
-   D["Available tool definitions"] --> C
-  end
-  C --> M["Language model"]
-  M --> T["Runtime: tools, hooks and permissions"]
-  T --> R
- end
-```
+In an interactive task, the developer submits a request. The existing runtime prepares the context for a model invocation. Instructions, selected information and available tool definitions are potential inputs, not a fixed sequence of steps or a list of documents that must all be read initially.
 
-This is a conceptual relationship between responsibilities, not a strict taxonomy or a literal implementation diagram. Prompt engineering can also be performed independently of harness development.
-
-### How context evolves during the agentic loop
-
-Context changes as the agent investigates and acts. A tool result can supply new evidence for the next request. The runtime manages the context passed to the model, while the team's context engineering choices influence which knowledge is available and retained.
-
-**Diagram 2 — Context evolution during execution**
+**Diagram 1 — From a developer task to model context**
 
 ```mermaid
 flowchart TD
- A[Project rules and task objective] --> C[Current model context]
- B[Tool and skill definitions] --> C
- D[Selected source and documentation] --> C
- E[Conversation and execution results] --> C
- C --> M[Model chooses next action]
- M --> T[Runtime executes permitted action]
- T --> E
+ U["Developer: Fix the checkout discount bug"] --> C["Context for this model request"]
+ P["Project guidance: coding rules"] --> C
+ K["Selected knowledge: discount rule and architecture"] --> C
+ T["Available tools: file search, read, edit, test"] --> C
+ S["Relevant session history and previous results, if any"] --> C
+ C --> M["Claude model"]
 ```
 
-The feedback arrow represents new execution results becoming available for subsequent model requests; it does not imply that every previous result must be retained. See [Anthropic's context engineering discussion](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
+The user task is the trigger in this example. The other arrows show possible information sources, not additional triggers. Prompt engineering concerns the wording of the task and instructions; context engineering concerns the selection and management of the whole input. The runtime performs the assembly. Project knowledge and source code may be retrieved later rather than included immediately. Built-in instructions may also be part of the input. See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) and [Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
+
+### How context evolves during a session
+
+| Concept | Meaning |
+|---|---|
+| Session | The logical scope of ongoing interaction and associated working state |
+| Assembled context | The information actually supplied for a particular model request |
+| Context window | The model's finite capacity for context |
+
+These are different: one session can contain many model requests. The context for each request can change as the agent retrieves information, obtains tool results and retains or compresses earlier material. Not all stored session history must be included in every request.
+
+**Diagram 2 — One session, evolving model context**
+
+```mermaid
+flowchart TD
+ A["Request 1: task, project instructions, tool definitions"] -->|Retrieve relevant files and rule| B["Request 2: retained context plus CheckoutService code and discount rule"]
+ B -->|Run existing regression test| C["Request 3: retained context plus failure: actual £94.50, expected £95"]
+ C -->|Edit calculation and rerun test| D["Request 4: retained context plus changes and passing result £95"]
+ D --> E["Model reviews evidence and reports outcome"]
+```
+
+This is an illustrative sequence of context snapshots within one session, not a claim that Claude Code completes the task in four requests or follows a fixed order. Each arrow summarises one or more runtime-mediated actions. Earlier information can be retained, selected or compressed. The diagram focuses on what changes in the model input, not the detailed agentic loop. See [Claude Code context window](https://code.claude.com/docs/en/context-window).
 
 ### Built-in context management versus custom context engineering
 
-A coding agent such as Claude Code already gathers information using tools, supplies context to the model and manages the finite context window. It also provides mechanisms for persistent instructions, memory and subagent isolation. The model decides which information to retrieve during execution; the runtime carries out permitted requests and assembles the resulting context. Engineers do not need to build a separate context-management system merely to use these capabilities. See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works), [Memory](https://code.claude.com/docs/en/memory), [Context window](https://code.claude.com/docs/en/context-window) and [Subagents](https://code.claude.com/docs/en/sub-agents).
+Coding agents such as Claude Code already provide fundamental context management mechanisms, including file retrieval, context assembly, compaction, persistent instructions and separate subagent contexts. Context engineering does not require implementing these mechanisms from scratch.
+
+Instead, engineers need to understand the available mechanisms and design effective strategies for using them: decide what knowledge to maintain, how to organise it, when to retrieve it, how to keep it accurate and how to evaluate its usefulness. Understanding the built-in runtime is a prerequisite, not the entirety of context engineering. The goal is to improve the quality, relevance and efficiency of information supplied to the model, rather than replace mechanisms that already work adequately.
+
+See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works), [Memory](https://code.claude.com/docs/en/memory), [Context window](https://code.claude.com/docs/en/context-window) and [Subagents](https://code.claude.com/docs/en/sub-agents).
 
 | Context concern | Existing runtime capability | Possible team customisation |
 |---|---|---|
@@ -74,22 +92,24 @@ A coding agent such as Claude Code already gathers information using tools, supp
 
 These customisations are examples, not prerequisites. Support and defaults vary by runtime and version. Memory and summaries are not guarantees of accuracy, and instructions alone do not enforce a revalidation policy. See [Monitoring](https://code.claude.com/docs/en/monitoring-usage).
 
-**Diagram 3 — Team context design and the existing runtime**
+**Diagram 3 — What the team designs and what the runtime manages**
 
 ```mermaid
 flowchart TD
- A[Team context engineering] --> B[Knowledge structure and maintenance]
- A --> C[Task-specific guidance and evaluation]
- B --> D[Built-in context management]
- C --> D
- D --> E[Model request]
- E --> F[Requested tools and execution results]
- F --> D
+ subgraph TEAM["Team context design"]
+  K["Reusable knowledge: checkout architecture, discount rules, testing conventions"]
+  T["Task-specific guidance: defect, scope, acceptance criterion"]
+ end
+ K --> R["Built-in context management: select, retrieve, assemble and retain relevant information"]
+ T --> R
+ R --> M["Model context for the checkout task"]
 ```
 
-**Three levels of responsibility:** the runtime manages context assembly and compaction; custom configuration provides project-specific instructions and capabilities; engineering design determines what knowledge should exist, when it should be retrieved, how it should stay current and how its effectiveness should be measured. These are conceptual responsibilities, not a claim about internal implementation boundaries.
+The two inputs represent complementary team responsibilities: maintaining useful knowledge across tasks and supplying task-specific guidance for the current task. They are not successive steps. Built-in context management turns available, relevant information into model input; it does not automatically guarantee the quality or freshness of the team's documentation. Evaluation is a separate feedback activity that informs both responsibilities, covered in Section 5.
 
-For example, an engineer can ask an unmodified coding agent to investigate a checkout defect, and the agent can search the code and read failing tests. A team might improve that experience by maintaining a short architecture guide, recording API contracts and providing a consistent handoff format for larger tasks. This is context engineering without replacing the built-in runtime. Add such mechanisms when they solve a real problem, not simply because they are available.
+There are three levels of responsibility: built-in runtime mechanisms; project-specific configuration and guidance; and engineering strategy for knowledge organisation, retrieval, maintenance and measurement. These are conceptual responsibilities, not rigid architectural boundaries.
+
+For the checkout task, the team can maintain a concise description of the discount business rule, repository navigation and testing conventions. The developer supplies the defect and acceptance criterion; the agent uses the existing retrieval tools to investigate. No replacement context engine is necessary. Add custom mechanisms when there is a meaningful observed gap.
 
 ## 2. Context engineering strategies and common design patterns
 
@@ -118,7 +138,7 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Solution:** Persist a compact, evidence-backed record outside the active context and retrieve it when needed. A task scratchpad can hold short-lived state; durable project knowledge can be reused across tasks.
 
-**Example:** Record the checkout API contract, relevant files, unresolved questions and verification evidence in a Markdown note.
+**Example:** Record the discount rule, CheckoutService source reference, failing £94.50 test, unresolved questions and later verification evidence in a Markdown note.
 
 **Trade-off:** Stored interpretations may become stale or incorrect. Record their provenance and validate significant claims. Persistent storage alone does not guarantee that the right information will be retrieved.
 
@@ -130,7 +150,7 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Solution:** Provide a compact index or entry point; follow references to more detailed information as the task requires it. Progressive disclosure is the organisation of access to increasing levels of detail; just-in-time retrieval is the act of obtaining the needed evidence at runtime. Context scoping determines which information is relevant.
 
-**Example:** A repository guide points to payment architecture and relevant test conventions. The agent follows those references for a payment defect, then searches for the precise implementation.
+**Example:** For the checkout defect, a repository guide points to checkout and pricing architecture and test conventions. The agent follows the relevant references, then searches for the precise calculation.
 
 **Trade-off:** Poor navigation or selection can hide important information. Retrieval also adds tool calls, so essential global constraints may be better loaded initially.
 
@@ -142,7 +162,7 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Solution:** Replace selected history with a concise representation that preserves decisions, constraints, current progress and outstanding work. Keep access to original evidence when needed.
 
-**Example:** After a long investigation, retain the identified root cause, relevant source references, failed hypotheses and test plan rather than every raw log.
+**Example:** Retain the discount-on-delivery root cause, relevant source references, failed hypotheses and expected £95 regression result rather than every raw checkout log.
 
 **Trade-off:** Summarisation is lossy; overly aggressive compression can omit critical details. Use the runtime's existing compaction before introducing custom mechanisms.
 
@@ -154,7 +174,7 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Solution:** Delegate a bounded task to a subagent with its own working context. Supply the objective and relevant constraints, and return a compact, evidence-backed result to the coordinator.
 
-**Example:** Separate investigations of payment validation and inventory behaviour return findings to a main agent.
+**Example:** For a more complex checkout defect, one subagent can investigate the discount implementation while another checks the intended discount rule and regression tests. Both return evidence to the coordinator. For this simple example a single agent may be sufficient.
 
 **Trade-off:** Delegation introduces coordination overhead and may duplicate investigation or omit shared requirements. Separate context is not automatically a filesystem or security boundary.
 
@@ -168,35 +188,56 @@ A practical application is a real engineering situation in which one or more str
 
 ### Progressive disclosure in repository navigation
 
-Context scoping determines which information is relevant; progressive disclosure determines when to load it. A compact task description can contain everything necessary for a simple change without additional lazy-loading machinery. Use selective loading when documents are large, specialised or rarely used.
+Context scoping determines which information is relevant; progressive disclosure structures access to progressively more detailed information; just-in-time retrieval obtains that information when needed. A compact task description may already provide sufficient context for a simple change. Selective loading is especially useful when documents are large, specialised or rarely used.
+
+### How does the agent select documents?
+
+A useful selection process combines three inputs: the ticket describes the objective and acceptance criteria; the defined scope identifies likely components and boundaries; and the architecture overview or documentation index maps responsibilities and dependencies to relevant knowledge. The agent can discover additional dependencies by inspecting source code and tests. A scope is not necessarily a complete list of relevant files.
+
+| Selection approach | How it works | Trade-off |
+|---|---|---|
+| Explicit | The ticket lists known relevant documents | Predictable starting point; can miss unforeseen dependencies |
+| Model-driven | The model selects documents using the ticket, scope, index and investigation | Flexible; depends on the quality of navigation and model judgement |
+| Hybrid | The ticket supplies known references and the model discovers additional relevant evidence | A useful default for nontrivial tasks; still requires validation |
+
+The hybrid approach is a recommendation, not a mandatory vendor workflow. Keep universal constraints available; do not make the agent discover safety or required project rules only by chance.
+
+**Diagram 4 — Selecting documents for the checkout task**
 
 ```mermaid
 flowchart TD
- A[Small repository entry point] --> B[Current task]
- B --> C[Relevant architecture guidance]
- B --> D[Applicable implementation procedure]
- B --> E[Source code and tests on demand]
- A -. Not needed for current task .-> F[Unrelated documentation]
+ A["Ticket: fix discount bug; scope: checkout and pricing"] --> B["Read project guidance and architecture overview"]
+ B --> C["Retrieve checkout.md, pricing.md and testing.md"]
+ B -. Defer unless relevant .-> D["authentication.md and notifications.md"]
+ C --> E["Inspect discount source code and regression tests"]
+ E --> F{"New relevant dependency found?"}
+ F -->|Yes| G["Retrieve additional evidence"]
+ F -->|No| H["Continue with sufficient context"]
+ G --> H
 ```
+
+The example shows how an agent can use the task and repository navigation to select information, not a fixed retrieval algorithm. Deferred documents remain discoverable when needed.
 
 Illustrative repository layout:
 
 ```text
 project/
-  AGENTS.md
+  CLAUDE.md
   docs/
     index.md
     architecture/
       overview.md
-      frontend.md
-      payments.md
+      checkout.md
+      pricing.md
+      authentication.md
+      notifications.md
     testing.md
     decisions/
   src/
   tests/
 ```
 
-The entry point should identify universal rules and direct the agent to the right documents. A payment task may require payments architecture and transaction tests, but not every frontend design document. A normal Markdown link is a pointer, not necessarily an automatic import; check your runtime's loading rules.
+For Claude Code, a project instructions file can direct the agent to the architecture overview. Other runtimes may use different conventions, such as AGENTS.md. A normal Markdown link is a pointer, not necessarily an automatic import; consult the runtime's loading rules.
 
 Example entry-point content (a suggested convention, not a special runtime schema):
 
@@ -205,13 +246,37 @@ Example entry-point content (a suggested convention, not a special runtime schem
 - Preserve public API compatibility unless authorised.
 - Verify changes with relevant tests.
 
-## Read when relevant
-- Payments: docs/architecture/payments.md
-- Frontend: docs/architecture/frontend.md
+## Navigate the repository
+- Component responsibilities: docs/architecture/overview.md
+- Checkout: docs/architecture/checkout.md
+- Pricing: docs/architecture/pricing.md
 - Test conventions: docs/testing.md
 ```
 
-Agent Skills demonstrate progressive disclosure through discoverable metadata, skill instructions and additional resources loaded when needed. [Source: Anthropic, Equipping agents with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills). OpenAI also describes replacing an overly broad repository instruction file with a compact navigation entry point in its [harness engineering case study](https://openai.com/index/harness-engineering/).
+Example ticket with explicit starting context:
+
+```markdown
+# Fix incorrect checkout discount
+## Requirement
+Apply a 10% discount to the merchandise subtotal before delivery.
+
+## Scope
+Checkout and pricing calculation. Investigate related dependencies
+if necessary; do not expand implementation scope without agreement.
+
+## Relevant knowledge (starting references)
+- docs/architecture/checkout.md
+- docs/architecture/pricing.md
+- docs/testing.md
+
+## Acceptance criteria
+- £100 subtotal, 10% discount and £5 delivery produce £95.
+- Existing checkout regression tests pass.
+```
+
+The architecture overview can map additional dependencies that the ticket author did not anticipate. The model uses the known references and requests further information when the investigation warrants it. If a necessary change exceeds the authorised scope, seek clarification rather than silently expanding the task.
+
+Agent Skills demonstrate progressively loaded information through discoverable metadata, instructions and additional resources. [Source: Anthropic, Equipping agents with Agent Skills](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills). OpenAI describes replacing an overly broad repository instruction file with a compact navigation entry point in its [harness engineering case study](https://openai.com/index/harness-engineering/).
 
 ### Hierarchical knowledge management
 
@@ -221,36 +286,38 @@ Organise knowledge according to its scope and expected lifetime: organisation po
 
 A handoff is the transfer of information between agents or sessions. It can use structured note-taking to preserve findings, scoping to select relevant material, summarisation to limit volume, and isolated contexts for delegated work. The receiving agent should be given access to original evidence, not merely an unverified conclusion.
 
-For example, an investigation agent hands over a confirmed defect location, requirements, affected interfaces, test criteria, source references and open questions to an implementation agent. The implementation agent validates critical claims against current code before acting. The same approach can help a new session resume interrupted work.
+For a larger version of the checkout task, an investigation agent can hand over the discount-on-delivery root cause, source references, acceptance criterion and remaining questions. The implementation agent validates the findings and reruns the regression test. The same approach can help a new session resume interrupted work.
+
+**Diagram 5 — Checkout context handoff**
 
 ```mermaid
 flowchart TD
- A["Investigation agent"] --> B["Write evidence-backed findings"]
- B --> C["Select and summarise relevant context"]
- C --> D["Handoff record"]
+ A["Investigation agent: locate incorrect discount"] --> B["Write findings with CheckoutService source reference"]
+ B --> C["Select root cause, discount rule and expected £95 result"]
+ C --> D["Compact handoff record"]
  D --> E["Implementation agent or resumed session"]
- E --> F["Validate critical evidence"]
- F --> G["Continue task"]
+ E --> F["Validate current code, fix and test"]
 ```
 
-**Diagram 4 — Handoff as a workflow operation that combines context engineering techniques.** This is an illustrative design, not a required runtime feature or a security boundary.
+Handoff is a workflow operation combining writing, selection and compression, with isolation when using separate agents. It is not a required runtime feature or security boundary.
 
 ## 4. Context freshness and invalidation
 
 Freshness asks whether supplied information still represents reality. Invalidation identifies knowledge that needs checking again. These concepts resemble cache consistency: source code is evidence of current implementation, while an investigation note is a cached interpretation. However, requirements and architecture decisions may describe intended behaviour; do not automatically rewrite them to match a buggy implementation.
 
-Example: an investigation finds that CartService calculates discounts. A subsequent refactor moves that logic into PricingService. The old investigation was valid when written, but using it for a new feature can now produce an incorrect change.
+Continuing the checkout example: after the bug fix, an investigation note correctly records that CheckoutService calculates the discount. A subsequent refactor moves that responsibility into PricingService without changing the business rule. The old note is now stale even though the expected checkout price remains £95.
+
+**Diagram 6 — When previously accurate knowledge becomes stale**
 
 ```mermaid
 flowchart TD
- A[Investigation at revision A] --> B[Finding: CartService owns discounts]
- C[Refactor at revision B] --> D[PricingService now owns discounts]
- B --> E[Later task reads old note]
- D --> F[Detect dependency change]
- E --> F
- F --> G[Mark stale and revalidate relevant claim]
- G --> H[Update evidence and continue]
+ A[Revision A: CheckoutService owns discount calculation] --> B[Verified investigation note]
+ B --> C[Revision B: move calculation to PricingService]
+ C --> D[Old note still names CheckoutService]
+ D --> E[Revalidate ownership and update affected note]
 ```
+
+The change in implementation ownership, not the unchanged business rule, invalidates the recorded finding.
 
 ### Recommended invalidation strategies
 
@@ -268,20 +335,23 @@ A useful team workflow is to review the effect of a completed implementation on 
 
 Dependency-aware checks identify **which** documents may be affected. Review-time refresh specifies **when** to update them. Validate on use checks whether critical claims are still accurate when a later task relies on them. The strategies complement each other.
 
-For example, after moving discount calculation from CartService to PricingService, inspect the changed source and known document dependencies. The checkout and pricing architecture guides may need refreshing; unrelated authentication documentation does not. Update and verify affected knowledge alongside the implementation in the same change when appropriate. A later agent should still check critical assumptions against the current source.
+For example, after moving discount calculation from CheckoutService to PricingService, inspect the changed source and known document dependencies. The checkout and pricing architecture guides may need refreshing; unrelated authentication documentation does not. Update and verify affected knowledge alongside the implementation in the same change when appropriate. A later agent should still check critical assumptions against the current source.
+
+**Diagram 7 — Knowledge maintenance from one checkout task to the next**
 
 ```mermaid
 flowchart TD
- A["Implement and verify task"] --> B["Dependency-aware checks: identify affected documents"]
- B --> C{"Any relevant knowledge invalidated?"}
- C -->|Yes| D["Review-time refresh: verify and update affected documents"]
- C -->|No| E["Keep existing documents"]
- D --> F["Deliver code and knowledge changes"]
- E --> F
- F --> G["Next task: validate critical knowledge on use"]
+ A["Complete refactor: CheckoutService to PricingService"] --> B["Dependency-aware checks: assess source references"]
+ B --> C["Affected: checkout.md and pricing.md"]
+ B --> D["Unaffected: authentication.md"]
+ C --> E["Review-time refresh: update and verify"]
+ D --> F["Keep unchanged"]
+ E --> G["Deliver code and relevant documentation"]
+ F --> G
+ G --> H["Next task: validate critical claims on use"]
 ```
 
-**Diagram 5 — Knowledge maintenance from one task to the next.** A documentation impact check is a useful completion step, not proof that all knowledge is fresh. Explicit source references and dependency mappings make detection more systematic; an agent reviewing a diff without such mappings can help but may miss affected knowledge. Treat requirements and design decisions as intended behaviour rather than automatically rewriting them to match code. Critical enforcement requires an appropriate check, not just a prompt.
+ A documentation impact check is a useful completion step, not proof that all knowledge is fresh. Explicit source references and dependency mappings make detection more systematic; an agent reviewing a diff without such mappings can help but may miss affected knowledge. Treat requirements and design decisions as intended behaviour rather than automatically rewriting them to match code. Critical enforcement requires an appropriate check, not just a prompt.
 
 Suggested illustrative metadata:
 
@@ -364,9 +434,9 @@ These are engineering recommendations, not measured rankings of failure causes. 
 
 ## 7. Practical exercises
 
-**Exercise A — Selective loading.** In a disposable repository, create a short entry point, two specialised architecture documents and a small coding task. Ask an agent to inspect and implement the task. Observe which documents it retrieves and whether the acceptance tests pass. Repeat with both architecture documents loaded initially.
+**Exercise A — Selective loading.** In a disposable repository, recreate the checkout discount defect with a regression test, a short entry point, checkout and pricing architecture documents and unrelated authentication guidance. Compare model-driven selection with a ticket containing explicit starting references. Observe which documents are retrieved, whether the acceptance tests pass and whether additional dependencies are discovered. Repeat with all documents initially loaded.
 
-**Exercise B — Freshness.** Write evidence-backed notes about a function's ownership, then move the function in a separate change. Identify affected documents using their source references, refresh the relevant notes before delivery and leave unrelated documents unchanged. Compare this with a run where the stale note is retained. Start a new session and validate the relevant symbol against current code in both cases. Observe correctness and repeated discovery work.
+**Exercise B — Freshness.** Write evidence-backed notes about CheckoutService owning discount calculation, then move the calculation to PricingService in a separate change. Identify affected documents using their source references, refresh the relevant notes before delivery and leave unrelated documents unchanged. Compare this with a run where the stale note is retained. Start a new session and validate the relevant symbol against current code in both cases. Observe correctness and repeated discovery work.
 
 **Exercise C — Measurement.** Record initial context footprint and cumulative token usage where available. Compare the two loading strategies over several repeated tasks using the same model and settings. Record task correctness, cost and rework before drawing conclusions.
 
@@ -386,7 +456,11 @@ These are engineering recommendations, not measured rankings of failure causes. 
 
 7. How do dependency-aware checks, review-time refresh and validate on use work together?
 
-**Answer guide:** (1) Scoping determines relevance; disclosure determines loading time. (2) When validating assumptions or obtaining missing evidence. (3) Yes. (4) The implementation could be wrong. (5) Task success rate and total cost or tokens per successful task, alongside failure severity. (6) A workflow operation; it can combine note-taking, scoping, compression and isolation. (7) Identify affected knowledge, refresh it at delivery, and verify important claims when the next task uses them.
+8. How is a session different from the context for a model request?
+
+9. How can a ticket, scope and architecture overview work together to guide document selection?
+
+**Answer guide:** (1) Scoping determines relevance; disclosure determines loading time. (2) When validating assumptions or obtaining missing evidence. (3) Yes. (4) The implementation could be wrong. (5) Task success rate and total cost or tokens per successful task, alongside failure severity. (6) A workflow operation; it can combine note-taking, scoping, compression and isolation. (7) Identify affected knowledge, refresh it at delivery, and verify important claims when the next task uses them. (8) A session spans ongoing work and can contain multiple requests, each with its own assembled context. (9) The ticket provides the objective and acceptance criteria, scope narrows the investigation, and architecture maps components and references; the model retrieves additional evidence when relevant.
 
 ## Key takeaways
 

@@ -1,6 +1,6 @@
 # Lesson 1 — Agent architecture and harness fundamentals
 
-**Module 1 · Harness engineering · Version 2.0.1 · Last revised 12 December 2026**
+**Module 1 · Harness engineering · Version 2.0.2 · Last revised 12 December 2026**
 
 About 15 minutes. No earlier lesson needed.
 
@@ -86,7 +86,7 @@ A session can also hand part of its work to a **subagent**: a helper that runs i
 
 The loop, the tools and the session all come with a product like Claude Code. You do not have to build them. That leaves the parts you can shape.
 
-## 5. Which parts can you change?
+## 5. Which parts of the harness can you change?
 
 You can work at three levels:
 
@@ -99,14 +99,14 @@ Our advice is to start with the first two, and build only when they cannot do th
 | You can add | What it is | Mainly changes what the agent | Taught in |
 |---|---|---|---|
 | Project instructions | A file of guidance the model sees in every session, such as `CLAUDE.md` | Knows | [Lesson 2](02-context-engineering.md) |
-| Skills | Reusable know-how that the agent loads when a task needs it | Can do | Lesson 3 (planned) |
-| MCP servers | Connections to outside systems, such as an issue tracker, through a shared protocol, the [Model Context Protocol](https://modelcontextprotocol.io/specification) | Can do | Lesson 3 (planned) |
-| Custom subagents | Helpers with their own role, model and tools | Can do | Lesson 3 (planned) |
+| Skills | Reusable know-how that the agent loads when a task needs it | Can do | [Lesson 3](03-capability-engineering.md) |
+| MCP servers | Connections to outside systems, such as an issue tracker, through a shared protocol, the [Model Context Protocol](https://modelcontextprotocol.io/specification) | Can do | [Lesson 3](03-capability-engineering.md) |
+| Custom subagents | Helpers with their own role, model and tools | Can do | [Lesson 3](03-capability-engineering.md) |
 | Permissions | [Rules](https://code.claude.com/docs/en/permissions) that allow a tool request, refuse it or ask you first | Is allowed to do | Lesson 4 (planned) |
 | Hooks | Your own code, run at set moments (section 3) | Is allowed to do | Lesson 4 (planned) |
 | Sandbox | [Operating system limits](https://code.claude.com/docs/en/sandboxing) on what a shell command can reach; off by default | Is allowed to do | Lesson 4 (planned) |
 
-A **plugin**, also covered in Lesson 3, bundles several of these into one package ([Extend Claude Code](https://code.claude.com/docs/en/features-overview)). [dev-harness](https://github.com/d85275/claude-harness/tree/9facd849d8d4dac7d2635964e3e199528f443187), the author's plugin, is a real example. It adds subagents that implement and review work, commands you type to start them, and hooks that check risky actions. It contains no agentic loop of its own: Claude Code still runs the agents.
+A **plugin**, also covered in [Lesson 3](03-capability-engineering.md), bundles several of these into one package ([Extend Claude Code](https://code.claude.com/docs/en/features-overview)). [dev-harness](https://github.com/d85275/claude-harness/tree/9facd849d8d4dac7d2635964e3e199528f443187), the author's plugin, is a real example. It adds subagents that implement and review work, commands you type to start them, and hooks that check risky actions. It contains no agentic loop of its own: Claude Code still runs the agents.
 
 With this many things to add, it is tempting to add them all.
 

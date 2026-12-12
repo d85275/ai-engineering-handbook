@@ -12,7 +12,7 @@ The module is one argument. Each lesson ends on the problem that the next one so
 |---|---|---|---|
 | 1. Agent architecture | [Published](../docs/harness-engineering/01-agent-architecture.md) | What turns a language model into an agent that can do work? | The model reasons only over what the runtime gives it. What should that be? |
 | 2. Context engineering | [Published](../docs/harness-engineering/02-context-engineering.md) | What information should the agent have, and when? | The agent knows the right things, but can act only through what it has been given. What should it be able to do? |
-| 3. Capability engineering | Planned | What should the agent be able to do, and in what form? | Every capability can also be misused or go wrong. What limits it? |
+| 3. Capability engineering | [Published](../docs/harness-engineering/03-capability-engineering.md) | What should the agent be able to do, and in what form? | Every capability can also be misused or go wrong. What limits it? |
 | 4. Control and safety | Planned | What must the agent be prevented from doing, and what actually enforces that? | Each action is bounded, but safe actions do not add up to finished work. What does? |
 | 5. Workflow engineering | Planned | How does a task move reliably from request to accepted change? | Every instruction, tool, control and step has a cost. Which ones earn it? |
 | 6. Harness optimisation | Planned | Which parts of the harness improve results, and which should go? | Closes the module: models change, so the harness is never finished. |
@@ -41,11 +41,11 @@ The harness and Freehand entries are starting points for research. Verify them u
 ### Lesson 3 — Capability engineering
 
 - **Starts from:** tools as a role (1); context cost and progressive disclosure (2).
-- **Reader can:** choose between a tool, MCP server, skill, command, subagent and plugin for a given need, and justify the choice.
-- **Owns:** tool and schema design; MCP; skills; commands; subagent definitions (role, model, tools); plugins; choosing and combining them.
+- **Reader can:** choose the simplest form that meets a need (existing command-line tool, skill, MCP server, subagent or plugin), and justify the choice.
+- **Owns:** tool design; MCP; skills, including commands you type; subagent definitions (role, model, tools); plugins; choosing and combining them.
 - **Leaves out:** progressive disclosure as a technique (2); restricting a capability (4); ordering several agents (5); proving a capability is worthwhile (6).
-- **Harness example:** `agents/` and `commands/`: the reviewer has no Write tool; routine and high-risk work use different models.
-- **Freehand example:** one `bash` tool in place of a preset tool suite.
+- **Harness example:** `agents/`: the reviewer is not given the Edit or Write tools; routine and high-risk work use different models.
+- **Freehand example:** one `bash` tool, through which it also reaches skills and MCP servers.
 
 ### Lesson 4 — Control and safety
 

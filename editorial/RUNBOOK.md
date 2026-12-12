@@ -70,9 +70,14 @@ and what the reader will be able to do. One or two short paragraphs.
 ## Sources            Every source cited, once, with its date if it has one
 ```
 
+### Length
+
+Aim for 1,800 to 2,800 words, counted with `wc -w`, and four to six teaching sections. This keeps lessons consistent; it is not a target to fill. If a lesson is longer, cut or split it. State about 15 minutes of reading time up to 2,300 words, and about 20 above that. These times are estimates.
+
 ### Teaching sections
 
 - **One section, one question.** Be able to write it down. Two questions means two sections; no question means delete it.
+- **Name the subject.** A heading or table label must make sense on its own. Write "What can the agent already do?", not "What can it already do?"
 - **Order inside a section:** problem, concept, example, trade-off or limit. Define a term before using it.
 - **Use the recurring checkout example** unless it fits badly. State its figures in full once per lesson at most; after that, refer to it.
 - **One diagram, one point** the prose cannot make as easily. Say what starts the flow and what the arrows mean.

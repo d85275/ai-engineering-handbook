@@ -1,6 +1,6 @@
 # Lesson 2 — Context engineering
 
-**Module 1 · Harness engineering · Version 2.0.1 · Last revised 12 December 2026**
+**Module 1 · Harness engineering · Version 2.1.0 · Last revised 12 December 2026**
 
 About 20 minutes. Read [Lesson 1](01-agent-architecture.md) first.
 
@@ -32,9 +32,18 @@ That is the aim of **context engineering**: choosing and maintaining the informa
 | Context engineering | What information does the model have? | Make the discount rule and the right file available |
 | Harness engineering | How does the whole environment work? | Also provide a way to run the tests, and limits on what can be changed |
 
-So the goal is a small, useful set. But nobody knows in advance exactly which files a task will need.
+So the goal is a small, useful set. An article by [LangChain](https://www.langchain.com/blog/context-engineering-for-agents) groups the common ways to get there into four:
 
-## 2. What should go in?
+| Way | What it means | For the checkout bug | Covered in |
+|---|---|---|---|
+| **Select** | Bring in only what the task needs | Open the pricing rules, not the sign-in rules | Section 2 |
+| **Write** | Save information outside the context | Note the cause of the bug in a file | Section 3 |
+| **Compress** | Keep a shorter version | Summarize a long investigation | Section 3 |
+| **Isolate** | Give a side task its own context | Let a subagent search for other uses of the discount | Section 3 |
+
+Selecting comes first, and it has a catch: nobody knows in advance exactly which files a task will need.
+
+## 2. What should go into the context?
 
 There are two easy answers, and both have a cost. Load every document, and the useful part may be buried. Load nothing, and the agent has to search for everything, and may miss a rule that the code does not show.
 
@@ -72,7 +81,7 @@ flowchart LR
  C -->|reveals another dependency| M
 ```
 
-OpenAI describes a similar approach in one of its own projects. The team keeps `AGENTS.md`, the instruction file its agents read, to roughly 100 lines and treats it as a table of contents for a `docs/` folder ([Harness engineering](https://openai.com/index/harness-engineering/)). **Skills**, which Lesson 3 covers, work this way too: by default, Claude Code shows the model their descriptions at the start and loads the full text only when one is used ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)).
+OpenAI describes a similar approach in one of its own projects. The team keeps `AGENTS.md`, the instruction file its agents read, to roughly 100 lines and treats it as a table of contents for a `docs/` folder ([Harness engineering](https://openai.com/index/harness-engineering/)). **Skills**, which [Lesson 3](03-capability-engineering.md) covers, work this way too: by default, Claude Code shows the model their descriptions at the start and loads the full text only when one is used ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)).
 
 Three things to watch for:
 
@@ -86,21 +95,19 @@ This gives the agent a good start. But every file it opens and every command it 
 
 By default, Claude Code shortens the conversation automatically as it nears a limit. It replaces the history with a summary, which is called **compaction**. Detailed instructions from early in the conversation may be lost ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)), while the project's main `CLAUDE.md` is loaded again from disk ([Explore the context window](https://code.claude.com/docs/en/context-window)).
 
-So the tool will keep working, but it decides what to keep. You can make that choice yourself in three ways:
+So the tool will keep working, but it decides what to keep. You can make that choice yourself with the other three ways:
 
-| What you do | When it helps | What it can cost |
+| Way | When it helps | What it can cost |
 |---|---|---|
-| **Save** findings to a file (*write*) | The work will continue in another session | Notes can be wrong or go out of date |
-| **Shorten** the conversation, saying what to keep (*compress*) | You are moving to a new stage of the same task | A summary can lose a detail you need later |
-| **Separate** a side task by giving it to a subagent (*isolate*) | The search is large but the answer is small | It sees only the task description it is given, not your conversation |
+| **Write** findings to a file | The work will continue in another session | Notes can be wrong or go out of date |
+| **Compress** the conversation, saying what to keep | You are moving to a new stage of the same task | A summary can lose a detail you need later |
+| **Isolate** a side task by giving it to a subagent | The search is large but the answer is small | It does not see your conversation, so the task description must include what it needs |
 
-In Claude Code, `/compact focus on the discount fix` shortens with a focus. For an unrelated task, `/clear` starts afresh. The exception to the last row is a *fork*, a subagent that begins with a copy of your conversation ([Subagents](https://code.claude.com/docs/en/sub-agents)).
-
-The names in brackets come from an article by [LangChain](https://www.langchain.com/blog/context-engineering-for-agents). Its fourth, *select*, is what section 2 covered.
+In Claude Code, `/compact focus on the discount fix` compresses with a focus. For an unrelated task, `/clear` starts afresh. The exception to the last row is a *fork*, a subagent that begins with a copy of your conversation ([Subagents](https://code.claude.com/docs/en/sub-agents)).
 
 Claude Code also saves some notes by itself. In local sessions, its **auto memory** is on by default and keeps things such as your preferences and corrections. It skips what it can work out from the code, including debugging fixes ([Memory](https://code.claude.com/docs/en/memory)). So findings like the ones below are yours to save. Name the file in the next task, or the next session may never open it.
 
-### Who should decide?
+### Who should decide what to keep?
 
 Microsoft's Freehand takes a different view. It lets the model edit its own conversation history and remove what it no longer needs. Summarizing at a fixed limit is off by default, apart from a last resort when the conversation would no longer fit ([Freehand](https://github.com/microsoft/FreeHand/tree/67a968330f376e5b3791e2778caf27cd908c5781)). In the authors' own tests on two benchmarks, this made no measurable difference to accuracy, but it did lower the cost ([paper](https://arxiv.org/abs/2612.02442)).
 
@@ -108,7 +115,7 @@ Whoever decides, something is always left behind. What must survive has to be wr
 
 ### Handing work over
 
-Saving and separating both depend on a good **handoff**: the information that the next session or agent needs in order to continue. For the checkout bug it could be this short:
+Writing and isolating both depend on a good **handoff**: the information that the next session or agent needs in order to continue. For the checkout bug it could be this short:
 
 ```markdown
 Goal: the discount applies to goods only. Expected total £95.
@@ -120,7 +127,7 @@ Next: fix the calculation, then run the checkout test.
 
 The "Evidence" and "Not checked" lines matter most. Without them, the next agent cannot tell a fact from a guess. A note like this may also be read long after the code it describes has changed.
 
-## 4. How do you keep it true?
+## 4. How do you keep saved notes true?
 
 Suppose a note says: "`CheckoutService` calculates the discount." That was correct. Then someone moves the calculation to `PricingService`. The customer still pays £95 and every test passes, but the note is now wrong. The next agent to trust it will look in the wrong place.
 
@@ -148,24 +155,13 @@ OpenAI's team automates part of the second habit: automated checks validate the 
 
 Maps, notes and updates all take effort. The last question is whether that effort pays off.
 
-## 5. Is it working?
+## 5. Are your context changes helping?
 
 Look at the result first, then at the size. A smaller context that leads to a wrong fix has saved nothing.
 
-Two numbers describe size, and they answer different questions. Suppose a task takes four model requests, and you compare a short start with one that loads 20,000 tokens of extra documents (invented figures):
+Size is easy to misjudge, because Claude Code sends the context again with every request. Suppose the agent opens the sign-in rules at the start of the checkout task. It never needs them, but they are normally sent with every later request until they are removed, for example when the conversation is compressed or cleared. A long `CLAUDE.md` behaves the same way, in every session. Claude Code caches repeated text, so sending it again is billed at a lower rate, but it still takes up space ([Prompt caching](https://code.claude.com/docs/en/prompt-caching)).
 
-| Request | Short start | Extra documents |
-|---|---:|---:|
-| 1 | 10,000 | 30,000 |
-| 2 | 15,000 | 35,000 |
-| 3 | 20,000 | 40,000 |
-| 4 | 25,000 | 45,000 |
-| **Largest request** | **25,000** | **45,000** |
-| **Total input** | **70,000** | **150,000** |
-
-The **largest request** shows how close you are to the limit. The **total** shows how much input was sent. The extra documents were loaded once but counted four times, because they stayed in the context for every request. A long `CLAUDE.md` behaves the same way. Claude Code caches repeated text, so sending it again is billed at a lower rate, but it still takes up space in every request ([Prompt caching](https://code.claude.com/docs/en/prompt-caching)).
-
-In Claude Code, `/context` shows what is in the context now, and `/usage` shows the session's token usage ([Costs](https://code.claude.com/docs/en/costs)).
+In Claude Code, `/context` shows what is in the context now, and `/usage` shows how many tokens the session has used ([Costs](https://code.claude.com/docs/en/costs)).
 
 What you see while working often tells you where to look:
 
@@ -198,8 +194,8 @@ In Claude Code, run `/context` before you type anything in a new session. In ano
 ## Key takeaways
 
 - Context is limited, and more of it can make results worse. Aim for the smallest set that does the job.
-- Load the rules and a short map every time. Let the agent look up the rest.
-- In long work, decide what to save, shorten or hand to a subagent before the tool decides for you.
+- To select well, load the rules and a short map every time, and let the agent look up the rest.
+- Four common ways to manage context are select, write, compress and isolate. In long work, use them before the tool decides for you.
 - Notes are claims, not evidence. Say where they came from, and check them before relying on them.
 - Judge a change by the result first and the token count second.
 
@@ -207,7 +203,7 @@ In Claude Code, run `/context` before you type anything in a new session. In ano
 
 The agent can now find the discount rule, the right file and an accurate note about both. But knowing is not doing. If it has no way to run the tests or read the bug report in your issue tracker, better information will not help.
 
-**So what should the agent be able to do, and in what form should you give it that ability?** That is Lesson 3, Capability engineering (planned).
+**So what should the agent be able to do, and in what form should you give it that ability?** That is [Lesson 3, Capability engineering](03-capability-engineering.md).
 
 ## Sources
 

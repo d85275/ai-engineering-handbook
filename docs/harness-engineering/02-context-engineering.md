@@ -2,9 +2,11 @@
 
 **Module 1 · Harness engineering · Context and knowledge management**
 
+**Version 1.0.0 · Last revised 12 December 2026**
+
 Recommended study time: 30–40 minutes, plus exercises. Prerequisite: Lesson 1.
 
-Context engineering is the discipline of making useful, accurate information available to a model at the appropriate moment. For a coding agent, the challenge is not merely writing a better prompt; it is designing how knowledge is discovered, selected, stored, transferred, refreshed and measured. This lesson applies those ideas to ordinary software development, without requiring an AI-powered product. Building on [Lesson 1](01-agent-architecture.md), we distinguish the context management already supplied by an agent runtime from the additional context engineering that a team can design around it.
+Building on [Lesson 1](01-agent-architecture.md), this lesson explains how to improve the information available to a coding agent. You will learn how to use existing context management mechanisms, organise repository knowledge, select relevant documents, preserve useful findings, keep them current and evaluate the results.
 
 ### Running example — a checkout discount defect
 
@@ -39,11 +41,7 @@ For the checkout bug, this means making the discount business rule, relevant arc
 | Context engineering | What information is supplied to each model request | Retrieve relevant requirements, source files and tests |
 | Harness engineering | Design and improve the overall agent execution environment, including context management | Combine tools, project knowledge, workflow guidance, controls and evaluation |
 
-Context includes instructions, tool definitions, conversation history, retrieved documents and tool outputs. It is finite and can grow during a long task. A model's ability to use information may degrade as input grows; a large context window does not establish that every included document is useful. [Source: Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
-
-Think of a new engineer working on this defect. Giving them no architecture or business rules risks incorrect assumptions; handing them every project document wastes attention. Give them the objective, relevant constraints and a way to discover more evidence.
-
-The disciplines overlap. Prompt engineering improves how the task is expressed. Context engineering improves the information available at each model invocation. Harness engineering concerns the surrounding execution system (see Lesson 1).
+These disciplines overlap: instructions are part of context, and context management is a concern of harness engineering. For example, a clearer bug report improves the prompt; a discoverable discount specification improves context; an enforced regression-test gate is a harness control. A large context window does not make every included document useful. [Source: Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
 
 ### 1.2 What information does the model receive?
 
@@ -54,14 +52,15 @@ In an interactive task, the developer submits a request. The existing runtime pr
 ```mermaid
 flowchart TD
  U["Developer: Fix the checkout discount bug"] --> C["Context for this model request"]
+ I["Built-in system instructions"] --> C
  P["Project guidance: coding rules"] --> C
- K["Selected knowledge: discount rule and architecture"] --> C
- T["Available tools: file search, read, edit, test"] --> C
+ K["Selected knowledge: discount rule and architecture, if retrieved"] --> C
+ T["Available tool definitions: search, read, edit, shell"] --> C
  S["Relevant session history and previous results, if any"] --> C
  C --> M["Claude model"]
 ```
 
-The user task is the trigger in this example. The other arrows show possible information sources, not additional triggers. Prompt engineering concerns the wording of the task and instructions; context engineering concerns the selection and management of the whole input. The runtime performs the assembly. Project knowledge and source code may be retrieved later rather than included immediately. Built-in instructions may also be part of the input. See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) and [Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
+The user task starts the interactive work in this example; some instructions and tool metadata can already be loaded before the user submits it. The other arrows show possible information sources, not additional triggers. The runtime assembles the request. The model can request project knowledge and source code later; not every source in the diagram must appear in the first request. See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) and [Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
 
 ### 1.3 How context evolves during a session
 
@@ -77,19 +76,19 @@ These are different: one session can contain many model requests. The context fo
 
 ```mermaid
 flowchart TD
- A["Request 1: task, project instructions, tool definitions"] -->|Retrieve relevant files and rule| B["Request 2: retained context plus CheckoutService code and discount rule"]
- B -->|Run existing regression test| C["Request 3: retained context plus failure: actual £94.50, expected £95"]
- C -->|Edit calculation and rerun test| D["Request 4: retained context plus changes and passing result £95"]
+ A["Initial request: task, applicable instructions and tools"] -->|Retrieve relevant files and rule| B["Later request: retained context plus CheckoutService code and discount rule"]
+ B -->|Run existing regression test| C["Later request: retained context plus failure: actual £94.50, expected £95"]
+ C -->|Edit calculation and rerun test| D["Later request: retained context plus changes and passing result £95"]
  D --> E["Model reviews evidence and reports outcome"]
 ```
 
-This is an illustrative sequence of context snapshots within one session, not a claim that Claude Code completes the task in four requests or follows a fixed order. Each arrow summarises one or more runtime-mediated actions. Earlier information can be retained, selected or compressed. The diagram focuses on what changes in the model input, not the detailed agentic loop. See [Claude Code context window](https://code.claude.com/docs/en/context-window).
+These snapshots show selected stages of the same session, not consecutive API calls. Each arrow can encompass multiple model requests and tool executions. Earlier information can be retained, selected or compressed. The diagram focuses on what changes in the model input, not the detailed agentic loop. See [Claude Code context window](https://code.claude.com/docs/en/context-window).
 
 ### 1.4 Built-in context management versus custom context engineering
 
 Coding agents such as Claude Code already provide fundamental context management mechanisms, including file retrieval, context assembly, compaction, persistent instructions and separate subagent contexts. Context engineering does not require implementing these mechanisms from scratch.
 
-Instead, engineers need to understand the available mechanisms and design effective strategies for using them: decide what knowledge to maintain, how to organise it, when to retrieve it, how to keep it accurate and how to evaluate its usefulness. Understanding the built-in runtime is a prerequisite, not the entirety of context engineering. The goal is to improve the quality, relevance and efficiency of information supplied to the model, rather than replace mechanisms that already work adequately.
+Engineers design how those mechanisms are used in their project: what knowledge to maintain, how to organise it, when to retrieve it, how to keep it accurate and how to evaluate it. Understanding the existing runtime is a prerequisite, not the entirety of context engineering.
 
 See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works), [Memory](https://code.claude.com/docs/en/memory), [Context window](https://code.claude.com/docs/en/context-window) and [Subagents](https://code.claude.com/docs/en/sub-agents).
 
@@ -112,16 +111,14 @@ flowchart TD
   K["Reusable knowledge: checkout architecture, discount rules, testing conventions"]
   T["Task-specific guidance: defect, scope, acceptance criterion"]
  end
- K --> R["Built-in context management: select, retrieve, assemble and retain relevant information"]
+ K --> R["Built-in runtime: assemble context and execute retrieval requests"]
  T --> R
  R --> M["Model context for the checkout task"]
+ M --> A["Model reasons and requests relevant information"]
+ A -->|Requested files and other evidence| R
 ```
 
-The two inputs represent complementary team responsibilities: maintaining useful knowledge across tasks and supplying task-specific guidance for the current task. They are not successive steps. Built-in context management turns available, relevant information into model input; it does not automatically guarantee the quality or freshness of the team's documentation. Evaluation is a separate feedback activity that informs both responsibilities, covered in Section 5.
-
-There are three levels of responsibility: built-in runtime mechanisms; project-specific configuration and guidance; and engineering strategy for knowledge organisation, retrieval, maintenance and measurement. These are conceptual responsibilities, not rigid architectural boundaries.
-
-For the checkout task, the team can maintain a concise description of the discount business rule, repository navigation and testing conventions. The developer supplies the defect and acceptance criterion; the agent uses the existing retrieval tools to investigate. No replacement context engine is necessary. Add custom mechanisms when there is a meaningful observed gap.
+The two team inputs are complementary, not successive steps. The runtime automatically loads applicable instructions and manages context; during investigation, the model decides which additional evidence to request, guided by the task and available configuration. The runtime executes permitted retrieval requests and supplies results. Automatic loading rules and explicit references can also influence selection. These mechanisms do not guarantee that documentation is accurate or that all relevant evidence is found. Section 5 explains how to evaluate the team's choices.
 
 ## 2. Context management categories, strategies and design patterns
 
@@ -173,11 +170,11 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Related categories:** Write and Select.
 
-#### Progressive disclosure and just-in-time retrieval
+#### Progressive disclosure
 
 **Problem:** Loading all project knowledge at the beginning of a task is expensive and may distract the model.
 
-**Solution:** Provide a compact index or entry point; follow references to more detailed information as the task requires it. Progressive disclosure is the organisation of access to increasing levels of detail; just-in-time retrieval is the act of obtaining the needed evidence at runtime. Context scoping determines which information is relevant.
+**Solution:** Provide a compact index or entry point; follow references to more detailed information as the task requires it. Progressive disclosure structures access to increasingly detailed information. Just-in-time retrieval is a supporting technique: obtain the needed evidence when it is relevant. Context scoping determines which information is relevant.
 
 **Example:** For the checkout defect, a repository guide points to checkout and pricing architecture and test conventions. The agent follows the relevant references, then searches for the precise calculation.
 
@@ -185,11 +182,11 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Related category:** Select.
 
-#### Compaction and summarisation
+#### Context compaction
 
 **Problem:** A long-running task accumulates history and tool results beyond the useful working context.
 
-**Solution:** Replace selected history with a concise representation that preserves decisions, constraints, current progress and outstanding work. Keep access to original evidence when needed.
+**Solution:** Compact selected history using summarisation while preserving decisions, constraints, current progress and outstanding work. Summarisation is the supporting technique; compaction is the context-management process that uses it. Keep access to original evidence when needed.
 
 **Example:** Retain the discount-on-delivery root cause, relevant source references, failed hypotheses and expected £95 regression result rather than every raw checkout log.
 
@@ -213,11 +210,11 @@ The terminology above follows documented techniques rather than claiming that ev
 
 ## 3. Applying context engineering in software development
 
-A practical application is a real engineering situation in which one or more strategies and patterns are used. It is not another category of design pattern.
+The following examples apply the categories, strategies and patterns from Section 2 to repository navigation, knowledge organisation and handoff.
 
 ### Progressive disclosure in repository navigation
 
-Context scoping determines which information is relevant; progressive disclosure structures access to progressively more detailed information; just-in-time retrieval obtains that information when needed. A compact task description may already provide sufficient context for a simple change. Selective loading is especially useful when documents are large, specialised or rarely used.
+Apply the Select category using a selective-loading strategy and a progressive disclosure pattern. The repository provides a navigation map; the agent retrieves detailed knowledge as the investigation warrants it. A compact task description may already suffice for a simple change.
 
 ### How does the agent select documents?
 
@@ -242,10 +239,10 @@ flowchart TD
  E --> F{"New relevant dependency found?"}
  F -->|Yes| G["Retrieve additional evidence"]
  F -->|No| H["Continue with sufficient context"]
- G --> H
+ G --> E
 ```
 
-The example shows how an agent can use the task and repository navigation to select information, not a fixed retrieval algorithm. Deferred documents remain discoverable when needed.
+The example shows how an agent can use the task and repository navigation to select information, not a fixed retrieval algorithm. The investigation can reveal further dependencies, so retrieval may repeat. Deferred documents remain discoverable when needed.
 
 Illustrative repository layout:
 
@@ -266,7 +263,7 @@ project/
   tests/
 ```
 
-For Claude Code, a project instructions file can direct the agent to the architecture overview. Other runtimes may use different conventions, such as AGENTS.md. A normal Markdown link is a pointer, not necessarily an automatic import; consult the runtime's loading rules.
+For Claude Code, a project instructions file can direct the agent to the architecture overview. Runtimes may support different instruction-file conventions. In Claude Code, a plain Markdown path or link can serve as a pointer for on-demand retrieval, whereas the documented `@path` import loads the referenced content with the instruction file. Do not use eager imports for documents intended to be retrieved selectively. [Source: Claude Code, Store instructions and memories](https://code.claude.com/docs/en/memory).
 
 Example entry-point content (a suggested convention, not a special runtime schema):
 
@@ -309,7 +306,7 @@ Agent Skills demonstrate progressively loaded information through discoverable m
 
 ### Hierarchical knowledge management
 
-Organise knowledge according to its scope and expected lifetime: organisation policies, project architecture, component contracts, feature requirements and task-local findings. Keep mandatory constraints available and load specialised material only when relevant. This is an information organisation strategy that supports selective retrieval, not a separate standardised pattern.
+Apply Write and Select by organising knowledge according to its scope and expected lifetime. In the checkout example, project-wide testing rules belong in common guidance, the discount rule belongs in authoritative business documentation, component responsibilities belong in architecture documents, and the failing £94.50 test output belongs in task-local findings. Keep mandatory constraints available; retrieve specialised knowledge when relevant. This is an information organisation strategy, not a separate standardised pattern.
 
 ### Context handoff and resuming interrupted tasks
 
@@ -348,21 +345,21 @@ flowchart TD
 
 The change in implementation ownership, not the unchanged business rule, invalidates the recorded finding.
 
-### Recommended invalidation strategies
+### Supporting mechanisms and freshness policies
 
-| Strategy | Mechanism | Trade-off |
+| Approach | Role | Mechanism and trade-off |
 |---|---|---|
-| Source provenance | Record repository, revision and source references | Small documentation cost |
-| Validate on use | Re-read critical symbols and contracts before changing code | Extra retrieval, but checks current reality |
-| Dependency-aware checks | Identify notes affected by changes to referenced paths | More precise, but dependencies can be incomplete |
-| Review-time refresh | Update affected knowledge alongside an architectural change | Requires ownership and discipline |
-| Expiry policy | Recheck volatile information after a defined interval | Easy to implement, but age is not proof of staleness |
+| Source provenance | Supporting mechanism | Record repository, revision and source references. Helps trace evidence but does not itself invalidate or verify a claim. |
+| Validate on use | Revalidation strategy | Re-read critical symbols and contracts before relying on them. Adds retrieval work. |
+| Dependency-aware checks | Invalidation strategy | Flag notes potentially affected by changed source or contracts. Depends on accurate dependency information. |
+| Review-time refresh | Maintenance policy | Revalidate and update affected knowledge alongside implementation changes. Requires ownership. |
+| Expiry policy | Revalidation trigger | Recheck volatile information after a defined interval. Age alone does not prove staleness. |
 
 ### Combining invalidation strategies in the task-completion workflow
 
 A useful team workflow is to review the effect of a completed implementation on relevant knowledge before delivery. Do not regenerate every Markdown document after every task.
 
-Dependency-aware checks identify **which** documents may be affected. Review-time refresh specifies **when** to update them. Validate on use checks whether critical claims are still accurate when a later task relies on them. The strategies complement each other.
+Dependency-aware checks identify **which** documents may be affected. Review-time refresh specifies **when** to verify and update them. Validate on use checks critical claims when a later task relies on them. Source provenance supports all three. These approaches complement each other.
 
 For example, after moving discount calculation from CheckoutService to PricingService, inspect the changed source and known document dependencies. The checkout and pricing architecture guides may need refreshing; unrelated authentication documentation does not. Update and verify affected knowledge alongside the implementation in the same change when appropriate. A later agent should still check critical assumptions against the current source.
 
@@ -396,7 +393,7 @@ recheck_when:
 
 Do not present a commit ID or timestamp as proof that a claim is correct. It identifies the revision against which evidence was examined. A change to a referenced file is a signal to revalidate; unchanged files also do not guarantee freshness when external contracts or dependencies change.
 
-These strategies are engineering design recommendations, not a standardised invalidation protocol. OpenAI's case study describes maintaining repository knowledge and reducing documentation drift; use the principle without assuming its implementation generalises to every repository. [Source](https://openai.com/index/harness-engineering/).
+These approaches are engineering design recommendations, not a standardised invalidation protocol. OpenAI's case study describes maintaining repository knowledge and reducing documentation drift; use the principle without assuming its implementation generalises to every repository. [Source](https://openai.com/index/harness-engineering/).
 
 ## 5. Measuring context efficiency
 
@@ -404,9 +401,9 @@ Context efficiency is not simply minimising tokens. It is obtaining correct and 
 
 ### Context footprint versus cumulative token usage
 
-At each request the model receives an input context. Earlier material may be included again, potentially with prompt caching. Peak context footprint is the largest observed request context; cumulative input usage sums processed input across requests. Cached input still occupies context capacity, even when it has a different billing rate. See [Claude Code context window](https://code.claude.com/docs/en/context-window) and [monitoring](https://code.claude.com/docs/en/monitoring-usage).
+At each request the model receives an input context. Earlier material may be included again, potentially with prompt caching. For this comparison, **peak input footprint** is the largest observed input-token count for a single request; **cumulative input usage** sums the input-token counts across requests. Neither is the model's configured context-window limit. Count cached input as well as fresh input; caching may change cost without reducing the size of model input. See [Claude Code context window](https://code.claude.com/docs/en/context-window) and [monitoring](https://code.claude.com/docs/en/monitoring-usage).
 
-| Request | Strategy A: scoped context | Strategy B: extra initial documents |
+| Request | Scoped context | Extra initial documents |
 |---|---:|---:|
 | 1 | 10,000 | 30,000 |
 | 2 | 15,000 | 35,000 |
@@ -415,7 +412,7 @@ At each request the model receives an input context. Earlier material may be inc
 | Cumulative input | 70,000 | 150,000 |
 | Peak input | 25,000 | 45,000 |
 
-Illustrative arithmetic only. Strategy B includes 20,000 additional tokens at every request and processes 80,000 more input tokens in total. This is not a benchmark or a billing estimate; the extra context could be justified if it improves task success.
+Illustrative arithmetic for four requests in the checkout task. The extra-documents approach includes 20,000 more input tokens at every request, giving 80,000 more cumulative input tokens. This assumes the extra material remains in context across these requests. It is not a benchmark or billing estimate; additional context could be justified if it improves task success.
 
 ### Useful measurements
 
@@ -429,13 +426,15 @@ Illustrative arithmetic only. Strategy B includes 20,000 additional tokens at ev
 | Cost and duration per successful task | Resource efficiency |
 | Human intervention and review rework | Delivery burden |
 
-Claude Code provides a context inspection command, custom status-line context and usage data, and OpenTelemetry metrics for token and cost usage. See [context window](https://code.claude.com/docs/en/context-window), [status line](https://code.claude.com/docs/en/statusline) and [monitoring](https://code.claude.com/docs/en/monitoring-usage). Check installed-version support; not every useful metric is directly available, and task-level attribution may require additional instrumentation.
+In Claude Code, `/context` provides a breakdown of current context usage, the status line exposes context and usage fields, and optional OpenTelemetry monitoring exposes token and cost metrics. For cumulative input from the documented telemetry fields, sum fresh input, cache-read input and cache-creation input; do not count a cache token twice. Use request-level observations for peak input footprint and aggregate the relevant requests (including delegated work) for task-level resource usage. See [context window](https://code.claude.com/docs/en/context-window), [status line](https://code.claude.com/docs/en/statusline) and [monitoring](https://code.claude.com/docs/en/monitoring-usage). Check installed-version support and metric semantics. Task-level attribution, correctness and review effort may require additional instrumentation.
 
 ### A fair experiment
 
 Compare two context strategies on the same set of representative coding tasks. Keep the model, reasoning configuration, starting revision, acceptance criteria, permissions and execution environment consistent. Run repeated trials; record failures, timeouts and interventions as well as successes. Change one context variable at a time where possible. Do not remove security boundaries to optimise token usage.
 
-| Example outcome (hypothetical) | Strategy A | Strategy B |
+The next table is a separate hypothetical evaluation of two project-level approaches: unstructured retrieval versus guided retrieval using a compact repository map. It does not reuse the four-request comparison above.
+
+| Example outcome (hypothetical) | Unstructured retrieval | Guided retrieval |
 |---|---:|---:|
 | Attempts | 20 | 20 |
 | Successful tasks | 16 | 19 |
@@ -443,7 +442,7 @@ Compare two context strategies on the same set of representative coding tasks. K
 | Success rate | 80% | 95% |
 | Tokens per successful task | 187,500 | 105,263 (rounded) |
 
-Formula: tokens per successful task = total tokens consumed across successful and unsuccessful attempts / number of successful tasks. In this hypothetical example, B uses fewer tokens per success, but 20 trials alone do not establish a general performance advantage. Also compare actual monetary cost, task difficulty and failure severity. When no task succeeds, report the metric as undefined rather than zero.
+Formula: tokens per successful task = total tokens consumed across successful and unsuccessful attempts / number of successful tasks. In this hypothetical example, guided retrieval uses fewer tokens per success, but 20 attempts per approach do not establish a general performance advantage. Also compare actual monetary cost, task difficulty and failure severity. When no task succeeds, report the metric as undefined rather than zero.
 
 An ablation experiment removes or changes one context component and compares results. Try a shorter project overview or a different retrieval policy, keeping required constraints intact. Token count is observable; the usefulness of a particular context fragment requires an outcome-based experiment or careful qualitative analysis.
 
@@ -467,7 +466,7 @@ These are engineering recommendations, not measured rankings of failure causes. 
 
 **Exercise B — Freshness.** Write evidence-backed notes about CheckoutService owning discount calculation, then move the calculation to PricingService in a separate change. Identify affected documents using their source references, refresh the relevant notes before delivery and leave unrelated documents unchanged. Compare this with a run where the stale note is retained. Start a new session and validate the relevant symbol against current code in both cases. Observe correctness and repeated discovery work.
 
-**Exercise C — Measurement.** Record initial context footprint and cumulative token usage where available. Compare the two loading strategies over several repeated tasks using the same model and settings. Record task correctness, cost and rework before drawing conclusions.
+**Exercise C — Measurement.** Compare scoped context with loading all project documents initially, using repeated checkout-task trials from the same starting revision and model settings. Record fresh and cached input, output tokens, peak input footprint, correctness, cost and rework across all attempts, including failures. Calculate tokens per successful task before drawing conclusions.
 
 ## 8. Check your understanding
 
@@ -491,11 +490,11 @@ These are engineering recommendations, not measured rankings of failure causes. 
 
 10. Why is Select a context management category rather than a complete project-specific strategy? Give an example of a strategy, pattern and implementation.
 
-**Answer guide:** (1) Scoping determines relevance; disclosure determines loading time. (2) When validating assumptions or obtaining missing evidence. (3) Yes. (4) The implementation could be wrong. (5) Task success rate and total cost or tokens per successful task, alongside failure severity. (6) A workflow operation; it can combine note-taking, scoping, compression and isolation. (7) Identify affected knowledge, refresh it at delivery, and verify important claims when the next task uses them. (8) A session spans ongoing work and can contain multiple requests, each with its own assembled context. (9) The ticket provides the objective and acceptance criteria, scope narrows the investigation, and architecture maps components and references; the model retrieves additional evidence when relevant. (10) Select identifies an operation but does not specify what to retrieve, when or why. A strategy might load specialised knowledge on demand; progressive disclosure is a reusable pattern, and a repository guide with links to component documents is one implementation.
+**Answer guide:** (1) Scoping determines relevance; progressive disclosure structures access to increasingly detailed information, and just-in-time retrieval obtains it when needed. (2) When validating assumptions or obtaining missing evidence. (3) Yes. (4) The implementation could be wrong. (5) Task success rate and total cost or tokens per successful task, alongside failure severity. (6) A workflow operation; it can combine note-taking, scoping, compression and isolation. (7) Use source references to flag potentially affected knowledge, verify and refresh it at delivery, and revalidate important claims when the next task uses them. (8) A session spans ongoing work and can contain multiple requests, each with its own assembled context. (9) The ticket provides the objective and acceptance criteria, scope narrows the investigation, and architecture maps components and references; the model retrieves additional evidence when relevant. (10) Select identifies an operation but does not specify what to retrieve, when or why. A strategy might load specialised knowledge on demand; progressive disclosure is a reusable pattern, and a repository guide with links to component documents is one implementation.
 
 ## Key takeaways
 
-Provide the right information at the right time. Preserve reusable discoveries with provenance, keep critical claims verifiable and separate task-specific context when useful. Start simple: more documentation, more subagents and more complex retrieval do not inherently improve outcomes. Measure quality and cost together before adopting a more complex context architecture. Understand the runtime's existing capabilities before introducing custom context management; customise only where there is a meaningful engineering gap.
+Context engineering is the design of useful model input, not merely the implementation of a new runtime. Choose project-specific strategies for writing, selecting, compressing and isolating information; use reusable patterns when they solve a recurring problem. Keep durable knowledge traceable and fresh, and validate important claims when they are used. Evaluate correctness and resource use together before adding complexity.
 
 ## Further reading
 

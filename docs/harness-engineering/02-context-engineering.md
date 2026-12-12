@@ -8,7 +8,11 @@ Context engineering is the discipline of making useful, accurate information ava
 
 ### Running example — a checkout discount defect
 
-Throughout this lesson, we use one fictional, technology-neutral repository. A 10% discount must apply to the merchandise subtotal before delivery is added. The current CheckoutService incorrectly discounts the subtotal plus delivery.
+Throughout this lesson, we use a single fictional software engineering task to explore context engineering.
+
+**Requirement:** Apply a 10% discount to the merchandise subtotal before adding the delivery charge.
+
+**Problem:** CheckoutService incorrectly applies the discount to the total, including delivery.
 
 | Calculation | Expected | Actual |
 |---|---:|---:|
@@ -17,9 +21,17 @@ Throughout this lesson, we use one fictional, technology-neutral repository. A 1
 | Discount | £10 | £10.50 |
 | Final price | £95 | £94.50 |
 
-The developer asks the coding agent to investigate, fix and verify this defect. Later, a separate refactor moves the calculation into PricingService. The examples illustrate context engineering choices, not measured agent behaviour.
+**Developer's task:** Investigate the root cause, fix the implementation and verify the result.
 
-## 1. Prompt engineering, context engineering and harness engineering
+**Key learning question:** How can we ensure the coding agent receives the right information at the right time to complete this task effectively?
+
+## 1. What is context engineering?
+
+**Context engineering** is the practice of designing and managing the information supplied to a model at each invocation so that it can perform its task effectively. It involves choosing what to include, when to retrieve additional information, what to retain and how to keep that information relevant and accurate within a finite context window. [Source: Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
+
+For the checkout bug, this means making the discount business rule, relevant architecture, implementation evidence and regression test results available when they are needed. The objective is not simply to give the agent more information, but to give it useful information.
+
+### 1.1 Prompt engineering vs context engineering vs harness engineering
 
 | Discipline | Primary concern | Example |
 |---|---|---|
@@ -33,7 +45,7 @@ Think of a new engineer working on this defect. Giving them no architecture or b
 
 The disciplines overlap. Prompt engineering improves how the task is expressed. Context engineering improves the information available at each model invocation. Harness engineering concerns the surrounding execution system (see Lesson 1).
 
-### What information does the model receive?
+### 1.2 What information does the model receive?
 
 In an interactive task, the developer submits a request. The existing runtime prepares the context for a model invocation. Instructions, selected information and available tool definitions are potential inputs, not a fixed sequence of steps or a list of documents that must all be read initially.
 
@@ -51,7 +63,7 @@ flowchart TD
 
 The user task is the trigger in this example. The other arrows show possible information sources, not additional triggers. Prompt engineering concerns the wording of the task and instructions; context engineering concerns the selection and management of the whole input. The runtime performs the assembly. Project knowledge and source code may be retrieved later rather than included immediately. Built-in instructions may also be part of the input. See [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works) and [Effective context engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents).
 
-### How context evolves during a session
+### 1.3 How context evolves during a session
 
 | Concept | Meaning |
 |---|---|
@@ -73,7 +85,7 @@ flowchart TD
 
 This is an illustrative sequence of context snapshots within one session, not a claim that Claude Code completes the task in four requests or follows a fixed order. Each arrow summarises one or more runtime-mediated actions. Earlier information can be retained, selected or compressed. The diagram focuses on what changes in the model input, not the detailed agentic loop. See [Claude Code context window](https://code.claude.com/docs/en/context-window).
 
-### Built-in context management versus custom context engineering
+### 1.4 Built-in context management versus custom context engineering
 
 Coding agents such as Claude Code already provide fundamental context management mechanisms, including file retrieval, context assembly, compaction, persistent instructions and separate subagent contexts. Context engineering does not require implementing these mechanisms from scratch.
 
@@ -111,24 +123,41 @@ There are three levels of responsibility: built-in runtime mechanisms; project-s
 
 For the checkout task, the team can maintain a concise description of the discount business rule, repository navigation and testing conventions. The developer supplies the defect and acceptance criterion; the agent uses the existing retrieval tools to investigate. No replacement context engine is necessary. Add custom mechanisms when there is a meaningful observed gap.
 
-## 2. Context engineering strategies and common design patterns
+## 2. Context management categories, strategies and design patterns
 
-A strategy is a broad approach to managing context. A design pattern is a reusable arrangement that addresses a recurring problem and has identifiable trade-offs. A workflow operation, such as transferring findings between agents, may combine several patterns. These terms are useful distinctions for learning; there is no single canonical pattern catalogue established by the sources below.
+Context engineering involves several kinds of information-management operations. To design a useful strategy, an engineer must decide what information to manage, when and why, and which mechanisms to use. Simply naming an operation does not specify those decisions.
 
-### Four context engineering strategies
+### 2.1 Four categories of context management
 
-[LangChain's context engineering article](https://www.langchain.com/blog/context-engineering-for-agents) groups common approaches into four categories:
+[LangChain's context engineering article](https://www.langchain.com/blog/context-engineering-for-agents) (2 July 2025) describes Write, Select, Compress and Isolate as broad strategies and groups them into four general categories. Here we use **categories** to distinguish these action-oriented labels from a concrete engineering strategy for a project.
 
-| Strategy | Objective | Example techniques |
+| Category | Action | Example engineering strategy for the checkout task |
 |---|---|---|
-| Write | Persist information outside the model's current context | Scratchpads, durable memory |
-| Select | Bring relevant information into context | Search, retrieval, scoped loading |
-| Compress | Reduce context volume | Summarisation, trimming |
-| Isolate | Separate working contexts | Focused subagent sessions |
+| Write | Persist information outside the active model context | Preserve verified investigation findings and source references so later tasks can reuse them |
+| Select | Bring relevant information into model context | Retrieve documents based on ticket scope, component responsibilities and discovered dependencies |
+| Compress | Reduce context volume while retaining useful information | Summarise investigation logs while preserving the discount rule, root cause and test evidence |
+| Isolate | Separate working contexts | Delegate independent investigations into the implementation and business rules when task complexity justifies it |
 
-These categories describe what we want to achieve. They are complementary, not competing alternatives.
+These categories can be combined; they are not sequential stages or mutually exclusive alternatives.
 
-### Common reusable patterns
+### 2.2 From category to implementation
+
+The following distinctions are a teaching framework for reasoning about context design, not a formal industry taxonomy or a mandatory sequence of architectural decisions.
+
+| Level | Question it answers | Checkout example |
+|---|---|---|
+| Category | What kind of context-management operation is needed? | Select |
+| Engineering strategy | What should we do, when and why? | Load specialised documentation when it becomes relevant to the task, while keeping mandatory constraints available |
+| Design pattern | What reusable solution addresses the recurring problem? | Progressive disclosure through a compact navigation entry point and detailed references |
+| Implementation | How do we realise that solution in this environment? | A CLAUDE.md entry point links to an architecture overview and specialised checkout and pricing documents; the agent retrieves relevant files using existing tools |
+
+A category identifies the kind of operation. A strategy specifies the engineering approach. A pattern describes a reusable solution with applicability and trade-offs. An implementation adapts that solution to the repository and runtime.
+
+For example, the Select category does not by itself tell us which documents to retrieve, when to retrieve them or how to assess their relevance. A selective-loading strategy answers those questions. Progressive disclosure is one way to implement that strategy; explicit document references or other retrieval approaches may also be appropriate. Section 3 explains how the ticket, scope and architecture overview work together.
+
+A workflow operation such as context handoff may combine several categories, strategies and patterns. There is no requirement to use every category for every task.
+
+### 2.3 Common reusable patterns
 
 The following pattern-style explanations are grounded in practices described by [Anthropic's context engineering article](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents), [LangChain's context engineering article](https://www.langchain.com/blog/context-engineering-for-agents) and [Anthropic's Agent Skills article](https://www.anthropic.com/research/equipping-agents-for-the-real-world-with-agent-skills). They are not a formal industry-standard list.
 
@@ -142,7 +171,7 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Trade-off:** Stored interpretations may become stale or incorrect. Record their provenance and validate significant claims. Persistent storage alone does not guarantee that the right information will be retrieved.
 
-**Strategies:** Write and Select.
+**Related categories:** Write and Select.
 
 #### Progressive disclosure and just-in-time retrieval
 
@@ -154,7 +183,7 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Trade-off:** Poor navigation or selection can hide important information. Retrieval also adds tool calls, so essential global constraints may be better loaded initially.
 
-**Strategy:** Select.
+**Related category:** Select.
 
 #### Compaction and summarisation
 
@@ -166,7 +195,7 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Trade-off:** Summarisation is lossy; overly aggressive compression can omit critical details. Use the runtime's existing compaction before introducing custom mechanisms.
 
-**Strategy:** Compress.
+**Related category:** Compress.
 
 #### Subagent context isolation
 
@@ -178,9 +207,9 @@ The following pattern-style explanations are grounded in practices described by 
 
 **Trade-off:** Delegation introduces coordination overhead and may duplicate investigation or omit shared requirements. Separate context is not automatically a filesystem or security boundary.
 
-**Strategies:** Isolate, Select and Compress.
+**Related categories:** Isolate, Select and Compress.
 
-The terminology above follows documented techniques rather than claiming that every technique is a formally named design pattern. Hierarchical knowledge organisation is an information structure, and context handoff is an operation; both are covered in the following section as ways to apply the strategies.
+The terminology above follows documented techniques rather than claiming that every technique is a formally named design pattern. Hierarchical knowledge organisation is an information structure, and context handoff is a workflow operation; both are covered in the following section as ways to apply the categories and strategies.
 
 ## 3. Applying context engineering in software development
 
@@ -351,7 +380,7 @@ flowchart TD
  G --> H["Next task: validate critical claims on use"]
 ```
 
- A documentation impact check is a useful completion step, not proof that all knowledge is fresh. Explicit source references and dependency mappings make detection more systematic; an agent reviewing a diff without such mappings can help but may miss affected knowledge. Treat requirements and design decisions as intended behaviour rather than automatically rewriting them to match code. Critical enforcement requires an appropriate check, not just a prompt.
+A documentation impact check is a useful completion step, not proof that all knowledge is fresh. Explicit source references and dependency mappings make detection more systematic; an agent reviewing a diff without such mappings can help but may miss affected knowledge. Treat requirements and design decisions as intended behaviour rather than automatically rewriting them to match code. Critical enforcement requires an appropriate check, not just a prompt.
 
 Suggested illustrative metadata:
 
@@ -460,7 +489,9 @@ These are engineering recommendations, not measured rankings of failure causes. 
 
 9. How can a ticket, scope and architecture overview work together to guide document selection?
 
-**Answer guide:** (1) Scoping determines relevance; disclosure determines loading time. (2) When validating assumptions or obtaining missing evidence. (3) Yes. (4) The implementation could be wrong. (5) Task success rate and total cost or tokens per successful task, alongside failure severity. (6) A workflow operation; it can combine note-taking, scoping, compression and isolation. (7) Identify affected knowledge, refresh it at delivery, and verify important claims when the next task uses them. (8) A session spans ongoing work and can contain multiple requests, each with its own assembled context. (9) The ticket provides the objective and acceptance criteria, scope narrows the investigation, and architecture maps components and references; the model retrieves additional evidence when relevant.
+10. Why is Select a context management category rather than a complete project-specific strategy? Give an example of a strategy, pattern and implementation.
+
+**Answer guide:** (1) Scoping determines relevance; disclosure determines loading time. (2) When validating assumptions or obtaining missing evidence. (3) Yes. (4) The implementation could be wrong. (5) Task success rate and total cost or tokens per successful task, alongside failure severity. (6) A workflow operation; it can combine note-taking, scoping, compression and isolation. (7) Identify affected knowledge, refresh it at delivery, and verify important claims when the next task uses them. (8) A session spans ongoing work and can contain multiple requests, each with its own assembled context. (9) The ticket provides the objective and acceptance criteria, scope narrows the investigation, and architecture maps components and references; the model retrieves additional evidence when relevant. (10) Select identifies an operation but does not specify what to retrieve, when or why. A strategy might load specialised knowledge on demand; progressive disclosure is a reusable pattern, and a repository guide with links to component documents is one implementation.
 
 ## Key takeaways
 

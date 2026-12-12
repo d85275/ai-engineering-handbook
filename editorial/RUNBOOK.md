@@ -1,6 +1,6 @@
 # Handbook editorial runbook
 
-**Version 1.0.0 · Last revised 12 December 2026**
+**Version 1.0.1 · Last revised 12 December 2026**
 
 This is the repository's maintained authoring and review procedure. It applies to new lessons, revisions, diagrams, exercises and answers. Follow [the curriculum map](CURRICULUM.md) for scope. The goal is a coherent handbook, not a collection of independently plausible articles.
 
@@ -30,7 +30,7 @@ Complete the following gates **before publication**. A checked item needs eviden
 | Technical accuracy | Check material factual claims against original sources; record sources inspected and any unresolved claims. Verify vendor-specific semantics and version assumptions. |
 | Internal consistency | Read the complete proposed lesson, including unchanged sections, headings, captions, tables, exercises and answers. Check consistent definitions and arithmetic. |
 | Handbook consistency and duplication | Compare candidate sections with every related published lesson and the curriculum map. For each concept, identify its owner, where it is introduced and where it is applied. Flag repeated explanations, diagrams and examples that teach the same objective; prefer a link or a shorter prerequisite recap. |
-| Educational quality | Check the lesson's stated outcome, progression, clarity, depth, prerequisites and practical trade-offs. Ask whether each section teaches something new; remove filler and redundant summaries. |
+| Educational quality | Read the complete heading outline in order, then inspect transitions between sections. Check the lesson's outcome, prerequisites, progression, clarity, depth and practical trade-offs. Place definitions before dependent material, examples after the necessary concepts, and concluding roadmaps after the main teaching and exercises. Ask why each section exists and why it is located there. After replacing or moving content, reassess its position rather than assuming the original location still fits. Remove filler and redundant summaries. |
 | Diagrams and examples | Inspect information flow, actor responsibilities, labels, scenario continuity and computed values. Compare every diagram with its surrounding prose. Render Mermaid and visually inspect the changed diagrams when available. |
 | Regression and build | Review the full diff; confirm unrelated content is preserved, links and code fences are intact, versions are updated and navigation is correct. Run `mkdocs build --strict` where possible. Do not equate a passing build with factual or editorial correctness. |
 

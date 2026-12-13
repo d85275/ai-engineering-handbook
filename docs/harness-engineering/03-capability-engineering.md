@@ -1,12 +1,12 @@
 # Lesson 3 — Capability engineering
 
-**Module 1 · Harness engineering · Version 1.0.0 · Last revised 12 December 2026**
+**Module 1 · Harness engineering · Version 1.0.1 · Last revised 13 December 2026**
 
 About 15 minutes. Read [Lesson 2](02-context-engineering.md) first.
 
 The agent now has the discount rule, the right file and an accurate note about both. It may still have no way to read the bug report in your issue tracker, and it does not know the steps your team follows when a price changes.
 
-**So what abilities does the agent need, and what is the simplest way to give it each one?** By the end of this lesson you will be able to choose the simplest form that meets a need, and explain why.
+**So what abilities does the agent need, and what is the simplest way to give it each one?** By the end of this lesson you will be able to choose between an existing command, a skill, an MCP server and a subagent, and explain why.
 
 ## 1. What can the agent already do?
 
@@ -68,13 +68,13 @@ The examples are ours. They follow Anthropic's advice to describe a tool as you 
 
 **More tools are not always better.** The same article warns that too many tools, or tools that overlap, can distract an agent. A useful test comes from another Anthropic article: if a person cannot say for certain which tool fits, do not expect the agent to do better ([Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
 
-Connect only servers you trust. Content that a server brings in can contain instructions meant to mislead the agent ([MCP](https://code.claude.com/docs/en/mcp)). Lesson 4 covers this risk.
+Connect only servers you trust. Content that a server brings in can contain instructions meant to mislead the agent ([MCP](https://code.claude.com/docs/en/mcp)). [Lesson 4](04-control-and-safety.md) covers this risk.
 
 The agent can now read the report, follow your steps and fix the bug. Then it checks its own work, in the same conversation that contains all the reasons it thought the fix was right.
 
 ## 4. When should another agent do the work?
 
-When the job needs a fresh view, different tools or a different model. Lesson 1 introduced subagents, and Lesson 2 used them to keep a large search out of the main context. You can also define your own, with a fixed role.
+When the job needs someone who has not seen the earlier reasoning, or needs different tools or a different model. Lesson 1 introduced subagents, and Lesson 2 used them to keep a large search out of the main context. You can also define your own, with a fixed role.
 
 This is part of the reviewer from [dev-harness](https://github.com/d85275/claude-harness/blob/9facd849d8d4dac7d2635964e3e199528f443187/agents/reviewer.md), the author's plugin. The description and instructions are shortened, and two other settings are not shown:
 
@@ -108,7 +108,7 @@ You now have four forms to choose from: an existing command, a skill, an MCP ser
 
 ## 5. Skill, MCP server or subagent: which should you choose?
 
-Our advice is to start from the need. If two rows would both do the job, take the higher one:
+Our advice is to start from the need. If two rows would both do the job, choose the one nearer the top of the table:
 
 | What you need | Use |
 |---|---|
@@ -116,7 +116,7 @@ Our advice is to start from the need. If two rows would both do the job, take th
 | A command already does it | That command. Mention it in `CLAUDE.md` if the agent does not find it |
 | The same steps, explained again and again | A skill |
 | Access to a system that has no command-line tool | An MCP server |
-| A separate view, or a large side task | A subagent |
+| A check by someone who did not do the work, or a large side task | A subagent |
 
 So a review checklist that you want applied in the current conversation is a skill. If the point is that someone *else* checks the work, it is a subagent.
 
@@ -149,9 +149,9 @@ If the answer is a skill, write it in ten lines or fewer. Then start a new sessi
 
 **Your team has a command-line tool for looking up orders. A colleague offers to build an MCP server for it so that the agent can use it. What do you suggest?**
 
-*Suggested answer:* try the existing tool first. Show the agent its `--help` text and give it a real task. A server is worth building if that fails in a way it would fix, for example because the agent works somewhere the tool cannot be installed.
+*Suggested answer:* try the existing tool first. Show the agent its `--help` text and give it a real task. Build a server only if the agent cannot use the tool, for example because the agent runs on a machine where the tool cannot be installed.
 
-**You have a release checklist that ends with publishing to customers. Which form, and who should be able to start it?**
+**You have a release checklist that ends with publishing to customers. Should it be a skill, an MCP server or a subagent, and who should be able to start it?**
 
 *Suggested answer:* a skill, because it is a set of steps used now and then. Set it so that only you can start it. Otherwise the agent could decide by itself that the time is right.
 
@@ -159,7 +159,7 @@ If the answer is a skill, write it in ten lines or fewer. Then start a new sessi
 
 - Check what the agent can already do. An existing command is often enough.
 - A skill teaches steps, MCP gives access, and a subagent gives a separate worker.
-- Descriptions do the work. They are how the model decides what to use and when.
+- Write descriptions with care. The model uses them to decide what to use and when.
 - Fewer, clearer tools are better than many that overlap.
 - Use a plugin to share a setup, not to create one.
 
@@ -167,7 +167,7 @@ If the answer is a skill, write it in ten lines or fewer. Then start a new sessi
 
 Look again at the reviewer in section 4. It is described as read-only, and it has no Edit or Write tool. But it does have `Bash`, so it can run tests, and a shell command can also change or delete a file. Its instructions tell it not to. Nothing in the definition stops it.
 
-**So what must the agent be prevented from doing, and what actually enforces that?** That is Lesson 4, Control and safety (planned).
+**So what must the agent be prevented from doing, and what actually enforces that?** That is [Lesson 4, Control and safety](04-control-and-safety.md).
 
 ## Sources
 

@@ -13,7 +13,7 @@ The module is one argument. Each lesson ends on the problem that the next one so
 | 1. Agent architecture | [Published](../docs/harness-engineering/01-agent-architecture.md) | What turns a language model into an agent that can do work? | The model reasons only over what the runtime gives it. What should that be? |
 | 2. Context engineering | [Published](../docs/harness-engineering/02-context-engineering.md) | What information should the agent have, and when? | The agent knows the right things, but can act only through what it has been given. What should it be able to do? |
 | 3. Capability engineering | [Published](../docs/harness-engineering/03-capability-engineering.md) | What should the agent be able to do, and in what form? | Every capability can also be misused or go wrong. What limits it? |
-| 4. Control and safety | Planned | What must the agent be prevented from doing, and what actually enforces that? | Each action is bounded, but safe actions do not add up to finished work. What does? |
+| 4. Control and safety | [Published](../docs/harness-engineering/04-control-and-safety.md) | What must the agent be prevented from doing, and what actually enforces that? | Each action is bounded, but safe actions do not add up to finished work. What does? |
 | 5. Workflow engineering | Planned | How does a task move reliably from request to accepted change? | Every instruction, tool, control and step has a cost. Which ones earn it? |
 | 6. Harness optimisation | Planned | Which parts of the harness improve results, and which should go? | Closes the module: models change, so the harness is never finished. |
 
@@ -51,7 +51,7 @@ The harness and Freehand entries are starting points for research. Verify them u
 
 - **Starts from:** the capabilities to be limited (3); who runs a tool (1).
 - **Reader can:** pick a control for a rule, and state what it enforces and what it misses.
-- **Owns:** instruction versus enforcement; permissions; hooks and lifecycle events; sandboxing; trust boundaries; server-side protection; defence in depth; failing open or closed.
+- **Owns:** instruction versus enforcement; prompt injection and what to trust; permissions; hooks and lifecycle events; sandboxing and containers; a separate copy (worktree) to protect files; server-side protection; defence in depth; failing open or closed.
 - **Leaves out:** review and test gates (5); recovery and retries (5); measuring a control's cost (6).
 - **Harness example:** `docs/guards.md`: each rule with its known gaps; guards are "guardrails, not a sandbox".
 - **Freehand example:** its README states it has no sandbox and does not ask before running commands; it advises a container for untrusted code.
@@ -59,8 +59,9 @@ The harness and Freehand entries are starting points for research. Verify them u
 ### Lesson 5 — Workflow engineering
 
 - **Starts from:** subagent definitions (3); enforced controls (4); handoff content (2).
-- **Reader can:** design a path from request to accepted change, with evidence required at each gate.
-- **Owns:** workflow versus agentic loop; workflow state versus runtime event; task size and dependencies; acceptance criteria; independent review; verification gates; retries, recovery and escalation; parallel work.
+- **Reader can:** design a path from request to accepted change, with evidence required at each step.
+- **Owns:** workflow versus agentic loop; planning before coding; task size and acceptance criteria; giving the agent a way to check its own work; independent review; what the human must still review; recovery and escalation.
+- **Mentions only:** parallel work; workflow state versus runtime event. Split the lesson if these need more than a short passage.
 - **Leaves out:** what a handoff contains (2); how hooks work (4); whether the workflow pays for itself (6).
 - **Harness example:** `commands/` and `docs/agents.md`: one ticket, one worktree, one commit; a reviewer that reruns the tests; a stop after three rounds.
 - **Freehand example:** strategy left to the model, with no prescribed workflow.
@@ -68,8 +69,9 @@ The harness and Freehand entries are starting points for research. Verify them u
 ### Lesson 6 — Harness optimisation
 
 - **Starts from:** a harness with context, capabilities, controls and a workflow (2 to 5).
-- **Reader can:** run a fair comparison and decide to keep, change or remove a harness component.
-- **Owns:** evaluation tasks and datasets; deterministic checks and model judges; baselines and ablations; repeated trials and uncertainty; cost, latency and reliability; observability; removing parts that newer models no longer need.
+- **Reader can:** compare a few of their own tasks with and without one harness component, and decide to keep, change or remove it.
+- **Owns:** choosing a small set of real tasks; changing one thing at a time; repeated runs and uncertainty; judging by result, cost and time; removing parts that newer models no longer need.
+- **Mentions only:** evaluation datasets, model judges and telemetry. These matter most to people who build AI products, who are not this handbook's readers.
 - **Leaves out:** metrics that concern context alone (2).
 - **Harness example:** `bench/README.md` and `docs/tickets/CH-49.md`: plain Claude Code against dev-harness. Two runs per cell, described there as "a first look, not a benchmark result"; keep that caveat.
 - **Freehand example:** its paper argues that presets help weaker models and hold back frontier ones. The results are the authors' own.
@@ -80,6 +82,7 @@ Each facet is taught once, in the lesson shown.
 
 | Topic | Facets |
 |---|---|
+| Checking the work | The loop can end without success: 1 · required server checks: 4 · giving the agent a way to check, and evidence for acceptance: 5 |
 | Context | Plain definition: 1 · everything else: 2 |
 | Subagents | That delegation exists: 1 · separate context: 2 · defining one: 3 · restricting one: 4 · coordinating several: 5 |
 | Project instructions | What they are: 1 · what to put in them: 2 · rules that must hold: 4 |
@@ -102,7 +105,7 @@ None recorded. Lessons 1 and 2 were rewritten to their contracts on 12 December 
 
 ## Draft material
 
-Text moved out of published lessons and waiting for its owner: [Lesson 4](drafts/lesson-4-control-and-safety.md), [Lesson 5](drafts/lesson-5-workflow-engineering.md), [Lesson 6](drafts/lesson-6-harness-optimisation.md).
+Text moved out of published lessons and waiting for its owner: [Lesson 5](drafts/lesson-5-workflow-engineering.md), [Lesson 6](drafts/lesson-6-harness-optimisation.md).
 
 ## Changing this map
 

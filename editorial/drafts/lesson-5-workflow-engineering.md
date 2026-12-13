@@ -2,6 +2,8 @@
 
 Raw text moved out of Lesson 1 (version 1.0.2, commit `df4478b`) on 12 December 2026. Not published and not yet reviewed. Reuse it under the Lesson 5 contract in [CURRICULUM.md](../CURRICULUM.md), check its sources again, then delete this file. Headings and cross-references are unchanged.
 
+The section "Design the workflow before the controls" contradicts the module order: Lesson 4 limits single actions, and Lesson 5 decides which steps need a check. Reframe it, and link to Lesson 4 instead of explaining enforcement again.
+
 ### Runtime lifecycle events versus workflow states
 
 Claude Code emits lifecycle events such as SessionStart, PreToolUse, PostToolUse, SubagentStop and Stop. Hooks react to events supplied by the runtime. A team-defined phase such as investigation complete or review approved is different: the runtime does not automatically emit an event for every custom workflow state. Represent those states explicitly if a policy depends on them, then connect state transitions to supported events or an orchestration layer. TaskCompleted is tied to Claude Code's tracked task lifecycle (including explicit task completion through TaskUpdate), not arbitrary tickets stored in documentation. [Source: Hooks reference](https://code.claude.com/docs/en/hooks).

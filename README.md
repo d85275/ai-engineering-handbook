@@ -7,8 +7,9 @@ A practical handbook for engineers who use AI agents in everyday software develo
 - [Lesson 1: Agent architecture and harness fundamentals](docs/harness-engineering/01-agent-architecture.md)
 - [Lesson 2: Context engineering](docs/harness-engineering/02-context-engineering.md)
 - [Lesson 3: Capability engineering](docs/harness-engineering/03-capability-engineering.md)
+- [Lesson 4: Control and safety](docs/harness-engineering/04-control-and-safety.md)
 
-Upcoming: control and safety, workflow engineering, and harness optimisation.
+Upcoming: workflow engineering and harness optimisation.
 
 Each lesson includes practical examples, exercises, trade-offs and primary sources. Examples are illustrative rather than measured performance claims.
 

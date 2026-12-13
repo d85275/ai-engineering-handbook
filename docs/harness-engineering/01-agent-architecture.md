@@ -1,6 +1,6 @@
 # Lesson 1 — Agent architecture and harness fundamentals
 
-**Module 1 · Harness engineering · Version 2.0.2 · Last revised 12 December 2026**
+**Module 1 · Harness engineering · Version 2.0.3 · Last revised 13 December 2026**
 
 About 15 minutes. No earlier lesson needed.
 
@@ -20,7 +20,7 @@ A request is still only output. Until some other software acts on it, nothing ha
 
 ## 2. What surrounds the model?
 
-That other software is the **harness**. Claude Code is one: its documentation describes it as the layer around the model that provides the tools and manages the context the model sees ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)). **Context** is everything the model is given for one request, such as instructions, the conversation, files and tool results.
+That other software is the **harness**. Claude Code is one: its documentation describes it as the layer around the model that provides the tools and manages the context the model sees ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)). In this handbook, **context** has a precise meaning: everything the model is given for one request, such as instructions, the conversation, files and tool results.
 
 ```mermaid
 flowchart LR
@@ -51,7 +51,7 @@ The diagram shows who talks to whom. It does not show how one question to the mo
 
 ## 3. How do the parts complete a task?
 
-They repeat a cycle. The runtime sends the model what it needs to know. The model replies with a tool request or a final answer. The runtime handles the request, adds the result and asks again. This is the **agentic loop**.
+They repeat a cycle. The runtime sends the model what it needs to know. The model replies with a tool request or a final answer. If it is a tool request, the runtime handles it, adds the result to the conversation and sends that to the model again. This is the **agentic loop**.
 
 | Pass | Model replies | Runtime does | Tool returns |
 |---|---|---|---|
@@ -64,27 +64,27 @@ This run is illustrative. The path varies, and whether an edit needs approval de
 
 Nobody scripted those four passes. The model chose each step after seeing the last result. If the test had failed, the failure would have been the input to another pass.
 
-The loop ends when the model stops asking for tools, or when something such as an error, a limit or you interrupts it ([How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop)). **Stopping is not proof of success.** If the model had skipped the test in pass 3, the loop would still have ended with a confident answer. The evidence here is the £95 result, not the message.
+The loop ends when the model stops asking for tools, or earlier, if there is an error, a limit is reached or you stop it ([How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop)). **Stopping is not proof of success.** If the model had skipped the test in pass 3, the loop would still have ended with a confident answer. The evidence here is the £95 result, not the message.
 
 ### Hooks: your code, run by the loop
 
 Claude Code's runtime announces certain moments as it works, such as "a tool is about to run" or "a session has started". A **hook** is something you register to run at one of those moments, often a small script. For example, a hook could write every command the agent runs to a log file.
 
-The runtime triggers the hook, so the model does not have to remember it ([Claude Code hooks](https://code.claude.com/docs/en/hooks)). Lesson 4 will show how to write hooks and use them to stop unsafe actions.
+The runtime triggers the hook, so the model does not have to remember it ([Claude Code hooks](https://code.claude.com/docs/en/hooks)). [Lesson 4](04-control-and-safety.md) shows how to write hooks and use them to stop unsafe actions.
 
 ### One task, many requests
 
-This small fix took four separate requests to the model. By default, Claude's API does not remember earlier requests, so each one must include whatever the model still needs from the conversation ([Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)). Something has to keep that history.
+This small fix took four separate requests to the model. By default, Claude's API does not remember earlier requests, so each one must include whatever the model still needs from the conversation ([Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)). So some part of the harness has to keep the conversation.
 
-## 4. What keeps the work together?
+## 4. What connects many requests into one task?
 
-A **session** does. It is the ongoing piece of work: your messages, the model's replies and the tool results. A **model request** is one call within it. The checkout fix was one session and four model requests.
+A **session** does. Here the word does not mean a login. It is one continuing conversation with the agent: your messages, the model's replies and the tool results. A **model request** is a single call to the model during that conversation. The checkout fix was one session and four model requests.
 
 Claude Code saves each session on your machine, so you can resume it later (by default, [for 30 days](https://code.claude.com/docs/en/sessions)). A *new* session starts without the earlier conversation ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)). Explain the discount rule today, start a new session tomorrow, and the agent will not know it unless it was saved somewhere, such as in a project file.
 
 A session can also hand part of its work to a **subagent**: a helper that runs its own loop with its own context and returns a summary ([Subagents](https://code.claude.com/docs/en/sub-agents)). For example, a subagent could search a large codebase for every use of the discount.
 
-The loop, the tools and the session all come with a product like Claude Code. You do not have to build them. That leaves the parts you can shape.
+The loop, the tools and the session all come with a product like Claude Code. You do not have to build them. What is left for you is to adapt the harness to your project.
 
 ## 5. Which parts of the harness can you change?
 
@@ -102,9 +102,9 @@ Our advice is to start with the first two, and build only when they cannot do th
 | Skills | Reusable know-how that the agent loads when a task needs it | Can do | [Lesson 3](03-capability-engineering.md) |
 | MCP servers | Connections to outside systems, such as an issue tracker, through a shared protocol, the [Model Context Protocol](https://modelcontextprotocol.io/specification) | Can do | [Lesson 3](03-capability-engineering.md) |
 | Custom subagents | Helpers with their own role, model and tools | Can do | [Lesson 3](03-capability-engineering.md) |
-| Permissions | [Rules](https://code.claude.com/docs/en/permissions) that allow a tool request, refuse it or ask you first | Is allowed to do | Lesson 4 (planned) |
-| Hooks | Your own code, run at set moments (section 3) | Is allowed to do | Lesson 4 (planned) |
-| Sandbox | [Operating system limits](https://code.claude.com/docs/en/sandboxing) on what a shell command can reach; off by default | Is allowed to do | Lesson 4 (planned) |
+| Permissions | [Rules](https://code.claude.com/docs/en/permissions) that allow a tool request, refuse it or ask you first | Is allowed to do | [Lesson 4](04-control-and-safety.md) |
+| Hooks | Your own code, run at set moments (section 3) | Is allowed to do | [Lesson 4](04-control-and-safety.md) |
+| Sandbox | [Operating system limits](https://code.claude.com/docs/en/sandboxing) on which files a shell command can change and which sites it can connect to; off by default | Is allowed to do | [Lesson 4](04-control-and-safety.md) |
 
 A **plugin**, also covered in [Lesson 3](03-capability-engineering.md), bundles several of these into one package ([Extend Claude Code](https://code.claude.com/docs/en/features-overview)). [dev-harness](https://github.com/d85275/claude-harness/tree/9facd849d8d4dac7d2635964e3e199528f443187), the author's plugin, is a real example. It adds subagents that implement and review work, commands you type to start them, and hooks that check risky actions. It contains no agentic loop of its own: Claude Code still runs the agents.
 
@@ -116,12 +116,12 @@ Two real projects answer this in opposite ways. They also show two common labels
 
 | | dev-harness | Freehand (Microsoft) |
 |---|---|---|
-| Approach | Adds structure to Claude Code | A separate harness that removes structure |
+| Approach | Extends Claude Code | Replaces Claude Code with a separate, very small harness |
 | Gives the model | Set roles, a ticket process and checks on risky actions | About 200 words describing its environment, and one `bash` tool |
-| Its bet | Clear scope and independent review make work dependable | A strong model decides better than preset rules |
+| Its main idea | Clear scope and independent review catch mistakes | A strong model decides better than preset rules |
 | Its limit | More steps, and checks that can miss a risky command hidden in a script | No sandbox or approval prompt |
 
-Freehand's authors report that their approach worked well with the strongest models and less well with the weaker ones they tried ([paper](https://arxiv.org/abs/2612.02442), [repository](https://github.com/microsoft/FreeHand/tree/67a968330f376e5b3791e2778caf27cd908c5781)). Lesson 6 will look at how to test such claims.
+Freehand's authors report that it scored higher than the first-party harnesses with the strongest models. They tested three weaker models on only one benchmark, and there Freehand scored lower ([paper](https://arxiv.org/abs/2612.02442), [repository](https://github.com/microsoft/FreeHand/tree/67a968330f376e5b3791e2778caf27cd908c5781)). Lesson 6 will look at how to test such claims.
 
 Anthropic's advice for building with language models is to find the simplest solution and add complexity only when needed ([Building effective agents](https://www.anthropic.com/research/building-effective-agents)). In practice: start with the defaults, watch where the agent fails, and find the part responsible before you add anything.
 
@@ -132,7 +132,7 @@ Anthropic's advice for building with language models is to find the simplest sol
 | It pushed a change that you wanted to approve first | The runtime's permissions |
 | It had the rule, code and test result, and still drew the wrong conclusion | The model |
 
-Being able to make that distinction is the point of this lesson.
+Being able to tell which part is responsible is the point of this lesson.
 
 ## Try it on your next task
 
@@ -151,7 +151,7 @@ Next time you give your coding agent a small task, look back through the session
 
 - A model decides and asks. The runtime acts on its behalf. Together, the model and harness form the agent.
 - The agentic loop repeats until the model stops asking for tools. Ending is not the same as succeeding.
-- A session holds the work together across many model requests.
+- A session is one continuing conversation, and usually contains many model requests.
 - You can usually configure or extend a harness instead of building one. Add only what a real failure shows you need.
 
 ## Next

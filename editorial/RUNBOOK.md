@@ -1,6 +1,6 @@
 # Handbook editorial runbook
 
-**Version 2.0.0 · Last revised 12 December 2026**
+**Version 2.1.0 · Last revised 13 December 2026**
 
 How every lesson is planned, written, reviewed and published. [CURRICULUM.md](CURRICULUM.md) says *what* each lesson teaches; this file says *how* to produce it.
 
@@ -26,6 +26,7 @@ The handbook draws on four kinds of source. Each supports a different kind of cl
 Rules:
 
 - **Open the source and find the passage.** A working link, a search summary or a news article is not verification.
+- **Read past the overview.** An overview page can be correct but leave out newer defaults, exceptions and version limits. For any claim about a default, a limit or what is protected, also open the reference or setup page that the overview links to.
 - **Official documentation wins** when sources disagree about product behaviour. When dev-harness and a vendor document disagree, recheck and correct the lesson, not the quote.
 - **Vendor behaviour has a version.** Where behaviour depends on a version or setting, say which. Claude Code and Codex are different products: never generalise from one to "coding agents" without checking both.
 - **Pin repository examples to a commit**, for example `https://github.com/d85275/claude-harness/blob/<commit>/docs/guards.md`, so the example cannot change under the text.
@@ -72,12 +73,13 @@ and what the reader will be able to do. One or two short paragraphs.
 
 ### Length
 
-Aim for 1,800 to 2,800 words, counted with `wc -w`, and four to six teaching sections. This keeps lessons consistent; it is not a target to fill. If a lesson is longer, cut or split it. State about 15 minutes of reading time up to 2,300 words, and about 20 above that. These times are estimates.
+Aim for 1,800 to 2,800 words, counted with `wc -w`, and four to six teaching sections. This is a guide, not a limit or a target to fill. Clarity comes first: never remove an explanation the reader needs to save words. If a lesson goes over, check whether anything is repeated or out of scope. If nothing is, leave it longer. Above about 3,500 words, consider splitting it. State about 15 minutes of reading time up to 2,300 words, and about 20 above that. These times are estimates.
 
 ### Teaching sections
 
 - **One section, one question.** Be able to write it down. Two questions means two sections; no question means delete it.
 - **Name the subject.** A heading or table label must make sense on its own. Write "What can the agent already do?", not "What can it already do?"
+- **Be concrete.** Say exactly what happens, to what, and who does it. "It limits which files a command can change" is clear; "it stops a command reaching too far" is not. If a word has another common meaning, such as *sandbox*, *context* or *session*, say which one is used here.
 - **Order inside a section:** problem, concept, example, trade-off or limit. Define a term before using it.
 - **Use the recurring checkout example** unless it fits badly. State its figures in full once per lesson at most; after that, refer to it.
 - **One diagram, one point** the prose cannot make as easily. Say what starts the flow and what the arrows mean.
@@ -130,14 +132,16 @@ When material belongs to a lesson that is not written yet, **move** it to `edito
 2. **Contract.** Write or confirm it (section 2).
 3. **Outline.** List the sections as the table below. Fix scope, order and overlap here, where it is cheap.
 4. **Draft** to the structure in section 3.
-5. **Review** the whole lesson through the gates in section 6.
-6. **Publish** as in section 7.
+5. **Review** the whole lesson through the gates in section 6, fix the findings and rerun the affected gates.
+6. **Final read.** After the last edit, read every lesson that will be published from start to finish, as one text. Having written or edited a passage does not count as reading it. If any text changes afterwards, read that section again.
+7. **Ask the owner** to read it. Show only a lesson that has passed every gate, or say which check could not be run. If the owner's feedback changes the content, repeat the affected gates.
+8. **Publish** as in section 7.
 
 | Section | Question it answers | Owned concept | Why the next section follows |
 |---|---|---|---|
 | 3. Example section | … | … | … |
 
-For a small correction, skip steps 2 to 4, but still run gates 1 and 6 and any other gate the change touches.
+For a small correction, skip steps 2 to 4, but still run gates 1 and 6 and any other gate the change touches. Gate 7 is needed only for a new lesson or a changed contract.
 
 ## 6. Review gates
 
@@ -147,14 +151,15 @@ Review the complete lesson, not only the diff. Each gate needs its evidence; a c
 |---|---|---|---|---|
 | 1 | **Correct** | List each factual claim. Open its source and find the passage. Recompute every number. | Claim table: claim, source, passage, result | A claim has no supporting passage and is not labelled as opinion or fiction |
 | 2 | **In scope** | Match every section to the contract's "Owns". | Section table from step 3, updated to the final text | A section teaches something owned elsewhere, or serves no part of the contract |
-| 3 | **Chained** | Read only the headings, then only the first and last paragraph of each section. Apply the swap test. Check that every term is explained here or in an earlier lesson before it is used. | "Why the next section follows" filled in for every section | A link is missing or only announces the next topic, or a term is used before it is explained |
+| 3 | **Chained** | Read only the headings, then only the first and last paragraph of each section. Apply the swap test. Check that every term is explained here or in an earlier lesson before it is used, and that no sentence is vague or can be read two ways. | "Why the next section follows" filled in for every section | A link is missing or only announces the next topic, a term is used before it is explained, or a sentence is vague or can be read two ways |
 | 4 | **Unique** | Compare each section with every other section and every published lesson, by meaning, not wording. | Overlap table: concept, owner, where else it appears, form, action | Anything beyond a mention, recap or application |
 | 5 | **Bridged** | Read the previous lesson's `Next`, this opening, this `Next` and the next lesson's opening in sequence. | The four passages, or the contract line if a neighbour is unpublished | The question changes between a `Next` and the opening it leads to |
 | 6 | **Works** | Run `mkdocs build --strict`, look at each rendered diagram, open the links, and check that exercises, answers and text agree. | Build result and list of checks | Broken build, link or diagram; contradictory example; practice or a question that breaks the rules in section 3 |
+| 7 | **On course** | For a new lesson or a changed contract, read all published lessons in order, as a new reader would. Compare them with the module table in CURRICULUM.md. | One paragraph: what the module now teaches, whether the order still works, and any change needed to an earlier or planned lesson | The lessons no longer form one argument, two lessons answer the same question, or a later plan no longer follows |
 
-Use separate reviewers when available: one for gate 1, another for gates 2 to 5. Give them the lesson, its neighbours and the editorial files, not the author's conclusions. Otherwise do separate passes yourself and report it as self-review. Fix findings and rerun the affected gates.
+Use separate reviewers when available: one for gate 1, another for gates 2 to 5 and 7. Give them the lesson, its neighbours and the editorial files, not the author's conclusions. Otherwise do separate passes yourself and report it as self-review. Fix findings and rerun the affected gates.
 
-A build proves only that the site builds. Gates 1 to 5 need a reader.
+A build proves only that the site builds. Gates 1 to 5 and 7 need a reader.
 
 ## 7. Version, publish, report
 
@@ -172,6 +177,16 @@ Report in the pull request or final message:
 
 - What changed, with lesson versions and the commit or pull request.
 - Each gate as **pass**, **fail** or **not run**, with its evidence table and whether review was independent or self-review.
+- Each lesson on its own line as **read in full** or **not read in full** after the last edit.
 - Claims still uncertain, and anything changed outside the request.
 
 When a defect reaches a published lesson, fix it and ask which gate should have caught it. Change the runbook only if the gate was missing or unclear.
+
+### Full recheck
+
+Products change after a lesson is published. Run gate 1 in full on **every** published lesson, not only on changed text:
+
+- once when the last lesson of a module is finished;
+- before any larger update of the module.
+
+Open the current version of each source again, including the latest commits of dev-harness and Freehand. Include the reference pages behind each overview, not only the pages that the lesson cites. Look for behaviour, defaults, names and versions that have changed, and for links that now lead somewhere else. Then run gate 7. Update the version of each lesson that changes, and report the lessons that were checked and needed no change.

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": ["Read(./.env)"],
+    "ask": ["Bash(git push *)"]
+  },
+  "worktree": {
+    "baseRef": "head"
+  }
+}

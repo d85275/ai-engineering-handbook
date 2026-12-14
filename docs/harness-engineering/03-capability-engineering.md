@@ -1,6 +1,6 @@
 # Lesson 3 — Capability engineering
 
-**Module 1 · Harness engineering · Version 1.0.2 · Last revised 14 December 2026**
+**Module 1 · Harness engineering · Version 1.0.3 · Last revised 14 December 2026**
 
 About 15 minutes. Read [Lesson 2](02-context-engineering.md) first.
 
@@ -102,7 +102,7 @@ Each part answers one question:
 
 For the checkout fix, such a reviewer would see the change and the test result, but not the conversation that led to them.
 
-A subagent is not free. Unless it is a fork (Lesson 2), it starts without your conversation and may need time to gather what it needs. Claude Code's documentation recommends staying in the main conversation for quick, targeted changes and for work that needs a lot of back-and-forth ([Subagents](https://code.claude.com/docs/en/sub-agents)).
+A subagent is not free. Unless it is a fork (Lesson 2), it starts without your conversation and may need time to gather what it needs. Claude Code's documentation recommends staying in the main conversation for quick, targeted changes and for work that needs many questions and answers ([Subagents](https://code.claude.com/docs/en/sub-agents)).
 
 You now have four forms to choose from: an existing command, a skill, an MCP server and a subagent. They overlap. A review checklist, for example, could be a skill or a subagent.
 
@@ -130,11 +130,11 @@ flowchart LR
  R -->|findings| A
 ```
 
-When a second project needs the same setup, package it as a **plugin**: one unit that can hold skills, subagents, MCP servers and hooks ([Plugins](https://code.claude.com/docs/en/plugins/overview)). dev-harness is one. For a single project, you do not need a plugin.
+When a second project needs the same setup, and you do not want to correct two copies, package it as a **plugin**: one unit that can hold skills, subagents, MCP servers and hooks ([Plugins](https://code.claude.com/docs/en/plugins/overview)). dev-harness is one. For a single project, you do not need a plugin.
 
 These ideas are not limited to Claude Code. OpenAI's documentation for Codex describes skills, MCP, subagents and plugins too, although details such as file locations differ ([Codex customization](https://learn.chatgpt.com/docs/customization/overview)).
 
-Whatever you choose, add it when a real need appears, not in advance. Even unused, most of them take up some space. By default, Claude Code loads the names and descriptions of skills and subagents, and the tool names of MCP servers ([Extend Claude Code](https://code.claude.com/docs/en/features-overview), [Subagents](https://code.claude.com/docs/en/sub-agents)).
+Whatever you choose, add it when a real need appears, not in advance. Even unused, most of them take up some space. By default, Claude Code loads the names and descriptions of skills and subagents, and the tool names and instructions of MCP servers ([Extend Claude Code](https://code.claude.com/docs/en/features-overview), [Subagents](https://code.claude.com/docs/en/sub-agents)).
 
 ## Try it on your next task
 
@@ -143,7 +143,7 @@ Look back through your last few sessions with a coding agent.
 1. What did you explain, or paste in, more than twice?
 2. Use the table in section 5 to pick a form for it. Is there a simpler row that would also work?
 
-If the answer is a skill, write it in ten lines or fewer. Then start a new session, describe a matching task without naming the skill, and see whether the agent picks it up. If it does not, improve the description first.
+If the answer is a skill, write it in ten lines or fewer. Then start a new session, describe a matching task without naming the skill, and see whether the agent uses the skill. If it does not, improve the description first.
 
 ## What would you do?
 

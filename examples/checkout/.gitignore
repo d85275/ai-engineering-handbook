@@ -1,0 +1,11 @@
+# Secrets
+.env
+
+# Personal Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Copies of the project made for agents
+.claude/worktrees/
+
+__pycache__/

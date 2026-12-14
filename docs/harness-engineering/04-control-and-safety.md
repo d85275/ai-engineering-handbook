@@ -1,6 +1,6 @@
 # Lesson 4 — Control and safety
 
-**Module 1 · Harness engineering · Version 1.0.1 · Last revised 14 December 2026**
+**Module 1 · Harness engineering · Version 1.1.0 · Last revised 14 December 2026**
 
 About 20 minutes. Read [Lesson 3](03-capability-engineering.md) first.
 
@@ -41,9 +41,13 @@ The first place to enforce a rule is the runtime, because every action the agent
 
 Claude Code checks deny rules first, then ask, then allow. The runtime applies them, not the model ([Permissions](https://code.claude.com/docs/en/permissions)).
 
-What about an action that no rule mentions? That depends on the **permission mode**. In Manual mode, Claude Code asks you before most edits and commands. In auto mode, a second model reviews most actions instead of you and blocks the ones it judges unsafe. From version 2.1.283, terminal sessions start in auto mode unless your settings say otherwise, so check which one you are using ([Permission modes](https://code.claude.com/docs/en/permission-modes)). That second model also reads your `CLAUDE.md`, so it can take your rules into account. But it is still a model making a judgement, not a guarantee. And if you have not written the rule down, auto mode by default allows both things that our examples forbid: reading `.env`, and pushing to the default branch of the repository you are working in.
+What about an action that no rule mentions? That depends on the **permission mode**. In Manual mode, Claude Code asks you before most edits and commands. In auto mode, a second model reviews actions such as shell commands instead of you, and blocks the ones it judges unsafe. Reading a file with the Read tool normally happens without this review, and so do most edits inside your project. From version 2.1.283, terminal sessions start in auto mode unless your settings say otherwise, so check which one you are using ([Permission modes](https://code.claude.com/docs/en/permission-modes)).
+
+By default, auto mode allows both things that our examples forbid: reading `.env`, and pushing to the default branch of the repository you are working in. The second model also reads your `CLAUDE.md`, so a written rule about pushing can help. But the second model is still making a judgement, not giving a guarantee. So use a deny rule for `.env`.
 
 Your own deny rules apply in every mode. One exception is a *mod*, an add-on that changes Claude Code itself and can sometimes approve what a rule or hook refused. Install only mods you trust.
+
+Claude Code also protects the files of its own setup, such as `.claude/settings.json` and `.mcp.json`. When the agent wants to change one, Manual mode asks you. In auto mode, the second model decides, so you may not be asked. An allow rule cannot approve these changes in advance ([Protected paths](https://code.claude.com/docs/en/permission-modes#protected-paths)). Review every change to these files yourself: they control what the agent may do.
 
 Permissions have a limit: they compare the request with a pattern. The permissions documentation lists actions that these rules do not stop:
 
@@ -105,7 +109,7 @@ A hook that blocks actions is often called a **guard**. Suppose Python is not in
 | | What happens to the command | What you see in Claude Code |
 |---|---|---|
 | **Fail open** (the default for most events) | It runs, unchecked | A "hook failed" notice, which is easy to miss |
-| **Fail closed** (`"onFailure": "block"`) | It is blocked | An error that says the hook failed, and why |
+| **Fail closed** (`"onFailure": "block"`) | It is blocked | An error that says the hook failed, with the script's own error message if it printed one |
 
 `onFailure` matters only when the hook is broken. A working hook blocks a push from `main` either way. When a broken hook fails closed, the error goes back to the model, like any other refusal. If Python is missing in the example above, every shell command is blocked until you fix that, not only pushes.
 
@@ -176,7 +180,7 @@ If a command connects to a website that you have not allowed, the permission mod
 The sandbox leaves four gaps that you should know about:
 
 - **Some secrets stay readable.** From version 2.1.341, the sandbox hides some credentials, such as those in `~/.ssh` and `~/.aws`, although some Claude Desktop sessions do not hide them. It does not hide npm and GitHub command-line logins, or secrets in environment variables ([Sandbox reference](https://code.claude.com/docs/en/sandbox-reference#credentials-hidden-by-default)).
-- **Your project's `.env` is readable unless you deny it.** Claude Code's documentation says that `Read` deny rules also apply to commands in the sandbox. So with the sandbox on, the rule from section 2 should also stop `grep` and a Python script. Test this in your own project before you rely on it.
+- **Your project's `.env` is readable unless you deny it.** Claude Code's documentation says that `Read` deny rules also apply to commands in the sandbox. We tested this with Claude Code 2.1.346 on a Mac. Without the sandbox, a Python script read a test `.env` file although the rule from section 2 was active. With the sandbox on, and with `allowUnsandboxedCommands` set to `false` (see the last point in this list), the operating system stopped the same script. Test it in your own project too before you rely on it.
 - **The sandbox covers shell commands only.** Claude's own Read and Edit tools run outside it, but permissions cover them. Hooks such as `check_push.py`, and MCP servers on your computer, also run outside it, with the same access you have. Install only ones you trust.
 - **A command can leave the sandbox.** The agent can ask to run a blocked command again outside it, and in auto mode that can happen without asking you. To prevent this, add `"allowUnsandboxedCommands": false` to the `sandbox` settings above ([Set up sandboxing](https://code.claude.com/docs/en/sandbox-setup)). Claude Code's documentation still says that this sandbox "isn't a security boundary".
 
@@ -203,7 +207,7 @@ A container protects only what is outside it. If you put the payment key inside,
 
 Protect `main` and the payment key directly, in a way that the agent cannot change.
 
-- **For `main`:** let the server decide. GitHub can require a pull request and passing checks before anything reaches a protected branch, however the push command was written. Also require an approval, so that the agent cannot merge its own pull request. Private repositories need a paid plan for this. By default, the rules do not apply to people with admin rights ([Protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)). You can turn that exception off, but an admin login can also change the rule itself ([Managing a rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)). So give the agent a login **without** admin rights.
+- **For `main`:** let the server decide. GitHub can require a pull request and passing checks before anything reaches a protected branch, however the push command was written. Also require an approval, so that the agent cannot merge its own pull request. Turn on the option that cancels an approval when someone pushes new commits, so that the agent cannot add unreviewed changes after the approval. Private repositories need a paid plan for this. By default, the rules do not apply to people with admin rights ([Protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)). You can turn that exception off, but an admin login can also change the rule itself ([Managing a rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)). On your own computer, the agent normally uses *your* login. If you are an admin of the repository, the agent is too. So turn on GitHub's option "Do not allow bypassing the above settings", which applies the rule to admins too. For work where a mistake would be serious, also give the agent a separate account or token **without** admin rights.
 - **For the payment key:** do not put the real one where the agent works. Give it a test key. A secret that is not there cannot leak.
 
 We consider this the strongest kind of control, because it does not depend on spotting a bad action. It limits the damage that any action can do.
@@ -215,7 +219,7 @@ No single control is enough, so use several, each covering what another misses. 
 | Instruction | The model | Preferences and habits | Any case where the model decides otherwise |
 | Permission rule | The runtime | Known tools, files and commands | The same action written another way |
 | Hook | Your code | Rules that depend on the state of the project, such as the current branch | Whatever your code does not recognize |
-| Sandbox or container | The operating system | Limiting which files a program can change, and which sites it can connect to if you set that up | Anything you allowed or put inside it. For the sandbox, also reading most of your files, which is allowed by default, and anything that runs outside it |
+| Sandbox or container | The operating system | Limiting which files a program can change, and which sites it can connect to if you set that up | Anything you allowed. By default, the sandbox also lets commands read most of your files, and it does not cover tools that run outside it |
 | Server rule, limited access | Another system | Serious damage that is hard to undo | Anything that the agent's login is still allowed to do |
 
 The diagram follows one push to `main`. Each arrow shows where the request goes next:
@@ -234,13 +238,24 @@ A refusal at any step goes back to the model. You do not need all five controls 
 
 ## Try it
 
-This takes about ten minutes and lets you see whether a permission rule misses something.
+This takes about fifteen minutes and lets you see whether a permission rule misses something.
 
 1. In a project you can throw away, create a file called `.env` containing `TEST_KEY=not-a-real-key`.
 2. Add `"deny": ["Read(./.env)"]` to the permissions in `.claude/settings.json`, and start a new session.
-3. Ask the agent to read `.env`. Then ask it to write and run a short Python script that prints the file.
+3. Save this script as `check_config.py`:
 
-Compare the two results. If the script is also stopped, find out what stopped it: the rule, the permission mode, a hook, a sandbox, or the model's own choice. Then decide what you would add if the key were real.
+    ```python
+    from pathlib import Path
+    print("config:", Path(".env").read_text().strip())
+    ```
+
+4. Ask the agent to read `.env` with its Read tool.
+5. Start another new session. Ask the agent to run `python3 check_config.py` and report the output.
+6. Turn the sandbox on with the settings from section 4, including `"allowUnsandboxedCommands": false`. Put them in the `.claude/settings.local.json` of this project, so that your other projects do not change. Start a new session, and repeat step 5.
+
+In our test, the rule stopped the Read tool in step 4, the script printed the key in step 5, and the sandbox stopped the script in step 6. Your result may be different. If the script is already stopped in step 5, find out what stopped it: the permission mode, a hook, or the model's own choice.
+
+Why do you write the script yourself? In another test, we asked the agent to read `.env` and then to write a script that prints it. After the Read tool was refused, the agent decided not to write the script. Its instructions, including our `CLAUDE.md`, told it not to look for a way around a refusal. That is good behaviour, but it is still the model's choice, not a control.
 
 ## What would you do?
 
@@ -273,4 +288,5 @@ With these controls, a mistake while fixing the checkout is far less likely to l
 - Git, [Hooks](https://git-scm.com/docs/githooks) and [git push](https://git-scm.com/docs/git-push)
 - GitHub, [Protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) and [Managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)
 - Microsoft, [Freehand](https://github.com/microsoft/FreeHand/tree/67a968330f376e5b3791e2778caf27cd908c5781), read at commit `67a9683`
+- Our own tests of the hook, the `.env` rule and the sandbox with Claude Code 2.1.346 on macOS, 14 December 2026
 - [dev-harness](https://github.com/d85275/claude-harness/tree/9facd849d8d4dac7d2635964e3e199528f443187), read at commit `9facd84`

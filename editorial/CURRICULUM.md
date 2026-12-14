@@ -17,8 +17,8 @@ The module is one argument. Each lesson ends on the problem that the next one so
 | 3. Capability engineering | [Published](../docs/harness-engineering/03-capability-engineering.md) | What should the agent be able to do, and in what form? | Every capability can also be misused or go wrong. What limits it? |
 | 4. Control and safety | [Published](../docs/harness-engineering/04-control-and-safety.md) | What must the agent be prevented from doing, and what actually enforces that? | Each action is bounded, but safe actions do not add up to finished work. What does? |
 | 5. Workflow engineering | [Published](../docs/harness-engineering/05-workflow-engineering.md) | How does a task move reliably from request to accepted change? | The reader knows the parts, but a new colleague has none of them. How do they become one setup for the whole team? |
-| 6. Team setup | Planned | How do you put the parts together into one setup that the whole team can use? | Every instruction, tool, control and step has a cost. Which ones earn it? |
-| 7. Harness optimisation | Planned | Which parts of the harness improve results, and which should go? | Closes the module: models change, so the harness is never finished. |
+| 6. Team setup | [Published](../docs/harness-engineering/06-team-setup.md) | How do you put the parts together into one setup that the whole team can use? | Every instruction, tool, control and step has a cost. Which ones earn it? |
+| 7. Harness optimisation | [Published](../docs/harness-engineering/07-harness-optimisation.md) | Which parts of the harness improve results, and which should go? | Closes the module: models change, so the harness is never finished. |
 
 ## Lesson contracts
 
@@ -54,7 +54,7 @@ The harness and Freehand entries are starting points for research. Verify them u
 
 - **Starts from:** the capabilities to be limited (3); who runs a tool (1).
 - **Reader can:** pick a control for a rule, and state what it enforces and what it misses.
-- **Owns:** instruction versus enforcement; prompt injection and what to trust; permissions; hooks and lifecycle events; sandboxing and containers; a separate copy (worktree) to protect files; server-side protection; defence in depth; failing open or closed.
+- **Owns:** instruction versus enforcement; prompt injection and what to trust; permissions, including how Claude Code protects its own setup files; hooks and lifecycle events; sandboxing and containers; a separate copy (worktree) to protect files; server-side protection; defence in depth; failing open or closed.
 - **Leaves out:** review and test gates (5); recovery and retries (5); measuring a control's cost (7).
 - **Harness example:** `docs/guards.md`: each rule with its known gaps; guards are "guardrails, not a sandbox".
 - **Freehand example:** its README states it has no sandbox and does not ask before running commands; it advises a container for untrusted code.
@@ -73,9 +73,9 @@ The harness and Freehand entries are starting points for research. Verify them u
 
 - **Starts from:** every part, each taught once (1 to 5).
 - **Reader can:** build a small shared setup for one project, decide what to add first and what can wait, and give it to a new colleague.
-- **Owns:** the order in which to add the parts; what belongs in the repository and what stays personal; who decides on changes and keeps the setup correct; bringing in a new colleague; one complete example project.
+- **Owns:** the order in which to add the parts; what belongs in the repository and what stays personal; checking that a shared setup is loaded and works; when a change to the setup takes effect; how a colleague installs a shared plugin; when to share a setup across projects; who decides on changes and keeps the setup correct; bringing in a new colleague; one complete example project.
 - **Leaves out:** how each part works (2 to 5: link, do not teach again); whether a part is worth its cost (7).
-- **Shape:** build the checkout project's setup step by step, using each earlier lesson once: a short `CLAUDE.md`, one skill, a few permission rules, a protected `main`, one check, a reviewer and the five workflow steps. Give the need that justifies each part before adding it (Lessons 1 and 3). Every file shown must be complete and tested.
+- **Shape:** build the checkout project's setup step by step, using each earlier lesson once: a short `CLAUDE.md`, one skill, a few permission rules, a protected `main`, one check, a reviewer and the five workflow steps. Give the need that justifies each part before adding it (Lessons 1 and 3). Every file shown must be complete and tested. The files are in [examples/checkout](../examples/checkout). The [guided-setup prompt](../examples/guided-setup.md) lets an agent lead the reader through the first-day parts. It applies Lessons 4, 5 and 6, and teaches nothing new.
 - **Harness example:** `/ticket-init`, the `templates/` folder and the plugin itself: one way to give several projects the same setup.
 - **Freehand example:** none planned.
 
@@ -116,10 +116,6 @@ Checkout carries the reader through the module. The harness and Freehand example
 ## Known gaps in published lessons
 
 None recorded. Lessons 1 and 2 were rewritten to their contracts on 12 December 2026. Add a row (location, gap, fix) when a review finds one that is not fixed at once.
-
-## Draft material
-
-Text moved out of published lessons and waiting for its owner: [Lesson 7](drafts/lesson-7-harness-optimisation.md).
 
 ## Changing this map
 

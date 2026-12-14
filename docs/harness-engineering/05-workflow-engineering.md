@@ -1,6 +1,6 @@
 # Lesson 5 — Workflow engineering
 
-**Module 1 · Harness engineering · Version 1.0.0 · Last revised 14 December 2026**
+**Module 1 · Harness engineering · Version 1.0.1 · Last revised 14 December 2026**
 
 About 20 minutes. Read [Lesson 4](04-control-and-safety.md) first.
 
@@ -66,7 +66,7 @@ The agreement can be the text of a ticket. Two things keep it short and useful:
 
 You do not have to write the agreement alone. Claude Code's documentation suggests asking the agent to interview you until it has enough information to write it ([Best practices](https://code.claude.com/docs/en/best-practices#brainstorm-with-claude-first)). You can also use **plan mode**, in which Claude Code explores the project and proposes a plan first. Plan mode usually blocks file edits until you approve, but a shell command that runs during planning can still change files ([Permission modes](https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode)). In both cases, read the result and correct it. A wrong line in the agreement becomes wrong code later.
 
-**Keep each task small enough that you can review the whole change carefully.** Anthropic found that agents on long projects tended to do too much at once, and that asking for one feature at a time was critical ([Harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)). Our rule of thumb: if "Done when" needs ten lines, you probably have several tasks.
+**Keep each task small enough that you can review the whole change carefully.** Anthropic found that agents on long projects tended to do too much at once, and that asking for one feature at a time was critical ([Harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents)). Our simple guide: if "Done when" needs ten lines, you probably have several tasks.
 
 dev-harness, the author's plugin, adds something before the agreement. The agent must first write down what the code does today, with file and line ([planning](https://github.com/d85275/claude-harness/blob/9facd849d8d4dac7d2635964e3e199528f443187/docs/planning.md)). This is the habit from Lesson 2, and it can reveal wrong assumptions before any code is written.
 
@@ -94,7 +94,7 @@ A screenshot is a weaker check than the others in the table, because it does not
 You can decide who makes sure that the check runs. From weakest to strongest:
 
 1. **The model:** you write "Run the checkout tests. If they still fail after three attempts, stop and tell me."
-2. **Claude Code:** a `Stop` hook ([Lesson 4](04-control-and-safety.md)) runs the check when the agent tries to finish, and sends the agent back if the check fails. This is not absolute. By default, Claude Code lets the agent finish after the hook has sent it back eight times in a row without a tool call in between ([Hooks](https://code.claude.com/docs/en/hooks#stop-input)). The hook also runs when the agent stops to ask you a question, or to report that it is stuck, so the script has to allow both.
+2. **Claude Code:** a `Stop` hook ([Lesson 4](04-control-and-safety.md)) runs the check when the agent tries to finish, and sends the agent back if the check fails. This is not absolute. By default, Claude Code lets the agent finish after the hook has sent it back eight times in a row without a tool call in between ([Hooks](https://code.claude.com/docs/en/hooks#stop-input)). The hook also runs when the agent stops to ask you a question, or to report that it is stuck, so the script has to allow both. That is not easy to write. If you are not sure, let the server run the check instead.
 3. **The server:** the change cannot be merged until the check passes there. Lesson 4 explains the limits of this.
 
 **Ask for evidence, not a summary.** "All tests pass" is only a sentence. The command and its output are evidence. The agent should also say what it did *not* check. dev-harness asks the agent that makes a change to sort its checks into three groups: verified, not run, and not possible to run in the agent's environment ([implementer](https://github.com/d85275/claude-harness/blob/9facd849d8d4dac7d2635964e3e199528f443187/agents/implementer.md)).
@@ -220,7 +220,7 @@ Give the agreement to the agent with the task. When the agent finishes, ask for 
 
 You now know the parts: what the agent should know, what it can do, what limits it, and how its work becomes a change that you accept. But so far, each part is an example in a lesson. If a new colleague starts on the checkout project tomorrow, their agent will have none of them.
 
-**So how do you put the parts together into one setup that your whole team can use?** That is Lesson 6, Team setup (planned).
+**So how do you put the parts together into one setup that your whole team can use?** That is [Lesson 6, Team setup](06-team-setup.md).
 
 ## Sources
 

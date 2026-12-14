@@ -9,8 +9,8 @@ A practical handbook for engineers who use AI agents in everyday software develo
 - [Lesson 3: Capability engineering](docs/harness-engineering/03-capability-engineering.md)
 - [Lesson 4: Control and safety](docs/harness-engineering/04-control-and-safety.md)
 - [Lesson 5: Workflow engineering](docs/harness-engineering/05-workflow-engineering.md)
-
-Upcoming: team setup and harness optimisation.
+- [Lesson 6: Team setup](docs/harness-engineering/06-team-setup.md), with a complete [example project](examples/README.md) and a [prompt for a guided setup](examples/guided-setup.md)
+- [Lesson 7: Harness optimisation](docs/harness-engineering/07-harness-optimisation.md)
 
 Each lesson includes practical examples, exercises, trade-offs and primary sources. Examples are illustrative rather than measured performance claims.
 

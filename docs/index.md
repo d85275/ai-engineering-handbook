@@ -9,9 +9,11 @@ A practical handbook for using AI agents in everyday software development. No AI
 3. [Capability engineering](harness-engineering/03-capability-engineering.md)
 4. [Control and safety](harness-engineering/04-control-and-safety.md)
 5. [Workflow engineering](harness-engineering/05-workflow-engineering.md)
+6. [Team setup](harness-engineering/06-team-setup.md)
+7. [Harness optimisation](harness-engineering/07-harness-optimisation.md)
 
-Future lessons: team setup and harness optimisation. When all seven lessons are published, the module will teach you to set up and maintain a working agent environment for your team.
+After these lessons, you can set up and maintain a working agent environment for your team. Lesson 6 comes with a complete [example project](https://github.com/d85275/ai-engineering-handbook/tree/main/examples) that shows the structure, and a [prompt](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/guided-setup.md) that lets an agent guide you through the setup of your own project.
 
-Claude Code is the main example throughout. The ideas carry over to other coding agents, but settings, names and defaults differ.
+Claude Code is the main example throughout. The ideas also apply to other coding agents, but settings, names and defaults differ.
 
 Each lesson combines mental models, architecture diagrams, practical examples, trade-offs, exercises and primary sources. Examples are illustrative, not benchmarks.

@@ -1,6 +1,6 @@
 # Lesson 2 — Context engineering
 
-**Module 1 · Harness engineering · Version 2.1.2 · Last revised 14 December 2026**
+**Module 1 · Harness engineering · Version 2.2.0 · Last revised 14 December 2026**
 
 About 20 minutes. Read [Lesson 1](01-agent-architecture.md) first.
 
@@ -20,9 +20,9 @@ More than your message. **Context** is everything the model is given for one req
 
 During a task, you write only the second part. The other two fill up without you typing anything, so they are easy to forget. To see what is in your own context, run `/context` in Claude Code.
 
-All of this has to fit in a limited space. Models measure text in **tokens**, which are small pieces of text, often part of a word. The **context window** is the most tokens a model can work with at once, including its own reply ([Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)).
+Models measure text in **tokens**, which are small pieces of text, often part of a word. The **context window** is the most tokens a model can work with at once, including its own reply ([Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)).
 
-A larger window does not remove the problem. Anthropic reports that as the number of tokens grows, a model's ability to recall information from them accurately falls, although some models degrade more gently than others. Its advice is to find the smallest set of useful tokens that makes the result you want likely ([Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
+You will rarely run out of space. Most current models have a window of one million tokens, and Claude Code shortens long conversations by itself ([Best practices](https://code.claude.com/docs/en/best-practices#what-you-can-stop-doing)). But a large window does not make every token useful. Anthropic reports that as the number of tokens grows, a model's ability to recall information from them accurately falls, although some models degrade more gently than others. Its advice is to find the smallest set of useful tokens that makes the result you want likely ([Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
 
 That is the aim of **context engineering**: choosing and maintaining the information the model gets. It sits between two related skills:
 
@@ -68,7 +68,7 @@ Giving the agent a short overview first, and detail only when the task calls for
 - Why we chose this design: docs/decisions/
 ```
 
-The map leaves out the code layout on purpose. Claude Code's documentation advises against describing it there, because the agent can read the code itself ([Best practices](https://code.claude.com/docs/en/best-practices)). It cannot read a business rule that nobody wrote down.
+The map leaves out the code layout on purpose. Claude Code's Best practices page advises against describing it there, because the agent can read the code itself ([Best practices](https://code.claude.com/docs/en/best-practices)). Some of its other pages still suggest including it. We follow the newer advice. But the agent cannot read a business rule that nobody wrote down.
 
 For the checkout bug, the agent can follow one line and ignore the others. If the code then points to another part of the system, it returns to the map:
 
@@ -89,11 +89,11 @@ Three things to watch for:
 - **Some links load the file before the agent needs it.** In Claude Code, writing `@docs/pricing-rules.md` in `CLAUDE.md` loads that file at the start of every session. A plain path, as above, does not ([Memory](https://code.claude.com/docs/en/memory)).
 - **Instructions are not guarantees.** Claude Code's documentation says there is no guarantee that the model follows `CLAUDE.md` strictly. [Lesson 4](04-control-and-safety.md) covers rules that must hold.
 
-This gives the agent a good start. But every file it opens and every command it runs adds more, and a long task can fill the window with things that mattered only an hour ago.
+This gives the agent a good start. But every file it opens and every command it runs adds more, and a long task can leave the context full of things that mattered only an hour ago.
 
 ## 3. What happens when the context fills up?
 
-By default, Claude Code shortens the conversation automatically when it reaches a set size, which can be well below the full context window ([Model configuration](https://code.claude.com/docs/en/model-config#context-window-and-auto-compaction)). It replaces the history with a summary, which is called **compaction**. Detailed instructions from early in the conversation may be lost ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)), while the project's main `CLAUDE.md` is loaded again from disk ([Explore the context window](https://code.claude.com/docs/en/context-window)).
+By default, Claude Code shortens the conversation automatically when it reaches a set size, which can be well below the full context window ([Model configuration](https://code.claude.com/docs/en/model-config#context-window-and-auto-compaction)). It can also do this when you leave a long conversation unused for a while ([Settings reference](https://code.claude.com/docs/en/settings-reference#idlecompaction)). It replaces the history with a summary, which is called **compaction**. Detailed instructions from early in the conversation may be lost ([How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)), while the project's main `CLAUDE.md` is loaded again from disk ([Explore the context window](https://code.claude.com/docs/en/context-window)).
 
 So the tool will keep working, but it decides what to keep. You can make that choice yourself with the other three ways:
 
@@ -103,13 +103,13 @@ So the tool will keep working, but it decides what to keep. You can make that ch
 | **Compress** the conversation, saying what to keep | You are moving to a new stage of the same task | A summary can lose a detail you need later |
 | **Isolate** a side task by giving it to a subagent | The search is large but the answer is small | It does not see your conversation, so the task description must include what it needs |
 
-In Claude Code, `/compact focus on the discount fix` shortens the conversation and says what to keep. For an unrelated task, `/clear` starts with an empty conversation. The exception to the last row is a *fork*, a subagent that begins with a copy of your conversation ([Subagents](https://code.claude.com/docs/en/sub-agents)).
+In Claude Code, `/compact focus on the discount fix` shortens the conversation and says what to keep. For an unrelated task, `/clear` starts with an empty conversation. There is one exception to "It does not see your conversation": a *fork* is a subagent that begins with a copy of your conversation. By default, Claude Code can start a fork by itself for a side task ([Subagents](https://code.claude.com/docs/en/sub-agents)).
 
 Claude Code also saves some notes by itself. In local sessions, its **auto memory** is on by default and keeps things such as your preferences and corrections. It skips what it can work out from the code, including debugging fixes ([Memory](https://code.claude.com/docs/en/memory)). So findings like the ones below are yours to save. Name the file in the next task, or the next session may never open it.
 
 ### Who should decide what to keep?
 
-Microsoft's Freehand takes a different view. It lets the model edit its own conversation history and remove what it no longer needs. Summarizing at a fixed limit is off by default, apart from a last resort when the conversation would no longer fit ([Freehand](https://github.com/microsoft/FreeHand/tree/67a968330f376e5b3791e2778caf27cd908c5781)). In the authors' own tests on two benchmarks, letting the model do this made no measurable difference to accuracy, but it did lower the cost ([paper](https://arxiv.org/abs/2612.02442)).
+Microsoft's Freehand takes a different view. It lets the model edit its own conversation history and remove what it no longer needs. Summarizing at a fixed limit is off by default, apart from a last resort when the conversation would no longer fit ([Freehand](https://github.com/microsoft/FreeHand/tree/67a968330f376e5b3791e2778caf27cd908c5781)). The authors tested this with one model on two sets of tasks. Letting the model decide made no measurable difference to accuracy. It cost less than automatic summaries, but the difference was clear for only one of the two sets ([paper](https://arxiv.org/abs/2612.02442)).
 
 Whoever decides, some information may be removed. Save anything you will need later in a file.
 
@@ -153,13 +153,13 @@ OpenAI's team automates part of the second habit: automated checks validate the 
 
 **One exception: do not "correct" a requirement to match the code.** A requirement says what the system *should* do. If it disagrees with the code, the code may be the bug, as it was in the checkout.
 
-Maps, notes and updates all take effort. The last question is whether that effort pays off.
+Maps, notes and updates all take effort. The last question is whether that effort is worth it.
 
 ## 5. Are your context changes helping?
 
 First check whether the task was done correctly. Only then look at how much context it used. A smaller context that leads to a wrong fix has saved nothing.
 
-The amount of context is easy to misjudge, because Claude Code sends the context again with every request. Suppose the agent opens the sign-in rules at the start of the checkout task. It never needs them, but they are normally sent with every later request until they are removed, for example when the conversation is compressed or cleared. A long `CLAUDE.md` behaves the same way, in every session. Claude Code caches repeated text, so sending it again is billed at a lower rate, but it still takes up space ([Prompt caching](https://code.claude.com/docs/en/prompt-caching)).
+The amount of context is easy to misjudge, because Claude Code sends the context again with every request. Suppose the agent opens the sign-in rules at the start of the checkout task. It never needs them, but they are normally sent with every later request until they are removed, for example when the conversation is compressed or cleared. A long `CLAUDE.md` behaves the same way, in every session. Claude Code caches repeated text, so sending it again soon afterwards is billed at a lower rate, but it is still part of the context ([Prompt caching](https://code.claude.com/docs/en/prompt-caching)).
 
 In Claude Code, `/context` shows what is in the context now, and `/usage` shows how many tokens the session has used ([Costs](https://code.claude.com/docs/en/costs)).
 
@@ -172,7 +172,7 @@ What you see while working often tells you where to look:
 | It forgets a rule partway through a long task | If it applies to every task, put it in `CLAUDE.md`. If not, name it when you shorten the conversation |
 | It acts on something that is no longer true | Fix the note, and ask why it was missed |
 
-Change one thing, then compare a few similar tasks before and after. One good run proves little, because a model's output varies between runs ([Demystifying evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Lesson 7 will show how to run a comparison you can rely on.
+Change one thing, then compare a few similar tasks before and after. One good run proves little, because a model's output varies between runs ([Demystifying evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). [Lesson 7](07-harness-optimisation.md) shows how to make a fair comparison.
 
 ## Try it on your next task
 
@@ -193,7 +193,7 @@ In Claude Code, run `/context` before you type anything in a new session. In ano
 
 ## Key takeaways
 
-- Context is limited, and more of it can make results worse. Aim for the smallest set that does the job.
+- More context can make results worse and cost more, even when it fits. Aim for the smallest set that does the job.
 - To select well, load the rules and a short map every time, and let the agent look up the rest.
 - Four common ways to manage context are select, write, compress and isolate. In long work, use them before the tool decides for you.
 - Notes are claims, not evidence. Say where they came from, and check them before relying on them.
@@ -207,7 +207,7 @@ The agent can now find the discount rule, the right file and an accurate note ab
 
 ## Sources
 
-- Claude Code: [How it works](https://code.claude.com/docs/en/how-claude-code-works) · [Context window](https://code.claude.com/docs/en/context-window) · [Model configuration](https://code.claude.com/docs/en/model-config) · [Memory](https://code.claude.com/docs/en/memory) · [Best practices](https://code.claude.com/docs/en/best-practices) · [Prompt caching](https://code.claude.com/docs/en/prompt-caching) · [Costs](https://code.claude.com/docs/en/costs) · [Subagents](https://code.claude.com/docs/en/sub-agents)
+- Claude Code: [How it works](https://code.claude.com/docs/en/how-claude-code-works) · [Context window](https://code.claude.com/docs/en/context-window) · [Model configuration](https://code.claude.com/docs/en/model-config) · [Settings reference](https://code.claude.com/docs/en/settings-reference) · [Memory](https://code.claude.com/docs/en/memory) · [Best practices](https://code.claude.com/docs/en/best-practices) · [Prompt caching](https://code.claude.com/docs/en/prompt-caching) · [Costs](https://code.claude.com/docs/en/costs) · [Subagents](https://code.claude.com/docs/en/sub-agents)
 - Claude API: [Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows)
 - Anthropic, [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (September 2025) and [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) (January 2026)
 - OpenAI, [Harness engineering](https://openai.com/index/harness-engineering/) (February 2026)

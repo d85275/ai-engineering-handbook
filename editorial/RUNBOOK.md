@@ -1,6 +1,6 @@
 # Handbook editorial runbook
 
-**Version 2.1.0 · Last revised 13 December 2026**
+**Version 2.2.0 · Last revised 14 December 2026**
 
 How every lesson is planned, written, reviewed and published. [CURRICULUM.md](CURRICULUM.md) says *what* each lesson teaches; this file says *how* to produce it.
 
@@ -170,6 +170,8 @@ Each lesson has its own version and revision date:
 - **Major:** the contract's question or outcome changes.
 
 New lessons start at 1.0.0. Do not change the version of a lesson that was not edited. These levels are an editorial convention.
+
+Files in `examples/`, including the prompt for a guided setup, are tested material. State when and with which Claude Code version they were tested. When Lesson 4 or 6 changes in a way that affects them, test them again.
 
 Publish only what was asked for, preferably through a pull request. Pushing to `main` deploys the site. Afterwards, check the committed files, the workflow run and the live page separately; one does not prove another.
 

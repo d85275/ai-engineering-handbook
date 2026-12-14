@@ -1,6 +1,6 @@
 # Lesson 3 — Capability engineering
 
-**Module 1 · Harness engineering · Version 1.0.1 · Last revised 13 December 2026**
+**Module 1 · Harness engineering · Version 1.0.2 · Last revised 14 December 2026**
 
 About 15 minutes. Read [Lesson 2](02-context-engineering.md) first.
 
@@ -29,7 +29,7 @@ description: Steps for changing how prices, discounts or delivery
   are calculated. Use when a task changes a total the customer pays.
 ---
 1. Read docs/pricing-rules.md. If the task disagrees with it, stop and ask.
-2. Write a failing test with real amounts before changing the code.
+2. Write a failing test with exact amounts before changing the code.
 3. Make the change, then run the checkout and refund tests.
 4. In your summary, show each total that changed, before and after.
 ```

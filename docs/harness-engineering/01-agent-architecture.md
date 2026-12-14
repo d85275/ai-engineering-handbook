@@ -1,6 +1,6 @@
 # Lesson 1 — Agent architecture and harness fundamentals
 
-**Module 1 · Harness engineering · Version 2.0.3 · Last revised 13 December 2026**
+**Module 1 · Harness engineering · Version 2.0.4 · Last revised 14 December 2026**
 
 About 15 minutes. No earlier lesson needed.
 
@@ -121,7 +121,7 @@ Two real projects answer this in opposite ways. They also show two common labels
 | Its main idea | Clear scope and independent review catch mistakes | A strong model decides better than preset rules |
 | Its limit | More steps, and checks that can miss a risky command hidden in a script | No sandbox or approval prompt |
 
-Freehand's authors report that it scored higher than the first-party harnesses with the strongest models. They tested three weaker models on only one benchmark, and there Freehand scored lower ([paper](https://arxiv.org/abs/2612.02442), [repository](https://github.com/microsoft/FreeHand/tree/67a968330f376e5b3791e2778caf27cd908c5781)). Lesson 6 will look at how to test such claims.
+Freehand's authors report that it scored higher than the first-party harnesses with the strongest models. They tested three weaker models on only one benchmark, and there Freehand scored lower ([paper](https://arxiv.org/abs/2612.02442), [repository](https://github.com/microsoft/FreeHand/tree/67a968330f376e5b3791e2778caf27cd908c5781)). Lesson 7 will look at how to test such claims.
 
 Anthropic's advice for building with language models is to find the simplest solution and add complexity only when needed ([Building effective agents](https://www.anthropic.com/research/building-effective-agents)). In practice: start with the defaults, watch where the agent fails, and find the part responsible before you add anything.
 

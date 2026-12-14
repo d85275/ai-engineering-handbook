@@ -8,8 +8,9 @@ A practical handbook for using AI agents in everyday software development. No AI
 2. [Context engineering](harness-engineering/02-context-engineering.md)
 3. [Capability engineering](harness-engineering/03-capability-engineering.md)
 4. [Control and safety](harness-engineering/04-control-and-safety.md)
+5. [Workflow engineering](harness-engineering/05-workflow-engineering.md)
 
-Future lessons: workflow engineering and harness optimisation.
+Future lessons: team setup and harness optimisation. When all seven lessons are published, the module will teach you to set up and maintain a working agent environment for your team.
 
 Claude Code is the main example throughout. The ideas carry over to other coding agents, but settings, names and defaults differ.
 

@@ -1,6 +1,6 @@
-# Lesson 6 draft material — Harness optimisation
+# Lesson 7 draft material — Harness optimisation
 
-Raw text moved out of Lesson 2 (version 1.0.0, commit `df4478b`) on 12 December 2026. Not published and not yet reviewed. Reuse it under the Lesson 6 contract in [CURRICULUM.md](../CURRICULUM.md), check its sources again, then delete this file. Headings and cross-references are unchanged.
+Raw text moved out of Lesson 2 (version 1.0.0, commit `df4478b`) on 12 December 2026. Not published and not yet reviewed. Reuse it under the Lesson 7 contract in [CURRICULUM.md](../CURRICULUM.md), check its sources again, then delete this file. Headings and cross-references are unchanged.
 
 ### Useful measurements
 

@@ -1,6 +1,6 @@
 # Lesson 4 — Control and safety
 
-**Module 1 · Harness engineering · Version 1.0.0 · Last revised 13 December 2026**
+**Module 1 · Harness engineering · Version 1.0.1 · Last revised 14 December 2026**
 
 About 20 minutes. Read [Lesson 3](03-capability-engineering.md) first.
 
@@ -264,7 +264,7 @@ Compare the two results. If the script is also stopped, find out what stopped it
 
 With these controls, a mistake while fixing the checkout is far less likely to leak the payment key or reach `main`. But actions that are safe one by one can still add up to the wrong fix, a missing test or work that nobody reviewed.
 
-**So how does a task move reliably from a request to a change you can accept?** That is Lesson 5, Workflow engineering (planned).
+**So how does a task move reliably from a request to a change you can accept?** That is [Lesson 5, Workflow engineering](05-workflow-engineering.md).
 
 ## Sources
 

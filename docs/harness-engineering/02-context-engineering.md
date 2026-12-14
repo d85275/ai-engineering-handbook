@@ -1,6 +1,6 @@
 # Lesson 2 — Context engineering
 
-**Module 1 · Harness engineering · Version 2.1.1 · Last revised 13 December 2026**
+**Module 1 · Harness engineering · Version 2.1.2 · Last revised 14 December 2026**
 
 About 20 minutes. Read [Lesson 1](01-agent-architecture.md) first.
 
@@ -172,7 +172,7 @@ What you see while working often tells you where to look:
 | It forgets a rule partway through a long task | If it applies to every task, put it in `CLAUDE.md`. If not, name it when you shorten the conversation |
 | It acts on something that is no longer true | Fix the note, and ask why it was missed |
 
-Change one thing, then compare a few similar tasks before and after. One good run proves little, because a model's output varies between runs ([Demystifying evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Lesson 6 will show how to run a comparison you can rely on.
+Change one thing, then compare a few similar tasks before and after. One good run proves little, because a model's output varies between runs ([Demystifying evals](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Lesson 7 will show how to run a comparison you can rely on.
 
 ## Try it on your next task
 

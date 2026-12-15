@@ -1,6 +1,6 @@
 # Handbook editorial runbook
 
-**Version 2.2.0 · Last revised 14 December 2026**
+**Version 2.3.0 · Last revised 14 December 2026**
 
 How every lesson is planned, written, reviewed and published. [CURRICULUM.md](CURRICULUM.md) says *what* each lesson teaches; this file says *how* to produce it.
 
@@ -81,9 +81,10 @@ Aim for 1,800 to 2,800 words, counted with `wc -w`, and four to six teaching sec
 - **Name the subject.** A heading or table label must make sense on its own. Write "What can the agent already do?", not "What can it already do?"
 - **Be concrete.** Say exactly what happens, to what, and who does it. "It limits which files a command can change" is clear; "it stops a command reaching too far" is not. If a word has another common meaning, such as *sandbox*, *context* or *session*, say which one is used here.
 - **Order inside a section:** problem, concept, example, trade-off or limit. Define a term before using it.
-- **Use the recurring checkout example** unless it fits badly. State its figures in full once per lesson at most; after that, refer to it.
+- **Use the recurring example** unless it fits badly: checkout in Module 1, the shop help desk in Module 2 (see CURRICULUM.md). State its figures in full once per lesson at most; after that, refer to it.
 - **One diagram, one point** the prose cannot make as easily. Say what starts the flow and what the arrows mean.
 - **Say what the product already does** before recommending anything custom, and when the technique is not worth using.
+- **Do not point ahead.** Avoid "section 5 explains this" or "Lesson 6 uses more": explain enough where the reader meets it, or move the material. Pointers to later lessons only where the contract needs them, such as a warning, and in `Next`.
 
 ### Practice and questions
 
@@ -128,11 +129,15 @@ When material belongs to a lesson that is not written yet, **move** it to `edito
 
 ## 5. Procedure
 
+For a new lesson or a large change, use the `write-lesson` skill in `.claude/skills/`. It runs these steps as a loop, with three independent reviewers from `.claude/agents/`.
+
+For a new module, first outline all lessons as one story, and let the owner approve that outline. Then build and test the complete example, with one stage for each lesson. Only then write the lessons, one by one.
+
 1. **Read** both editorial files, the target lesson and every published lesson from the current branch, not from memory or an earlier summary.
 2. **Contract.** Write or confirm it (section 2).
-3. **Outline.** List the sections as the table below. Fix scope, order and overlap here, where it is cheap.
-4. **Draft** to the structure in section 3.
-5. **Review** the whole lesson through the gates in section 6, fix the findings and rerun the affected gates.
+3. **Outline.** List the sections as the table below. Fix scope, order and overlap here, where it is cheap. For a new lesson, show the contract and the outline to the owner, and wait for approval. In a module with an approved outline, ask again only if the question, the result or the bridge of a lesson changes.
+4. **Draft** to the structure in section 3. If the lesson has an example or a test, build and run that first, and write from the real results.
+5. **Review** the whole lesson through the gates in section 6, fix the findings and rerun the affected gates. Stop after three rounds, and show the owner any finding that must be fixed and is still open.
 6. **Final read.** After the last edit, read every lesson that will be published from start to finish, as one text. Having written or edited a passage does not count as reading it. If any text changes afterwards, read that section again.
 7. **Ask the owner** to read it. Show only a lesson that has passed every gate, or say which check could not be run. If the owner's feedback changes the content, repeat the affected gates.
 8. **Publish** as in section 7.
@@ -157,7 +162,7 @@ Review the complete lesson, not only the diff. Each gate needs its evidence; a c
 | 6 | **Works** | Run `mkdocs build --strict`, look at each rendered diagram, open the links, and check that exercises, answers and text agree. | Build result and list of checks | Broken build, link or diagram; contradictory example; practice or a question that breaks the rules in section 3 |
 | 7 | **On course** | For a new lesson or a changed contract, read all published lessons in order, as a new reader would. Compare them with the module table in CURRICULUM.md. | One paragraph: what the module now teaches, whether the order still works, and any change needed to an earlier or planned lesson | The lessons no longer form one argument, two lessons answer the same question, or a later plan no longer follows |
 
-Use separate reviewers when available: one for gate 1, another for gates 2 to 5 and 7. Give them the lesson, its neighbours and the editorial files, not the author's conclusions. Otherwise do separate passes yourself and report it as self-review. Fix findings and rerun the affected gates.
+Use separate reviewers when available: `lesson-facts` for gate 1 and the commands in gate 6, `lesson-structure` for gates 2 to 5 and 7, and `lesson-new-reader` for clarity in gate 3. Give them the path of the lesson, not the author's conclusions. The new reader gets no editorial files. Otherwise do separate passes yourself and report it as self-review. Fix findings and rerun the affected gates.
 
 A build proves only that the site builds. Gates 1 to 5 and 7 need a reader.
 

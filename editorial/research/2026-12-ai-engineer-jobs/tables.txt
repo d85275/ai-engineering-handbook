@@ -1,0 +1,54 @@
+classified 100
+{'product': 32, 'platform': 24, 'not_ai': 8, 'fde': 22, 'devprod': 14}
+
+All AI roles (n=92)  core% | any%
+    55 |   88  S17 Production backend
+    52 |   75  S6 Agents (loop + tools)
+    50 |   61  S4 Evals
+    33 |   60  S22 Product sense / prototype to production
+    21 |   51  S1 Call model APIs from code
+    27 |   45  S20 Uses AI coding tools
+    25 |   43  S11 AI safety: guardrails, injection, data, permissions
+    25 |   42  S19 Work with customers
+    16 |   40  S5 Observability / tracing
+    16 |   40  S12 Latency / cost / tokens / model choice
+    20 |   36  S9 Retrieval / RAG / search
+    18 |   29  S10 Context / memory / long-running
+    12 |   29  S13 Agent frameworks / SDKs
+    14 |   28  S3 Structured output / tool calling
+    12 |   28  S8 MCP
+    11 |   25  S18 Frontend / full-stack
+    11 |   20  S21 Builds coding agents / dev tools
+     8 |   18  S2 Prompts
+     9 |   17  S23 Human-in-the-loop / approval
+     7 |   16  S7 Multi-agent / orchestration
+     4 |   14  S14 Fine-tuning / training / RL
+     5 |   11  S15 Classic ML
+     2 |    9  S24 Sandboxing / code execution
+     4 |    5  S16 Voice / multimodal
+
+Product + FDE roles (n=54)  core% | any%
+    39 |   83  S17 Production backend
+    56 |   72  S6 Agents (loop + tools)
+    46 |   69  S22 Product sense / prototype to production
+    28 |   59  S1 Call model APIs from code
+    52 |   59  S4 Evals
+    41 |   59  S19 Work with customers
+    13 |   41  S5 Observability / tracing
+    15 |   41  S12 Latency / cost / tokens / model choice
+    24 |   39  S9 Retrieval / RAG / search
+    19 |   37  S20 Uses AI coding tools
+    15 |   33  S11 AI safety: guardrails, injection, data, permissions
+    17 |   30  S3 Structured output / tool calling
+    17 |   30  S10 Context / memory / long-running
+    13 |   26  S13 Agent frameworks / SDKs
+    15 |   26  S18 Frontend / full-stack
+    13 |   22  S2 Prompts
+     9 |   19  S7 Multi-agent / orchestration
+     9 |   19  S8 MCP
+     7 |   19  S14 Fine-tuning / training / RL
+     9 |   17  S15 Classic ML
+     9 |   11  S23 Human-in-the-loop / approval
+     7 |    9  S16 Voice / multimodal
+     2 |    6  S21 Builds coding agents / dev tools
+     2 |    4  S24 Sandboxing / code execution

@@ -1,0 +1,13 @@
+{
+ "P-3": "Delivered 2026-12-03. Courier note: box damaged on arrival. See repair case R-9.",
+ "R-9": "Courier confirms that the lamp was broken in transport.",
+ "P-9": "Delivered 2026-12-13, 18:40, to the neighbour at number 14. Signed.",
+ "R-12": "Repaired on 2026-12-11. The toaster is on its way back to the customer. Arrives 2026-12-15.",
+ "P-30": "Returned to depot on 2026-12-05: label damaged. Sent again as parcel P-31.",
+ "P-31": "Delivered 2026-12-12, 11:05. Signed by R. Hale.",
+ "P-32": "Returned to depot on 2026-12-04: wrong address on label. Sent again as parcel P-33.",
+ "P-33": "Lost by the courier on 2026-12-10.",
+ "R-20": "Grinder could not be repaired. We sent a replacement as order 2030.",
+ "R-21": "Repaired on 2026-12-08. Returned to the customer as parcel P-35.",
+ "P-35": "Delivered 2026-12-11, 14:20. Signed by the customer."
+}

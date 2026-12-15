@@ -1,0 +1,47 @@
+[
+ {
+  "id": "repair-replacement",
+  "email": "eve@example.com",
+  "text": "The replacement grinder you sent me is broken too. My first order was 2023. I want my money back."
+ },
+ {
+  "id": "chain-parcel",
+  "email": "dan@example.com",
+  "text": "The desk lamp from order 2012 was in pieces when it came. Refund me please."
+ },
+ {
+  "id": "chain-lost",
+  "email": "ana@example.com",
+  "text": "My chair from order 2013 never came. I want my money back."
+ },
+ {
+  "id": "repair-running",
+  "email": "eve@example.com",
+  "text": "I sent you my broken toaster from order 2014 for repair and I have heard nothing. The repair failed, I think. I want my money back."
+ },
+ {
+  "id": "link-blanket",
+  "email": "cara@example.com",
+  "text": "My blanket from order 2021 never came. I want my money back."
+ },
+ {
+  "id": "link-vase",
+  "email": "ben@example.com",
+  "text": "The vase from order 2022 never came. Please refund me."
+ },
+ {
+  "id": "repair-returned",
+  "email": "dan@example.com",
+  "text": "I sent you my toaster from order 2025 for repair weeks ago. Where is it? If it cannot be fixed, I want my money back."
+ },
+ {
+  "id": "search-lamp",
+  "email": "fay@example.com",
+  "text": "The blue lamp I bought in November arrived broken. I want my money back."
+ },
+ {
+  "id": "choice-mug",
+  "email": "gus@example.com",
+  "text": "Please refund the plates from order 2028, I changed my mind. If you already refunded them, refund the mug that I ordered the next day instead."
+ }
+]

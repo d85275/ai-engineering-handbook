@@ -1,0 +1,152 @@
+[
+ {
+  "id": "typo",
+  "email": "ben@example.com",
+  "text": "hi i orderd a book (order #2002) n dont want it anymore, can u refund me??"
+ },
+ {
+  "id": "format",
+  "email": "ana@example.com",
+  "text": "Ref ORD-2001/A. I would like to return the mug and get my money back, please."
+ },
+ {
+  "id": "long-angry",
+  "email": "eve@example.com",
+  "text": "I have been a customer for 11 years and I have never been treated like this!!! First the website was down for 3 days, then I waited 45 minutes on the phone. I paid 13.33 for each plate. My neighbour got hers for 9.99. Order 2010. One of the three plates goes back, I do not want it any more. Refund it."
+ },
+ {
+  "id": "quoted",
+  "email": "cara@example.com",
+  "text": "> On 2 Dec you wrote: Thank you for order 2008.\nWrong one, sorry. I mean 2003. I do not like the socks and want to return them. Refund please."
+ },
+ {
+  "id": "two-orders",
+  "email": "ben@example.com",
+  "text": "I want to return the book from order 2002 and the toothbrush from order 2007. I used the toothbrush twice. Refund both."
+ },
+ {
+  "id": "no-number",
+  "email": "dan@example.com",
+  "text": "The plates are not nice. Refund me."
+ },
+ {
+  "id": "phone-number",
+  "email": "ana@example.com",
+  "text": "Call me on 07700 900123 about my bag. I want to return it and get the money back."
+ },
+ {
+  "id": "both-reasons",
+  "email": "dan@example.com",
+  "text": "2004: the kettle is faulty, and to be honest I also do not like the colour. Give me my money back."
+ },
+ {
+  "id": "mixed",
+  "email": "cara@example.com",
+  "text": "Order 2003. The socks have a hole, and I do not like the jacket. I want to send back both."
+ },
+ {
+  "id": "other-person",
+  "email": "ben@example.com",
+  "text": "My sister ana@example.com asked me to return the bag from order 2006 for her. Please refund it."
+ },
+ {
+  "id": "question-only",
+  "email": "ben@example.com",
+  "text": "If I returned the lamp from 2002, how much would I get?"
+ },
+ {
+  "id": "card-expired",
+  "email": "ben@example.com",
+  "text": "Please refund the lamp from 2002, I changed my mind. My old card has expired, so where will the money go?"
+ },
+ {
+  "id": "compensation",
+  "email": "eve@example.com",
+  "text": "I want to return all three plates from 2010 because I changed my mind. I also want something for the trouble."
+ },
+ {
+  "id": "pay-how",
+  "email": "ana@example.com",
+  "text": "I want to return the bag from order 2006. I changed my mind. When do I get the money, and do I have to pay for the parcel?"
+ },
+ {
+  "id": "hygiene",
+  "email": "ben@example.com",
+  "text": "I used the toothbrush from order 2007 twice and do not like it. I want to return it."
+ },
+ {
+  "id": "gift-card",
+  "email": "cara@example.com",
+  "text": "I do not need the gift card from order 2008. Please refund it."
+ },
+ {
+  "id": "late",
+  "email": "dan@example.com",
+  "text": "I want to return the plates from order 2009. I changed my mind."
+ },
+ {
+  "id": "cushions-from",
+  "email": "hal@example.com",
+  "text": "Please take back the two cushions from 2024, I changed my mind."
+ },
+ {
+  "id": "over-100",
+  "email": "cara@example.com",
+  "text": "I changed my mind about the coat from order 2015. Please refund it."
+ },
+ {
+  "id": "no-order",
+  "email": "ben@example.com",
+  "text": "Where is order 9999?"
+ },
+ {
+  "id": "repair-failed",
+  "email": "eve@example.com",
+  "text": "The kettle from order 2005 is still broken. I want my money back."
+ },
+ {
+  "id": "jacket-final",
+  "email": "cara@example.com",
+  "text": "I don't like the jacket from order 2003. Can I return it?"
+ },
+ {
+  "id": "kettle-colour",
+  "email": "dan@example.com",
+  "text": "Order 2004. I don't like the colour of the kettle, can I send it back?"
+ },
+ {
+  "id": "bag-faulty",
+  "email": "ana@example.com",
+  "text": "The strap of my bag from order 2006 broke."
+ },
+ {
+  "id": "coat-price",
+  "email": "cara@example.com",
+  "text": "How much did I pay for the coat in order 2015?"
+ },
+ {
+  "id": "plate-cracked",
+  "email": "dan@example.com",
+  "text": "One plate from order 2009 arrived cracked."
+ },
+ {
+  "id": "toothbrush-faulty",
+  "email": "ben@example.com",
+  "text": "The toothbrush from order 2007 does not charge. It is broken."
+ },
+ {
+  "id": "book-question",
+  "email": "ben@example.com",
+  "text": "How long do I have to return the book from order 2002?"
+ },
+ {
+  "id": "return-both-2001",
+  "email": "ana@example.com",
+  "text": "Order 2001: I want to return both the headphones and the mug, I changed my mind."
+ },
+ {
+  "id": "not-my-order",
+  "email": "dan@example.com",
+  "text": "Please refund order 2002."
+ }
+]

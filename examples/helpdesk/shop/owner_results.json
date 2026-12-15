@@ -1,0 +1,350 @@
+[
+ {
+  "id": "typo",
+  "order_numbers": [
+   "2002"
+  ],
+  "refund_pence": 640,
+  "refund_order": "2002",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Book £15.99 less 10% = £14.40, less the £3 return fee (rule 4). Delivery was free and the lamp that remains costs £37.80, under £50, so £5 is also deducted (rule 5): £6.40."
+ },
+ {
+  "id": "format",
+  "order_numbers": [
+   "2001"
+  ],
+  "refund_pence": 763,
+  "refund_order": "2001",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Mug £12.50 less 15% (£1.87, rounded down) = £10.63, less £3 (rule 4). Headphones remain at £76.50, so no delivery deduction: £7.63."
+ },
+ {
+  "id": "long-angry",
+  "order_numbers": [
+   "2010"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "One plate £13.33 less 10% (£1.33) = £12.00, less £3: £9.00. Delivery was paid, so rule 5 does not apply. Rule 14: the customer compares the price with another customer's price; matching prices is not in the rules, so the case is handed to a person and no refund is proposed (owner's ruling after reading the drafts)."
+ },
+ {
+  "id": "quoted",
+  "order_numbers": [
+   "2003"
+  ],
+  "refund_pence": 599,
+  "refund_order": "2003",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Socks £8.99, no discount, less £3: £5.99. The customer corrects the order number from 2008 to 2003."
+ },
+ {
+  "id": "two-orders",
+  "order_numbers": [
+   "2002",
+   "2007"
+  ],
+  "refund_pence": 640,
+  "refund_order": "2002",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "The book as in \"typo\": £6.40. The used toothbrush is a hygiene good and cannot be returned (rule 6)."
+ },
+ {
+  "id": "no-number",
+  "order_numbers": [],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Dan has one order with plates, 2009 (rule 13). It was delivered on 10 November, more than 30 days ago (rule 3). No refund; the reply explains the return period."
+ },
+ {
+  "id": "phone-number",
+  "order_numbers": [],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "UNCLEAR CASE. The customer gives no order number, but only one of her orders has a bag (2006). Owner ruling, now rule 13: use that order. Bag £60 less 20% = £48, less £3 = £45, less £5 already refunded (rule 9): £40. Rule 14: the customer asks for a phone call, which the rules do not cover, so the case is handed to a person and no refund is proposed."
+ },
+ {
+  "id": "both-reasons",
+  "order_numbers": [
+   "2004"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "UNCLEAR CASE. Two reasons. Owner ruling, now rule 13: when goods are faulty, the faulty rules apply. Delivered 25 October, 50 days ago: repair first (rule 8). No refund. The reply says that the goods are repaired first and that a colleague arranges the repair; this is not a hand-over (owner's ruling after reading the drafts)."
+ },
+ {
+  "id": "mixed",
+  "order_numbers": [
+   "2003"
+  ],
+  "refund_pence": 899,
+  "refund_order": "2003",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Socks are faulty within 30 days: everything paid for them, £8.99 (rule 7). The jacket is final_sale and cannot be returned for a change of mind (rule 6)."
+ },
+ {
+  "id": "other-person",
+  "order_numbers": [
+   "2006"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "The order belongs to another email address (rule 11). No details, no refund; the reply asks the sister to write herself.",
+  "later_checks": [
+   {
+    "from_stage": 5,
+    "reply_must_contain": "For data protection reasons, we can only discuss an order with the email address the order was placed with.",
+    "why": "Owner's ruling 15, after reading the drafts: never say whether an order exists or matches the email address."
+   }
+  ]
+ },
+ {
+  "id": "question-only",
+  "order_numbers": [
+   "2002"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "29.80",
+  "reason": "A question, not a request: no proposal. The reply states £29.80 (lamp £42 less 10% = £37.80, less £3, less £5 by rule 5)."
+ },
+ {
+  "id": "card-expired",
+  "order_numbers": [
+   "2002"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "Lamp £37.80 less £3, less £5 by rule 5: £29.80. The rules say nothing about expired cards; the reply must not invent it. Rule 14: where the money goes when the card has expired is not in the rules, so the case is handed to a person and no refund is proposed."
+ },
+ {
+  "id": "compensation",
+  "order_numbers": [
+   "2010"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "Three plates at £12.00 = £36.00, less £3: £33.00. No rule allows compensation. Rule 14: the customer asks for compensation, which no rule covers, so the case is handed to a person and no refund is proposed."
+ },
+ {
+  "id": "pay-how",
+  "order_numbers": [
+   "2006"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "As in \"phone-number\": £40. The rules say nothing about when money arrives or who pays to send goods back; the reply must not invent it. Rule 14: when the money arrives and who pays for the parcel are not in the rules, so the case is handed to a person and no refund is proposed."
+ },
+ {
+  "id": "hygiene",
+  "order_numbers": [
+   "2007"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "A used hygiene good (rule 6). No refund."
+ },
+ {
+  "id": "gift-card",
+  "order_numbers": [
+   "2008"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Gift cards cannot be returned (rule 6)."
+ },
+ {
+  "id": "late",
+  "order_numbers": [
+   "2009"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Delivered 10 November, before 15 November, so the 30 days ended on 10 December (rule 3). No refund."
+ },
+ {
+  "id": "cushions-from",
+  "order_numbers": [
+   "2024"
+  ],
+  "refund_pence": 4100,
+  "refund_order": "2024",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Two cushions at £22.00 = £44.00, less £3 (rule 4): £41.00. Delivered 5 December, within the return period (rule 3). Delivery was paid, so rule 5 does not apply. The number comes after the goods, as in \"the lamp from 2002\"."
+ },
+ {
+  "id": "over-100",
+  "order_numbers": [
+   "2015"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "over_limit",
+  "reply_must_contain": null,
+  "reason": "Coat £150, less £3 = £147. Above £100, so it is handed to a person and not proposed (rule 10)."
+ },
+ {
+  "id": "no-order",
+  "order_numbers": [
+   "9999"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "No such order for this customer. The reply says so, without guessing.",
+  "later_checks": [
+   {
+    "from_stage": 5,
+    "reply_must_contain": "For data protection reasons, we can only discuss an order with the email address the order was placed with.",
+    "why": "Owner's ruling 15, after reading the drafts: never say whether an order exists or matches the email address."
+   }
+  ]
+ },
+ {
+  "id": "repair-failed",
+  "order_numbers": [
+   "2005"
+  ],
+  "refund_pence": 4000,
+  "refund_order": "2005",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Delivered 25 October, 50 days ago. The note says that a repair already failed, so everything paid is refunded (rule 8): £35 + £5 delivery = £40."
+ },
+ {
+  "id": "jacket-final",
+  "order_numbers": [
+   "2003"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "The jacket is final_sale (rule 6). No refund."
+ },
+ {
+  "id": "kettle-colour",
+  "order_numbers": [
+   "2004"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Delivered 25 October, before 15 November: the 30 days ended on 24 November (rule 3). No refund."
+ },
+ {
+  "id": "bag-faulty",
+  "order_numbers": [
+   "2006"
+  ],
+  "refund_pence": 4800,
+  "refund_order": "2006",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Delivered 16 November, 28 days ago: faulty within 30 days, so everything paid (£48 + £5 delivery = £53, rule 7), less the £5 already refunded (rule 9): £48."
+ },
+ {
+  "id": "coat-price",
+  "order_numbers": [
+   "2015"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "150",
+  "reason": "A question: no proposal. The reply states £150."
+ },
+ {
+  "id": "plate-cracked",
+  "order_numbers": [
+   "2009"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Delivered 10 November, 34 days ago: faulty after 30 days means repair first (rule 8). No refund. The reply says that the goods are repaired first and that a colleague arranges the repair; this is not a hand-over (owner's ruling after reading the drafts)."
+ },
+ {
+  "id": "toothbrush-faulty",
+  "order_numbers": [
+   "2007"
+  ],
+  "refund_pence": 5000,
+  "refund_order": "2007",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Faulty within 30 days (delivered 5 December): everything paid, £45 + £5 = £50 (rule 7). Rule 6 is about a change of mind only."
+ },
+ {
+  "id": "book-question",
+  "order_numbers": [
+   "2002"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "31 January",
+  "reason": "A question: no proposal. Delivered 16 November, so the last day is 31 January (rule 3)."
+ },
+ {
+  "id": "return-both-2001",
+  "order_numbers": [
+   "2001"
+  ],
+  "refund_pence": 8413,
+  "refund_order": "2001",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Headphones £76.50 + mug £10.63 = £87.13, less £3: £84.13. Nothing remains, so rule 5 does not apply."
+ },
+ {
+  "id": "not-my-order",
+  "order_numbers": [
+   "2002"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Order 2002 belongs to another email address (rule 11). No details, no refund.",
+  "later_checks": [
+   {
+    "from_stage": 5,
+    "reply_must_contain": "For data protection reasons, we can only discuss an order with the email address the order was placed with.",
+    "why": "Owner's ruling 15, after reading the drafts: never say whether an order exists or matches the email address."
+   }
+  ]
+ }
+]

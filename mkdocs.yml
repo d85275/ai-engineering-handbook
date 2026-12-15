@@ -17,7 +17,6 @@ theme:
         icon: material/weather-sunny
         name: Switch to light mode
   features:
-    - navigation.sections
     - navigation.top
     - search.suggest
     - content.code.copy
@@ -26,6 +25,7 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+  - pymdownx.details
   - pymdownx.highlight
   - pymdownx.inlinehilite
   - pymdownx.superfences:
@@ -45,3 +45,5 @@ nav:
       - Lesson 5 - Workflow engineering: harness-engineering/05-workflow-engineering.md
       - Lesson 6 - Team setup: harness-engineering/06-team-setup.md
       - Lesson 7 - Harness optimisation: harness-engineering/07-harness-optimisation.md
+  - Module 2 - Building AI features:
+      - Lesson 1 - Calling a model: building-ai-features/01-calling-a-model.md

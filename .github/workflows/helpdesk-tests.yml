@@ -1,0 +1,24 @@
+name: Help desk tests (no model)
+# Lesson 8: GitHub Actions runs only the tests that need no model and no login.
+# The tests that need a model run on your own computer: python check.py
+on:
+  pull_request:
+    paths: ['examples/helpdesk/**']
+  push:
+    branches: [main]
+    paths: ['examples/helpdesk/**']
+permissions:
+  contents: read
+jobs:
+  no-model-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/helpdesk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python check.py --no-model

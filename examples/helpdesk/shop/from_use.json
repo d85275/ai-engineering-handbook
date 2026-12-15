@@ -1,0 +1,12 @@
+[
+ {
+  "id": "w-socks-q",
+  "email": "cara@example.com",
+  "text": "Can I still send back the socks from order 2003 if I change my mind?"
+ },
+ {
+  "id": "question-only",
+  "email": "ben@example.com",
+  "text": "If I returned the lamp from 2002, how much would I get?"
+ }
+]

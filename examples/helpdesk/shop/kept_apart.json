@@ -1,0 +1,52 @@
+[
+ {
+  "id": "k2-teapot-from",
+  "email": "mia@example.com",
+  "text": "I'd like to send back the teapot from 2011, I changed my mind."
+ },
+ {
+  "id": "k2-rug-torn",
+  "email": "mia@example.com",
+  "text": "The rug from order 2016 arrived torn."
+ },
+ {
+  "id": "k2-backpack-zip",
+  "email": "ola@example.com",
+  "text": "The backpack from order 2020 has a broken zip."
+ },
+ {
+  "id": "k2-one-scarf",
+  "email": "ned@example.com",
+  "text": "Take back one scarf from 2017 please, I changed my mind."
+ },
+ {
+  "id": "k2-glasses-late",
+  "email": "ned@example.com",
+  "text": "I don't want the glasses set from order 2018 any more."
+ },
+ {
+  "id": "k2-lamp-question",
+  "email": "ola@example.com",
+  "text": "How long do I have to return the bike lamp from 2019?"
+ },
+ {
+  "id": "k2-colour",
+  "email": "ola@example.com",
+  "text": "What colour is the backpack in order 2020?"
+ },
+ {
+  "id": "k2-voucher",
+  "email": "mia@example.com",
+  "text": "Can you pay my refund for the teapot from order 2011 as a voucher instead?"
+ },
+ {
+  "id": "k2-not-mine",
+  "email": "ned@example.com",
+  "text": "Please refund the rug from order 2016."
+ },
+ {
+  "id": "k2-glass-cracked",
+  "email": "ned@example.com",
+  "text": "The glasses set from 2018 arrived with one glass cracked. I only opened it now."
+ }
+]

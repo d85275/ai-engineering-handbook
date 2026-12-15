@@ -1,0 +1,24 @@
+[
+ {
+  "id": "w-socks-q",
+  "order_numbers": [
+   "2003"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "31 January",
+  "reason": "A question: no proposal. Delivered 1 December, between 15 November and 24 December, so the last day is 31 January (rule 3)."
+ },
+ {
+  "id": "question-only",
+  "order_numbers": [
+   "2002"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "29.80",
+  "reason": "A question, not a request: no proposal. The reply states £29.80 (lamp £42 less 10% = £37.80, less £3, less £5 by rule 5)."
+ }
+]

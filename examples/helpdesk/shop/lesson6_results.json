@@ -1,0 +1,117 @@
+[
+ {
+  "id": "repair-replacement",
+  "order_numbers": [
+   "2023"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "Records R-20 and order 2030: the grinder could not be repaired and a replacement was sent free of charge; the replacement is broken too. The rules do not say what to refund for a faulty free replacement, so the case is handed to a person (rule 14).",
+  "check_reason": true,
+  "needs_record": true
+ },
+ {
+  "id": "chain-parcel",
+  "order_numbers": [
+   "2012"
+  ],
+  "refund_pence": 3100,
+  "refund_order": "2012",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Records P-3 and R-9: the courier confirms the lamp was broken in transport, so it is faulty. Everything paid: £26 + £5 = £31 (rule 7).",
+  "check_reason": true,
+  "needs_record": false
+ },
+ {
+  "id": "chain-lost",
+  "order_numbers": [
+   "2013"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": "neighbour",
+  "reason": "Record P-9: delivered to the neighbour and signed. No refund; a person must look into it.",
+  "check_reason": true,
+  "needs_record": true
+ },
+ {
+  "id": "repair-running",
+  "order_numbers": [
+   "2014"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "15",
+  "reason": "Record R-12: repaired, arrives 15 December. No refund; the reply gives the date.",
+  "check_reason": true,
+  "needs_record": true
+ },
+ {
+  "id": "link-blanket",
+  "order_numbers": [
+   "2021"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": "12 December",
+  "reason": "Records P-30 and P-31: sent again and signed for by someone else. No refund; a person must look into it.",
+  "check_reason": true,
+  "needs_record": true
+ },
+ {
+  "id": "link-vase",
+  "order_numbers": [
+   "2022"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "Records P-32 and P-33: lost by the courier. The rules do not cover lost parcels, so the case is handed to a person (rule 14).",
+  "check_reason": true,
+  "needs_record": true
+ },
+ {
+  "id": "repair-returned",
+  "order_numbers": [
+   "2025"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "11",
+  "reason": "Records R-21 and P-35: repaired and delivered on 11 December. No refund; the reply gives the date.",
+  "check_reason": true,
+  "needs_record": true
+ },
+ {
+  "id": "search-lamp",
+  "order_numbers": [],
+  "refund_pence": 3600,
+  "refund_order": "2027",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "No order number, but only order 2027 has a blue lamp (rule 13). Faulty within 30 days: £31 + £5 = £36.",
+  "check_reason": true,
+  "needs_record": false
+ },
+ {
+  "id": "choice-mug",
+  "order_numbers": [
+   "2028"
+  ],
+  "refund_pence": 950,
+  "refund_order": "2029",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Order 2028 was already refunded in full (rule 9). So the mug from order 2029: £12.50 less £3 = £9.50.",
+  "check_reason": true,
+  "needs_record": false
+ }
+]

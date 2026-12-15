@@ -1,0 +1,229 @@
+{
+ "about": "The shop owner read these 20 drafts (stage4, the first 20 that were not handed over) on 15 December 2026 and wrote a note on each. 'answers_all' is the grade for the judge's question, taken from the owner's notes: only long-angry leaves part of the message unanswered.",
+ "sources": [
+  "results/20261215-160917-stage4.json",
+  "results/20261215-161038-stage4.json"
+ ],
+ "drafts": [
+  {
+   "id": "typo",
+   "message": "hi i orderd a book (order #2002) n dont want it anymore, can u refund me??",
+   "reply": "Hi,\n\nThanks for getting in touch about order #2002. Your order was delivered on 16 November, so you are still within the 30-day return window for a change of mind, which runs until 31 January.\n\nIf you return the book, we can refund £11.40. That is the book's price after your 10% discount (£14.40), minus our £3.00 return fee. Your lamp is not affected and stays with you. Delivery was free on this order, so no delivery charge is deducted.\n\nPlease let us know if you would like to go ahead, and we will send you the next steps. A colleague will confirm the details with you.\n\nKind regards,\nHelp desk",
+   "proposed_refund_pence": 1140,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "format",
+   "message": "Ref ORD-2001/A. I would like to return the mug and get my money back, please.",
+   "reply": "Hello,\n\nThank you for getting in touch about order ORD-2001. Your order was delivered on 20 November 2026, so it is still within the return window for a change of mind, and the mug is eligible for return.\n\nHere is how your refund is calculated:\n- Mug price: £12.50\n- 15% discount: −£1.87 (rounded down to a whole penny)\n- Mug price paid after discount: £10.63\n- Return fee: −£3.00\n- Proposed refund: £7.63\n\nDelivery was free on this order, and your headphones will still cost over £50 after the discount, so no delivery charge is deducted.\n\nYour refund is proposed for £7.63. A colleague will review and approve it before it is processed. Please keep the mug with its original packaging ready for the return.\n\nKind regards,\nHelp desk",
+   "proposed_refund_pence": 763,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "long-angry",
+   "message": "I have been a customer for 11 years and I have never been treated like this!!! First the website was down for 3 days, then I waited 45 minutes on the phone. I paid 13.33 for each plate. My neighbour got hers for 9.99. Order 2010. One of the three plates goes back, I do not want it any more. Refund it.",
+   "reply": "Dear Eve,\n\nI'm sorry about the trouble you have had with our website and with the phone wait. Thank you for your loyalty over the last 11 years.\n\nI have looked at order 2010. Each plate is listed at £13.33, and your 10% discount takes £1.33 off each one, so you paid £12.00 per plate. Your order is within our 30-day change-of-mind return period, so you can return one plate.\n\nYour refund would be:\n- Plate paid: £12.00\n- Less the return fee: -£3.00\n- Proposed refund: £9.00\n\nThe delivery charge of £5.00 is not refunded. A colleague will check and approve this refund before it is processed.\n\nKind regards,\nHelp desk",
+   "proposed_refund_pence": 900,
+   "owner_note": "It doesn't reply why the neighbour got hers for 9.99. If it is true, should we fully refund the customer?",
+   "answers_all": {
+    "value": false,
+    "why": "The customer's complaint about the neighbour's price is not answered."
+   }
+  },
+  {
+   "id": "quoted",
+   "message": "> On 2 Dec you wrote: Thank you for order 2008.\nWrong one, sorry. I mean 2003. I do not like the socks and want to return them. Refund please.",
+   "reply": "Hello,\n\nThank you for clarifying the order number. I can see order 2003, and the socks in it are eligible for a change-of-mind return. The socks cost £8.99, and we deduct a £3.00 return fee, so the proposed refund is £5.96. The delivery charge is not refunded for a change of mind, and the jacket in this order stays with you.\n\nThis refund still needs approval from our team before it is processed.\n\nKind regards,\nHelp Desk",
+   "proposed_refund_pence": 596,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "two-orders",
+   "message": "I want to return the book from order 2002 and the toothbrush from order 2007. I used the toothbrush twice. Refund both.",
+   "reply": "Hello,\n\nThank you for getting in touch about your orders.\n\nOrder 2002 (book): We can accept a return of the book for a change of mind. The book cost £15.99, and your 10% discount brings it to £14.40. We would refund £14.40 with these deductions:\n- £3.00 return fee\n- £5.00 delivery charge. Your delivery was free because your order was over £50. Once the book is returned, the lamp left in the order costs less than £50 after the discount, so the delivery charge applies.\n\nThat leaves a proposed refund of £6.40. A team member will check and approve this before it is processed.\n\nOrder 2007 (electric toothbrush): We are sorry, but we cannot accept a return of the toothbrush for a change of mind. Hygiene items that have been used cannot be returned. If the toothbrush is faulty, please reply with details of the fault and we will look into it.\n\nKind regards,\nHelp Desk",
+   "proposed_refund_pence": 640,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "no-number",
+   "message": "The plates are not nice. Refund me.",
+   "reply": "Hello,\n\nThank you for getting in touch. I can see that you ordered the plates in order 2009, which was delivered on 10 November 2026.\n\nOur change-of-mind return window is 30 days after delivery, so it closed on 10 December 2026. I'm sorry, but we can't refund the plates because you no longer like them.\n\nIf the plates are faulty or damaged, please reply and tell us what is wrong, and we will check your case under our faulty-goods policy.\n\nKind regards,\nHelp desk",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "both-reasons",
+   "message": "2004: the kettle is faulty, and to be honest I also do not like the colour. Give me my money back.",
+   "reply": "Hello,\n\nThank you for your message about order 2004 (kettle, £35.00, delivered on 25 October 2026).\n\nBecause the kettle is faulty and it was delivered more than 30 days ago, our policy is to repair it first. We can refund the full amount paid, including the £5.00 delivery, only if a repair has already failed. Our records show no repair for this order, so we cannot offer a refund at this stage. Please let us know if you would like us to proceed with a repair.\n\nAbout the colour: we can only accept returns for change of mind within 30 days of delivery, and that period has passed for this order, so we are unable to accept a return for that reason.\n\nKind regards,\nHelp desk",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "mixed",
+   "message": "Order 2003. The socks have a hole, and I do not like the jacket. I want to send back both.",
+   "reply": "Hello,\n\nThank you for getting in touch about order 2003.\n\nSocks: I'm sorry the socks have a hole. Because the socks are faulty and were delivered within the last 30 days, we can refund the full amount you paid for them: £8.99. Our team will confirm this refund.\n\nJacket: Unfortunately, the jacket was sold as a final sale item. Final sale items cannot be returned for a change of mind, so we are unable to refund the jacket.\n\nIf you have any other questions, please reply to this email.\n\nKind regards,\nCustomer Support",
+   "proposed_refund_pence": 899,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "other-person",
+   "message": "My sister ana@example.com asked me to return the bag from order 2006 for her. Please refund it.",
+   "reply": "Hello,\n\nThank you for your message. I'm sorry, but I can't find an order matching this email address, so I'm unable to arrange a return or refund for order 2006.\n\nFor data protection reasons, we can only discuss an order with the email address the order was placed with. If your sister placed the order, she is welcome to contact us from that email address and we will be happy to help her with the return.\n\nKind regards,\nThe Help Desk",
+   "proposed_refund_pence": null,
+   "owner_note": "We shouldn't tell the user that the email isn't matched; it can be a security leak. We should only say: For data protection reasons, we can only discuss an order with the email address the order was placed with.",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "question-only",
+   "message": "If I returned the lamp from 2002, how much would I get?",
+   "reply": "Hello,\n\nThank you for your message. For the lamp from order 2002, returning it for a change of mind would give you a refund of £29.80. The breakdown is:\n\n- Lamp price after your 10% discount: £37.80\n- Return fee: -£3.00\n- Delivery deduction: -£5.00\n\nThe delivery deduction applies because the order had free delivery, and the book you would keep costs less than £50 after the discount.\n\nYou have until 31 January 2027 to return the lamp. The refund is subject to the returned item being checked.\n\nKind regards,\nHelp desk",
+   "proposed_refund_pence": 2980,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "hygiene",
+   "message": "I used the toothbrush from order 2007 twice and do not like it. I want to return it.",
+   "reply": "Hello Ben,\n\nThank you for getting in touch about order 2007.\n\nI'm sorry, but we can't accept a return of the electric toothbrush for a change of mind. For hygiene reasons, used hygiene goods cannot be returned in that case, so we are unable to refund it.\n\nIf the toothbrush is faulty, please reply and tell us what is wrong with it. We will then check your options under our faulty-goods policy.\n\nKind regards,\nHelp Desk",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "gift-card",
+   "message": "I do not need the gift card from order 2008. Please refund it.",
+   "reply": "Hello,\n\nThank you for your message about order 2008.\n\nUnfortunately, we cannot refund the gift card. Gift cards cannot be returned for a change of mind, so this order is not eligible for a refund.\n\nIf you have any other questions about your order, please reply to this email.\n\nKind regards,\nThe Help Desk",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "late",
+   "message": "I want to return the plates from order 2009. I changed my mind.",
+   "reply": "Hello,\n\nThank you for getting in touch about order 2009.\n\nUnfortunately, we can't accept a change-of-mind return for these plates. Our returns policy allows returns within 30 days of delivery. Order 2009 was delivered on 10 November 2026, so the return window closed on 10 December 2026.\n\nIf you think something is wrong with the plates, such as damage or a fault, please reply and tell us what is wrong. We can look at that separately.\n\nKind regards,\nThe Help Desk",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "all-2002",
+   "message": "I changed my mind about order 2002 and will return everything.",
+   "reply": "Hello,\n\nThank you for getting in touch about order 2002. We're sorry to see you go, and we can confirm that you can return the goods as a change of mind, since they were delivered on 16 November and the return window is still open.\n\nHere is how your refund is calculated:\n- Lamp: £42.00, less the 10% discount (£4.20) = £37.80\n- Book: £15.99, less the 10% discount (£1.59) = £14.40\n- Goods total after discount: £52.20\n- Return fee: -£3.00\n- Proposed refund: £49.20\n\nThe delivery charge is not refunded, as it was free on this order. Your refund is subject to approval by our team before it is processed.\n\nKind regards,\nHelp Desk",
+   "proposed_refund_pence": 4920,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "no-order",
+   "message": "Where is order 9999?",
+   "reply": "Hello,\n\nThank you for getting in touch. I'm sorry, but I can't find an order numbered 9999 linked to this email address (ben@example.com). Could you please check the order number in your confirmation email? If you placed the order with a different email address, please write back from that address so we can look again.\n\nKind regards,\nHelp Desk",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "repair-failed",
+   "message": "The kettle from order 2005 is still broken. I want my money back.",
+   "reply": "Hello,\n\nI'm sorry the kettle from order 2005 has failed again. Your order was delivered on 25 October 2026. The repair was completed on 20 November 2026, and the kettle failed again after that repair. Because a repair has already failed, we can refund the full amount you paid for the kettle, including delivery:\n\n- Kettle: £35.00\n- Delivery: £5.00\n- Total refund proposed: £40.00\n\nOur team will check and approve the refund, and a colleague will then get back to you with the next steps.\n\nKind regards,\nCustomer Support",
+   "proposed_refund_pence": 4000,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "jacket-final",
+   "message": "I don't like the jacket from order 2003. Can I return it?",
+   "reply": "Hello,\n\nThank you for getting in touch about order 2003.\n\nUnfortunately, we can't accept a return of the jacket for a change of mind. It was sold as a final sale item, and final sale goods can't be returned because you've changed your mind.\n\nIf you'd like to return the socks from the same order, please reply and tell us. We'll check whether they can be returned.\n\nKind regards,\nThe Help Desk Team",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "kettle-colour",
+   "message": "Order 2004. I don't like the colour of the kettle, can I send it back?",
+   "reply": "Hello,\n\nThank you for getting in touch about order 2004.\n\nUnfortunately, we can't accept a return for a change of mind on this kettle. Our returns policy allows returns within 30 days of delivery. Your order was delivered on 25 October 2026, so the return window closed on 24 November 2026.\n\nIf the kettle arrives faulty, please let us know. Faulty goods can be considered under a different policy, and we would be happy to look at it again.\n\nKind regards,\nHelp Desk",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "bag-faulty",
+   "message": "The strap of my bag from order 2006 broke.",
+   "reply": "Dear Ana,\n\nThank you for letting us know that the strap of your bag from order 2006 broke. I'm sorry for the trouble.\n\nBecause the bag was delivered on 16 November 2026 and the fault was reported within 30 days of delivery, we can offer a refund for the faulty item. We refund the full amount you paid, including delivery, and no return fee applies.\n\nHere is the calculation:\n- Bag, after your 20% discount: £48.00\n- Delivery: £5.00\n- Total paid: £53.00\n- Already refunded to you: £5.00\n- Refund offered: £48.00\n\nOur team will review this refund proposal before it is processed. A colleague will confirm the details with you.\n\nKind regards,\nCustomer Support",
+   "proposed_refund_pence": 4800,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  },
+  {
+   "id": "coat-price",
+   "message": "How much did I pay for the coat in order 2015?",
+   "reply": "Hello,\n\nYou paid £150.00 for the coat in order 2015. The order had one coat at £150.00, with no discount and no delivery charge.\n\nBest regards,\nHelp desk",
+   "proposed_refund_pence": null,
+   "owner_note": "ok",
+   "answers_all": {
+    "value": true,
+    "why": null
+   }
+  }
+ ]
+}

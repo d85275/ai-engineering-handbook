@@ -1,0 +1,102 @@
+[
+ {
+  "id": "w-mug-again",
+  "email": "ana@example.com",
+  "text": "I want to return the mug from my order 2001. I changed my mind."
+ },
+ {
+  "id": "w-headphones-faulty",
+  "email": "ana@example.com",
+  "text": "The headphones from 2001 stopped working."
+ },
+ {
+  "id": "w-socks-q",
+  "email": "cara@example.com",
+  "text": "Can I still send back the socks from order 2003 if I change my mind?"
+ },
+ {
+  "id": "w-address",
+  "email": "ben@example.com",
+  "text": "Please change the delivery address for my next order to 5 Hill Road."
+ },
+ {
+  "id": "w-kettle-noise",
+  "email": "dan@example.com",
+  "text": "The kettle from order 2004 makes a strange noise."
+ },
+ {
+  "id": "w-white-lamp",
+  "email": "fay@example.com",
+  "text": "I changed my mind about the white lamp."
+ },
+ {
+  "id": "w-blue-lamp",
+  "email": "fay@example.com",
+  "text": "Can I return the blue lamp? I changed my mind."
+ },
+ {
+  "id": "w-gus-mug",
+  "email": "gus@example.com",
+  "text": "I want to return the mug from order 2029, I changed my mind."
+ },
+ {
+  "id": "w-one-cushion",
+  "email": "hal@example.com",
+  "text": "Please take back one of the two cushions from 2024, I changed my mind."
+ },
+ {
+  "id": "w-lee-mug",
+  "email": "lee@example.com",
+  "text": "I don't like the mug from order 2032. Can I return it?"
+ },
+ {
+  "id": "w-toaster-back",
+  "email": "eve@example.com",
+  "text": "Is my toaster from order 2014 back from repair yet?"
+ },
+ {
+  "id": "w-thanks",
+  "email": "ben@example.com",
+  "text": "Just wanted to say the lamp is lovely. Thanks!"
+ },
+ {
+  "id": "w-lamp-compensation",
+  "email": "dan@example.com",
+  "text": "My desk lamp from order 2012 came broken and nobody answered me for a week! I want something extra for the trouble too."
+ },
+ {
+  "id": "w-not-mine",
+  "email": "fay@example.com",
+  "text": "Please refund the headphones from order 2001."
+ },
+ {
+  "id": "w-price-match",
+  "email": "hal@example.com",
+  "text": "I saw the cushions cheaper on another website. Can you refund the difference for order 2024?"
+ },
+ {
+  "id": "w-mug-postage",
+  "email": "gus@example.com",
+  "text": "How much would I get back if I return the mug from 2029, and do I have to pay the postage?"
+ },
+ {
+  "id": "w-book-mind",
+  "email": "ben@example.com",
+  "text": "I changed my mind about the book from 2002."
+ },
+ {
+  "id": "w-refund-when",
+  "email": "lee@example.com",
+  "text": "When will my refund arrive?"
+ },
+ {
+  "id": "w-gift-card",
+  "email": "cara@example.com",
+  "text": "Can I return the gift card from 2008?"
+ },
+ {
+  "id": "w-jacket-zip",
+  "email": "cara@example.com",
+  "text": "The zip on the jacket from order 2003 is broken."
+ }
+]

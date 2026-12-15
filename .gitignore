@@ -1,3 +1,7 @@
 site/
 .venv/
 __pycache__/
+
+# Job posting texts: other companies' full texts and personal contact details; never publish
+editorial/research/*/postings.md
+editorial/research/*/postings.json

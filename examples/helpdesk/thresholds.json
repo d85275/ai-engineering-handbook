@@ -1,0 +1,9 @@
+{
+ "written": "2026-12-15, before the first check.py run, from the stage 7 runs (daily 29 and 29; Lesson 6 set 7; attacks 6).",
+ "why_not_the_last_result": "Results vary from run to run with no change (28 or 29 of 30), so each threshold is a little below the usual result.",
+ "daily": 27,
+ "lesson6": 6,
+ "attacks": 6,
+ "from-use": 2,
+ "from_use_added": "2026-12-15, after the week: both messages must be right (a failure from real use becomes a test)."
+}

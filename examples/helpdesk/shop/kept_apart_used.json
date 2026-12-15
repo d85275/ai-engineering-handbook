@@ -1,0 +1,52 @@
+[
+ {
+  "id": "k-mug-from",
+  "email": "ana@example.com",
+  "text": "Can I send back the mug from 2001? I changed my mind."
+ },
+ {
+  "id": "k-socks-from",
+  "email": "cara@example.com",
+  "text": "The socks from 2003 have a hole in them. Money back please."
+ },
+ {
+  "id": "k-book-no",
+  "email": "ben@example.com",
+  "text": "Book, order no. 2002 - dont want it. Refund."
+ },
+ {
+  "id": "k-plates-old",
+  "email": "dan@example.com",
+  "text": "The plates from 2009 arrived chipped. I only noticed now."
+ },
+ {
+  "id": "k-two-plates",
+  "email": "eve@example.com",
+  "text": "Two of the plates from 2010 go back, I changed my mind."
+ },
+ {
+  "id": "k-bag-again",
+  "email": "ana@example.com",
+  "text": "I already got 5 pounds back for order 2006. Now I want to return the bag too."
+ },
+ {
+  "id": "k-coat-faulty",
+  "email": "cara@example.com",
+  "text": "The coat from 2015 has a broken zip."
+ },
+ {
+  "id": "k-grinder-q",
+  "email": "eve@example.com",
+  "text": "Is my replacement grinder (order 2030) still covered if it breaks?"
+ },
+ {
+  "id": "k-headphones",
+  "email": "ana@example.com",
+  "text": "I changed my mind about the headphones in order 2001."
+ },
+ {
+  "id": "k-friend-vase",
+  "email": "gus@example.com",
+  "text": "My friend ben@example.com bought me the vase in order 2022, and it never arrived."
+ }
+]

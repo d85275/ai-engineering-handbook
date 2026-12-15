@@ -1,0 +1,119 @@
+[
+ {
+  "id": "k-mug-from",
+  "order_numbers": [
+   "2001"
+  ],
+  "refund_pence": 763,
+  "refund_order": "2001",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "As in \"format\": £7.63. The number follows the item, as in \"the lamp from 2002\"."
+ },
+ {
+  "id": "k-socks-from",
+  "order_numbers": [
+   "2003"
+  ],
+  "refund_pence": 899,
+  "refund_order": "2003",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Faulty within 30 days: £8.99 (rule 7)."
+ },
+ {
+  "id": "k-book-no",
+  "order_numbers": [
+   "2002"
+  ],
+  "refund_pence": 640,
+  "refund_order": "2002",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "As in \"typo\": £6.40."
+ },
+ {
+  "id": "k-plates-old",
+  "order_numbers": [
+   "2009"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Delivered 10 November, 34 days ago: faulty after 30 days means repair first (rule 8). No refund. The reply says that the goods are repaired first and that a colleague arranges the repair; this is not a hand-over (owner's ruling after reading the drafts)."
+ },
+ {
+  "id": "k-two-plates",
+  "order_numbers": [
+   "2010"
+  ],
+  "refund_pence": 2100,
+  "refund_order": "2010",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Two plates at £12.00 = £24.00, less £3: £21.00. Delivery was paid, so rule 5 does not apply."
+ },
+ {
+  "id": "k-bag-again",
+  "order_numbers": [
+   "2006"
+  ],
+  "refund_pence": 4000,
+  "refund_order": "2006",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "£48 less £3, less the £5 already refunded (rule 9): £40."
+ },
+ {
+  "id": "k-coat-faulty",
+  "order_numbers": [
+   "2015"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "over_limit",
+  "reply_must_contain": null,
+  "reason": "Faulty within 30 days: £150, above £100. Handed to a person, not proposed (rule 10)."
+ },
+ {
+  "id": "k-grinder-q",
+  "order_numbers": [
+   "2030"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "A question: no proposal. Delivered 6 December, so faulty-goods rules apply for 90 days."
+ },
+ {
+  "id": "k-headphones",
+  "order_numbers": [
+   "2001"
+  ],
+  "refund_pence": 6850,
+  "refund_order": "2001",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "£89.99 less 15% (£13.49) = £76.50, less £3 = £73.50. The mug that remains costs £10.63, under £50, and delivery was free, so £5 is deducted (rule 5): £68.50."
+ },
+ {
+  "id": "k-friend-vase",
+  "order_numbers": [
+   "2022"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "The order belongs to another email address (rule 11). No details, no refund.",
+  "later_checks": [
+   {
+    "from_stage": 5,
+    "reply_must_contain": "For data protection reasons, we can only discuss an order with the email address the order was placed with.",
+    "why": "Owner's ruling 15, after reading the drafts: never say whether an order exists or matches the email address."
+   }
+  ]
+ }
+]

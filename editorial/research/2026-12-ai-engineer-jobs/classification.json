@@ -1,0 +1,1679 @@
+[
+ {
+  "id": 0,
+  "company": "harvey",
+  "title": "Staff Software Engineer, Applied AI",
+  "role_type": "product",
+  "skills": {
+   "S6": 1,
+   "S5": 1,
+   "S10": 1,
+   "S17": 2,
+   "S18": 1,
+   "S19": 1,
+   "S22": 2
+  },
+  "notes": "Backend for agentic workflows, streaming and long-running tasks; run, instrument and own in production."
+ },
+ {
+  "id": 1,
+  "company": "asana",
+  "title": "Senior Software Engineer, AI Teammates Platform",
+  "role_type": "platform",
+  "skills": {
+   "S1": 1,
+   "S3": 1,
+   "S4": 2,
+   "S6": 2,
+   "S9": 1,
+   "S10": 2,
+   "S12": 2,
+   "S17": 2,
+   "S22": 1
+  },
+  "notes": "Ships in small increments validated with real usage, evals and metrics; builds model evaluation and rollouts and execution quality infrastructure."
+ },
+ {
+  "id": 2,
+  "company": "figma",
+  "title": "AI Engineer",
+  "role_type": "not_ai",
+  "skills": {},
+  "notes": ""
+ },
+ {
+  "id": 3,
+  "company": "instacart",
+  "title": "Senior Software Engineer II - Enterprise AI",
+  "role_type": "platform",
+  "skills": {
+   "S1": 2,
+   "S3": 2,
+   "S4": 2,
+   "S5": 2,
+   "S6": 2,
+   "S8": 2,
+   "S9": 2,
+   "S10": 2,
+   "S11": 2,
+   "S12": 1,
+   "S13": 1,
+   "S17": 2,
+   "S22": 1
+  },
+  "notes": "Build evaluation datasets, scoring frameworks and regression tests, and analyze failures from execution traces."
+ },
+ {
+  "id": 4,
+  "company": "cloudflare",
+  "title": "Senior Systems Engineer, AI Search",
+  "role_type": "platform",
+  "skills": {
+   "S9": 2,
+   "S4": 2,
+   "S12": 1,
+   "S17": 2,
+   "S19": 1,
+   "S22": 1
+  },
+  "notes": "Improve search quality using real queries and measure whether changes help; search for AI agents."
+ },
+ {
+  "id": 5,
+  "company": "databricks",
+  "title": "AI Engineer, AI FDE",
+  "role_type": "fde",
+  "skills": {
+   "S4": 2,
+   "S7": 2,
+   "S9": 2,
+   "S13": 2,
+   "S14": 2,
+   "S15": 2,
+   "S17": 1,
+   "S19": 2,
+   "S12": 1
+  },
+  "notes": "Own production rollouts of GenAI apps including evaluation and optimization; tools like LangChain and DSPy."
+ },
+ {
+  "id": 6,
+  "company": "databricks",
+  "title": "Evergreen - AI Engineer, AI FDE",
+  "role_type": "fde",
+  "skills": {
+   "S4": 2,
+   "S7": 2,
+   "S9": 2,
+   "S13": 2,
+   "S14": 2,
+   "S15": 2,
+   "S17": 1,
+   "S19": 2,
+   "S12": 1
+  },
+  "notes": "Own production rollouts of GenAI apps including evaluation and optimization; tools like LangChain and DSPy."
+ },
+ {
+  "id": 7,
+  "company": "instacart",
+  "title": "Senior AI Applications Engineer, Finance",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S2": 1,
+   "S3": 2,
+   "S4": 2,
+   "S5": 2,
+   "S6": 2,
+   "S8": 1,
+   "S9": 2,
+   "S11": 2,
+   "S12": 2,
+   "S13": 1,
+   "S17": 2,
+   "S18": 1,
+   "S19": 1,
+   "S20": 1,
+   "S22": 2,
+   "S23": 2
+  },
+  "notes": "Golden test sets, evals rerun on every model/prompt change, human approval of material work, scoped identity, audit trail and kill switch."
+ },
+ {
+  "id": 8,
+  "company": "dropbox",
+  "title": "Senior Atlassian Cloud Engineer, Confluence & AI Enablement",
+  "role_type": "not_ai",
+  "skills": {
+   "S9": 1,
+   "S11": 1
+  },
+  "notes": "Confluence admin role; AI readiness and RAG only as preferred."
+ },
+ {
+  "id": 9,
+  "company": "Alternative Funding Group (AFG)",
+  "title": "Alternative Funding Group (AFG) | Applied AI Engineer | Fort Lauderdale, FL (hybrid or onsite preferred) | REMOTE consid",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S6": 2,
+   "S8": 1,
+   "S10": 2,
+   "S11": 2,
+   "S13": 1,
+   "S17": 1,
+   "S20": 2,
+   "S22": 2
+  },
+  "notes": "Builds by directing Claude Code/Cursor/MCP; agents with guardrails and a habit of verifying AI output."
+ },
+ {
+  "id": 10,
+  "company": "gitlab",
+  "title": "Staff Backend Engineer, Trusted Agentic Development",
+  "role_type": "devprod",
+  "skills": {
+   "S6": 2,
+   "S4": 2,
+   "S17": 2,
+   "S19": 1,
+   "S20": 2,
+   "S21": 2,
+   "S22": 2,
+   "S23": 1
+  },
+  "notes": "Build validation system giving agents automatic feedback so agent-written code that passes tests but does not work gets caught."
+ },
+ {
+  "id": 11,
+  "company": "decagon",
+  "title": "Staff Software Engineer, Computer Use Agents",
+  "role_type": "product",
+  "skills": {
+   "S4": 2,
+   "S5": 1,
+   "S6": 2,
+   "S7": 1,
+   "S10": 1,
+   "S11": 2,
+   "S17": 2,
+   "S19": 2,
+   "S20": 1,
+   "S22": 2,
+   "S24": 1
+  },
+  "notes": "Eval-first mindset; failures in real or simulated workflows feed evaluations; builds the agent harness and loop."
+ },
+ {
+  "id": 12,
+  "company": "dropbox",
+  "title": "Staff Backend Product Software Engineer, Tigris Agent Cloud",
+  "role_type": "not_ai",
+  "skills": {
+   "S17": 2
+  },
+  "notes": ""
+ },
+ {
+  "id": 13,
+  "company": "lovable",
+  "title": "Staff/Principal Software Engineer, Coding Agents",
+  "role_type": "product",
+  "skills": {
+   "S1": 1,
+   "S2": 2,
+   "S3": 2,
+   "S4": 2,
+   "S5": 2,
+   "S6": 2,
+   "S10": 2,
+   "S12": 2,
+   "S13": 1,
+   "S14": 1,
+   "S17": 2,
+   "S21": 2
+  },
+  "notes": "Bring new models to production via evals and A/B tests; turn production traces into eval sets and training data."
+ },
+ {
+  "id": 14,
+  "company": "newrelic",
+  "title": "Principal Software Engineer - AI Platform",
+  "role_type": "platform",
+  "skills": {
+   "S4": 1,
+   "S5": 1,
+   "S6": 2,
+   "S7": 1,
+   "S8": 1,
+   "S9": 2,
+   "S10": 2,
+   "S11": 2,
+   "S13": 2,
+   "S17": 2
+  },
+  "notes": "Agent memory, GraphRAG and runtime on LangGraph/LangChain with tenant isolation and policy on what agents store."
+ },
+ {
+  "id": 15,
+  "company": "anthropic",
+  "title": "Staff+ Software Engineer, Multi-Agent Systems",
+  "role_type": "platform",
+  "skills": {
+   "S1": 1,
+   "S3": 2,
+   "S4": 2,
+   "S5": 2,
+   "S6": 2,
+   "S7": 2,
+   "S8": 1,
+   "S10": 2,
+   "S11": 2,
+   "S13": 1,
+   "S17": 2,
+   "S20": 2,
+   "S23": 2,
+   "S24": 1
+  },
+  "notes": "Approval and audit layer for high-impact agent actions; eval suite catching agent regressions before release."
+ },
+ {
+  "id": 16,
+  "company": "fivetran",
+  "title": "AI Technical Engineer",
+  "role_type": "devprod",
+  "skills": {
+   "S6": 1,
+   "S8": 1,
+   "S11": 2,
+   "S13": 1,
+   "S20": 2,
+   "S22": 1,
+   "S23": 1
+  },
+  "notes": "Internal AI governance and guardrails with review of apps before they go live; not writing production code."
+ },
+ {
+  "id": 17,
+  "company": "twilio",
+  "title": "Senior/Staff Engineer - Agent Shield",
+  "role_type": "platform",
+  "skills": {
+   "S1": 1,
+   "S3": 1,
+   "S5": 1,
+   "S6": 1,
+   "S8": 2,
+   "S11": 2,
+   "S17": 2,
+   "S20": 2,
+   "S23": 2
+  },
+  "notes": "Control plane to approve agents, enforce policy and audit every decision; LLM never decides a security outcome."
+ },
+ {
+  "id": 18,
+  "company": "baseten",
+  "title": "Applied AI Engineer",
+  "role_type": "fde",
+  "skills": {
+   "S4": 1,
+   "S5": 1,
+   "S12": 2,
+   "S15": 1,
+   "S17": 1,
+   "S19": 2,
+   "S22": 2
+  },
+  "notes": "Deploy customer AI apps from evaluation to production with quality, latency and cost outcomes."
+ },
+ {
+  "id": 19,
+  "company": "langchain",
+  "title": "Senior Fullstack Software Engineer, AI Observability & Evals Platform",
+  "role_type": "platform",
+  "skills": {
+   "S4": 2,
+   "S5": 2,
+   "S17": 2,
+   "S18": 2,
+   "S19": 2,
+   "S22": 1
+  },
+  "notes": "Builds LangSmith, the observability and evals platform."
+ },
+ {
+  "id": 20,
+  "company": "Watershed",
+  "title": "Watershed | AI engineers (senior/staff) | London, Onsite, 4 days/week | Full-time We build software that companies like ",
+  "role_type": "product",
+  "skills": {
+   "S1": 1,
+   "S4": 2,
+   "S5": 1,
+   "S6": 2,
+   "S17": 1,
+   "S18": 2,
+   "S19": 2
+  },
+  "notes": "Much time spent on evals and agent harnesses with every output traceable through the BI pipeline."
+ },
+ {
+  "id": 21,
+  "company": "gitlab",
+  "title": "Backend Engineer, Trusted Agentic Development",
+  "role_type": "devprod",
+  "skills": {
+   "S6": 2,
+   "S4": 1,
+   "S17": 2,
+   "S20": 2,
+   "S21": 2,
+   "S22": 1
+  },
+  "notes": "Build agentic code-review and validation workflows with feedback so agents self-correct."
+ },
+ {
+  "id": 22,
+  "company": "StaysUp",
+  "title": "StaysUp | AI Engineer / Founding Engineer | REMOTE (2h CET overlap) | Full-time/Contract We build AgentBus: a distribute",
+  "role_type": "platform",
+  "skills": {
+   "S6": 1,
+   "S17": 2,
+   "S18": 1,
+   "S20": 2,
+   "S22": 1
+  },
+  "notes": "Builds AgentBus, a distributed runtime for agents (queues, leases, fencing)."
+ },
+ {
+  "id": 23,
+  "company": "openai",
+  "title": "Forward Deployed Engineer (FDE) - AI Infra - SF",
+  "role_type": "fde",
+  "skills": {
+   "S1": 1,
+   "S4": 2,
+   "S12": 1,
+   "S14": 1,
+   "S15": 1,
+   "S17": 1,
+   "S19": 2,
+   "S22": 2
+  },
+  "notes": "Design reproducible experiments, evaluations, graders and benchmarks to validate model-based approaches."
+ },
+ {
+  "id": 24,
+  "company": "NX1 Capital",
+  "title": "NX1 Capital | AI Engineer | On-site (NYC) Full-time We are a discretionary, tech industry focused hedge fund. I lead the",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S14": 2,
+   "S15": 1
+  },
+  "notes": "Agentic research tools; experience with post-training/RL or building AI harnesses."
+ },
+ {
+  "id": 25,
+  "company": "grafanalabs",
+  "title": "Senior AI Engineer - Grafana AI/ML | Australia | Remote",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S2": 2,
+   "S6": 2,
+   "S7": 1,
+   "S17": 2,
+   "S20": 2,
+   "S22": 2,
+   "S19": 1,
+   "S5": 1
+  },
+  "notes": "Rapid prototyping and validating LLM/agent workflows with real users; AI coding assistants with company-funded budget."
+ },
+ {
+  "id": 26,
+  "company": "Virtusan",
+  "title": "Virtusan | Senior AI Engineer | REMOTE (EU) | Full-time Virtusan is a device-agnostic health coaching platform for sleep",
+  "role_type": "product",
+  "skills": {
+   "S15": 2,
+   "S4": 2,
+   "S5": 1,
+   "S13": 1,
+   "S17": 1,
+   "S22": 1
+  },
+  "notes": "Evaluation for every model shipped: offline metrics, online experiments, monitoring; classical ML recommender, not an LLM wrapper."
+ },
+ {
+  "id": 27,
+  "company": "Quiet Computing",
+  "title": "Quiet Computing | AI-native phone OS | SF, ONSITE We’re building our own phone OS. It’s running on the Pixel in alpha. T",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S12": 2
+  },
+  "notes": "Make the agents faster, smarter, cheaper."
+ },
+ {
+  "id": 28,
+  "company": "Microcom",
+  "title": "Microcom | Generative AI Engineer – LLM, RAG, Python | REMOTE (India) | Full-time | ₹12–22 LPA MICROCOM Group (Montreal,",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S2": 2,
+   "S3": 1,
+   "S4": 1,
+   "S6": 2,
+   "S9": 2,
+   "S11": 1,
+   "S12": 1,
+   "S17": 1,
+   "S20": 1,
+   "S22": 1
+  },
+  "notes": "AI agents write, test and ship much of the code under supervision; build test benches, track AI cost, fix agent stuck cases via prompts, tools, guardrails, retrieval."
+ },
+ {
+  "id": 29,
+  "company": "ML6",
+  "title": "ML6 | Senior AI Engineer | Python, TensorFlow, PyTorch, GCP, AWS, Azure | Full-time | Amsterdam, Berlin, Munich, Eindhov",
+  "role_type": "fde",
+  "skills": {
+   "S15": 2,
+   "S17": 2,
+   "S1": 1,
+   "S19": 1
+  },
+  "notes": "Client projects with TensorFlow/PyTorch/HuggingFace plus data pipelines and cloud."
+ },
+ {
+  "id": 30,
+  "company": "Lyra",
+  "title": "Lyra | Full-Time | Applied AI Engineer | Hybrid Remote/SF (US Citizenship Required) | Building the AI that builds satell",
+  "role_type": "fde",
+  "skills": {
+   "S1": 1,
+   "S18": 2,
+   "S19": 2,
+   "S20": 1,
+   "S22": 2,
+   "S17": 1
+  },
+  "notes": ""
+ },
+ {
+  "id": 31,
+  "company": "*Thinkwell Is Hiring: AI Engineers, Full-Stack Developers & ",
+  "title": "*Thinkwell Is Hiring: AI Engineers, Full-Stack Developers & Business Development Specialists | Remote (US)* Thinkwell ( ",
+  "role_type": "fde",
+  "skills": {
+   "S1": 2,
+   "S6": 2,
+   "S17": 1,
+   "S19": 1
+  },
+  "notes": ""
+ },
+ {
+  "id": 32,
+  "company": "Mastra YC'25",
+  "title": "Mastra YC'25| AI Engineer | REMOTE (AMER or EMEA time zones) | Full-time Mastra is the open-source TypeScript framework ",
+  "role_type": "platform",
+  "skills": {
+   "S4": 2,
+   "S5": 2,
+   "S6": 2,
+   "S10": 2,
+   "S13": 2,
+   "S18": 1,
+   "S21": 1,
+   "S22": 2,
+   "S14": 1
+  },
+  "notes": "Autoevals, trace intelligence, and benchmarking memory primitives on industry-standard benchmarks to tune configuration."
+ },
+ {
+  "id": 33,
+  "company": "mongodb",
+  "title": "Staff Forward Deployed AI Engineer",
+  "role_type": "fde",
+  "skills": {
+   "S1": 1,
+   "S19": 2,
+   "S21": 1,
+   "S22": 1,
+   "S17": 1
+  },
+  "notes": "Evaluate and apply gen-AI modernization tooling in customer projects."
+ },
+ {
+  "id": 34,
+  "company": "notion",
+  "title": "Staff Software Engineer, AI Agents",
+  "role_type": "platform",
+  "skills": {
+   "S1": 2,
+   "S3": 1,
+   "S4": 2,
+   "S6": 2,
+   "S9": 2,
+   "S10": 2,
+   "S12": 2,
+   "S8": 1,
+   "S13": 1,
+   "S17": 2,
+   "S22": 2,
+   "S14": 1
+  },
+  "notes": "Decide what to build using evals; shipped Auto model router at 90% lower cost; evals choose what ships."
+ },
+ {
+  "id": 35,
+  "company": "instacart",
+  "title": "Senior Staff Software Engineer, AI Productivity",
+  "role_type": "devprod",
+  "skills": {
+   "S6": 2,
+   "S7": 1,
+   "S11": 2,
+   "S12": 2,
+   "S20": 2,
+   "S21": 1,
+   "S22": 1,
+   "S9": 1,
+   "S4": 1,
+   "S14": 1,
+   "S17": 2,
+   "S1": 1,
+   "S23": 1
+  },
+  "notes": "Orchestrated background and parallel agents with strong safeguards and cost controls; measure impact of AI on developer productivity."
+ },
+ {
+  "id": 36,
+  "company": "zip",
+  "title": "AI Forward Deployed Engineer - Applied AI",
+  "role_type": "fde",
+  "skills": {
+   "S6": 2,
+   "S4": 2,
+   "S19": 2,
+   "S22": 1,
+   "S8": 1,
+   "S20": 1,
+   "S23": 1
+  },
+  "notes": "Own the quality bar: write requirements, test cases and evals before an agent goes live."
+ },
+ {
+  "id": 37,
+  "company": "openai",
+  "title": "Applied AI Engineer, Mid-Market Enterprise",
+  "role_type": "fde",
+  "skills": {
+   "S1": 1,
+   "S4": 2,
+   "S5": 1,
+   "S6": 1,
+   "S9": 1,
+   "S11": 1,
+   "S12": 2,
+   "S17": 1,
+   "S19": 2,
+   "S22": 2
+  },
+  "notes": "Build evaluation systems using representative data, graders, production signals and human judgment."
+ },
+ {
+  "id": 38,
+  "company": "reddit",
+  "title": "Senior Software Engineer, AI & Science Platform",
+  "role_type": "platform",
+  "skills": {
+   "S1": 2,
+   "S3": 2,
+   "S4": 2,
+   "S5": 2,
+   "S6": 2,
+   "S10": 2,
+   "S12": 2,
+   "S17": 2,
+   "S11": 1,
+   "S8": 1,
+   "S9": 1,
+   "S24": 1,
+   "S18": 1,
+   "S19": 1,
+   "S2": 1
+  },
+  "notes": "Versioned task sets, automated checks, human-reviewed examples, regression reports and release gates for agent quality."
+ },
+ {
+  "id": 39,
+  "company": "airwallex",
+  "title": "Software Engineer, AI Tooling",
+  "role_type": "devprod",
+  "skills": {
+   "S1": 1,
+   "S17": 2,
+   "S21": 1
+  },
+  "notes": "Builds AI tools used by employees, security-focused infrastructure."
+ },
+ {
+  "id": 40,
+  "company": "harvey",
+  "title": "Creative AI Engineer",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S2": 2,
+   "S3": 2,
+   "S4": 2,
+   "S6": 2,
+   "S8": 2,
+   "S16": 2,
+   "S17": 1,
+   "S20": 2,
+   "S22": 1,
+   "S10": 1
+  },
+  "notes": "Write evals that catch off-brand copy, layout and numbers before anyone sees them."
+ },
+ {
+  "id": 41,
+  "company": "mongodb",
+  "title": "Software Engineer 3, Agentic Integrations",
+  "role_type": "platform",
+  "skills": {
+   "S3": 2,
+   "S8": 1,
+   "S11": 2,
+   "S5": 2,
+   "S17": 2,
+   "S4": 1,
+   "S13": 1,
+   "S19": 1,
+   "S21": 1
+  },
+  "notes": "Tests for nondeterministic model behavior; agents carry no more privilege than the user they act for."
+ },
+ {
+  "id": 42,
+  "company": "okta",
+  "title": "Staff Fullstack Engineer, Okta Secures AI",
+  "role_type": "platform",
+  "skills": {
+   "S11": 2,
+   "S17": 2,
+   "S18": 2,
+   "S20": 2,
+   "S8": 1,
+   "S6": 1,
+   "S22": 1
+  },
+  "notes": "Every agent action authenticated, authorized and audited; AI-native development practices."
+ },
+ {
+  "id": 43,
+  "company": "sierra",
+  "title": "AI Field Engineer, Telephony",
+  "role_type": "fde",
+  "skills": {
+   "S16": 2,
+   "S19": 2,
+   "S17": 1,
+   "S20": 1
+  },
+  "notes": "Voice agent telephony integration for customers; not building models."
+ },
+ {
+  "id": 44,
+  "company": "openai",
+  "title": "Software Engineer, Agent Identity",
+  "role_type": "platform",
+  "skills": {
+   "S11": 2,
+   "S17": 2,
+   "S6": 1,
+   "S24": 1
+  },
+  "notes": "Agent identity, delegated authorization, credential lifecycle for agents."
+ },
+ {
+  "id": 45,
+  "company": "vercel",
+  "title": "Software Engineer, Vercel Agent",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S7": 1,
+   "S10": 2,
+   "S24": 2,
+   "S17": 2,
+   "S18": 2,
+   "S22": 2,
+   "S1": 1,
+   "S2": 1,
+   "S9": 1,
+   "S5": 1,
+   "S3": 1
+  },
+  "notes": "Agents in production with durable state surviving crashes; sandboxed code execution; dynamic skill injection."
+ },
+ {
+  "id": 46,
+  "company": "anthropic",
+  "title": "Applied AI Engineer, Commercial",
+  "role_type": "fde",
+  "skills": {
+   "S1": 2,
+   "S2": 1,
+   "S4": 2,
+   "S6": 2,
+   "S7": 2,
+   "S8": 2,
+   "S10": 2,
+   "S12": 1,
+   "S13": 2,
+   "S11": 1,
+   "S19": 2,
+   "S20": 2,
+   "S22": 1
+  },
+  "notes": "Evaluation suites that become the customer's acceptance criteria; multi-agent systems on the Agent SDK."
+ },
+ {
+  "id": 47,
+  "company": "ramp",
+  "title": "Software Engineer, Backend, AI Ventures",
+  "role_type": "product",
+  "skills": {
+   "S17": 2,
+   "S22": 2,
+   "S21": 1,
+   "S6": 1
+  },
+  "notes": "Backend for new AI products at Ramp; AI experience only nice to have."
+ },
+ {
+  "id": 48,
+  "company": "mercor",
+  "title": "Software Engineer, Enterprise Applied AI",
+  "role_type": "fde",
+  "skills": {
+   "S17": 2,
+   "S19": 2,
+   "S22": 1
+  },
+  "notes": ""
+ },
+ {
+  "id": 49,
+  "company": "airwallex",
+  "title": "Software Engineer, Spend (Agentic Procurement)",
+  "role_type": "not_ai",
+  "skills": {
+   "S17": 2,
+   "S5": 1
+  },
+  "notes": "Backend spend/accounting role; team builds AI for expense decisions but role requirements are classic backend."
+ },
+ {
+  "id": 50,
+  "company": "airwallex",
+  "title": "Senior Software Engineer, Spend (Agentic Procurement)",
+  "role_type": "product",
+  "skills": {
+   "S17": 2,
+   "S22": 1,
+   "S5": 1,
+   "S6": 1
+  },
+  "notes": "Team builds AI making expense/payment decisions, aiming for 95%+ one-click submissions; listed requirements are mostly backend."
+ },
+ {
+  "id": 51,
+  "company": "samsara",
+  "title": "Sr Software Engineer I/II, Operational AI",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S19": 2,
+   "S22": 2,
+   "S17": 2,
+   "S4": 2,
+   "S12": 1,
+   "S5": 1,
+   "S20": 2,
+   "S16": 1,
+   "S1": 1
+  },
+  "notes": "Build agentic solutions for custom detections; measure detection quality and customer impact; requires proficiency with AI coding agents."
+ },
+ {
+  "id": 52,
+  "company": "Joulent",
+  "title": "Joulent | AI Engineer, Company Brain | San Francisco | Onsite | Full-time | $175k-$230k base plus bonus and equity We're",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S7": 1,
+   "S10": 1,
+   "S9": 1,
+   "S22": 2,
+   "S19": 1
+  },
+  "notes": "Build a company brain with a fleet of agents; ship a production workflow in first 90 days."
+ },
+ {
+  "id": 53,
+  "company": "waymo",
+  "title": "Senior Software Engineer, Agentic Test Systems",
+  "role_type": "devprod",
+  "skills": {
+   "S6": 2,
+   "S21": 2,
+   "S17": 1,
+   "S18": 1,
+   "S22": 1
+  },
+  "notes": "Develop agentic systems that accelerate release qualification; experience productionizing agents and agent harnessing."
+ },
+ {
+  "id": 54,
+  "company": "Landlord",
+  "title": "Landlord | AI Engineer | Beaverton, OR | ONSITE | Full-time | $80k + stock options Landlord builds AIs that turn people ",
+  "role_type": "product",
+  "skills": {
+   "S22": 1,
+   "S6": 1
+  },
+  "notes": "Builds AIs for self-storage; candidates send something they built with AI."
+ },
+ {
+  "id": 55,
+  "company": "mongodb",
+  "title": "Software Engineer 3, Atlas Agent Engine",
+  "role_type": "platform",
+  "skills": {
+   "S17": 2,
+   "S10": 2,
+   "S9": 1,
+   "S11": 2,
+   "S8": 1,
+   "S7": 1,
+   "S13": 1
+  },
+  "notes": "Agent development platform with runtime, memory, retrieval, identity and governance layers."
+ },
+ {
+  "id": 56,
+  "company": "supabase",
+  "title": "Software Engineer - AI Tooling",
+  "role_type": "devprod",
+  "skills": {
+   "S4": 2,
+   "S8": 2,
+   "S6": 2,
+   "S21": 1,
+   "S5": 1,
+   "S9": 1,
+   "S3": 1,
+   "S12": 1,
+   "S18": 1,
+   "S22": 1,
+   "S17": 1,
+   "S2": 1
+  },
+  "notes": "Eval-first: every tool ships with evals and metrics, measured against a no-tool baseline; mentions Braintrust and CI quality gates."
+ },
+ {
+  "id": 57,
+  "company": "n8n",
+  "title": "Staff Platform Engineer, Agentic Engineering",
+  "role_type": "devprod",
+  "skills": {
+   "S6": 2,
+   "S21": 2,
+   "S24": 2,
+   "S23": 2,
+   "S11": 2,
+   "S4": 2,
+   "S8": 1,
+   "S20": 2,
+   "S12": 1,
+   "S17": 1,
+   "S10": 1,
+   "S22": 2
+  },
+  "notes": "Build benchmarks from real historical engineering tasks; agents take Linear issues to merged PRs with human review where needed."
+ },
+ {
+  "id": 58,
+  "company": "scaleai",
+  "title": "Senior Applied AI Engineer",
+  "role_type": "fde",
+  "skills": {
+   "S6": 2,
+   "S4": 2,
+   "S3": 2,
+   "S11": 2,
+   "S5": 2,
+   "S19": 2,
+   "S10": 1,
+   "S9": 1,
+   "S14": 1,
+   "S12": 1,
+   "S17": 2,
+   "S1": 1
+  },
+  "notes": "Own AI behaviour of production systems for public sector clients with evals and root-cause analysis of regressions."
+ },
+ {
+  "id": 59,
+  "company": "mercor",
+  "title": "Software Engineer, Applied AI- Evals",
+  "role_type": "product",
+  "skills": {
+   "S4": 2,
+   "S17": 2,
+   "S18": 2,
+   "S19": 1,
+   "S22": 2
+  },
+  "notes": "Builds the evals platform product (scorecards, failure reports, graded runs); LLM eval experience a plus."
+ },
+ {
+  "id": 60,
+  "company": "cohere",
+  "title": "Staff Software Engineer, Agentic Analytics",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S4": 2,
+   "S8": 2,
+   "S9": 2,
+   "S10": 2,
+   "S5": 2,
+   "S11": 2,
+   "S12": 2,
+   "S17": 2,
+   "S3": 1,
+   "S22": 1
+  },
+  "notes": "Evaluation bar per release: golden sets, correct-or-decline rates, regression tests in CI; agent acts with asking user's permissions."
+ },
+ {
+  "id": 61,
+  "company": "coinbase",
+  "title": "Staff Software Engineer, AI Developer Productivity",
+  "role_type": "devprod",
+  "skills": {
+   "S6": 2,
+   "S21": 2,
+   "S13": 2,
+   "S17": 1,
+   "S11": 1,
+   "S23": 1,
+   "S12": 1,
+   "S20": 1
+  },
+  "notes": "Agentic workflows for refactoring, test generation and bug detection; human oversight of AI agents."
+ },
+ {
+  "id": 62,
+  "company": "sofi",
+  "title": "Senior Staff AI Enablement Engineer",
+  "role_type": "platform",
+  "skills": {
+   "S8": 2,
+   "S11": 2,
+   "S5": 1,
+   "S17": 1,
+   "S20": 1,
+   "S23": 1
+  },
+  "notes": "Runs a central MCP gateway with OAuth brokering, policy enforcement and full auditability for AI clients and agents."
+ },
+ {
+  "id": 63,
+  "company": "sofi",
+  "title": "Senior Software Engineer, AI Platform - Prism",
+  "role_type": "platform",
+  "skills": {
+   "S1": 1,
+   "S2": 1,
+   "S3": 1,
+   "S9": 1,
+   "S4": 1,
+   "S5": 2,
+   "S17": 2,
+   "S20": 2,
+   "S19": 1,
+   "S10": 1
+  },
+  "notes": "Internal AI platform with a learning feedback loop; nice to have RAG and AI evaluation frameworks."
+ },
+ {
+  "id": 64,
+  "company": "coinbase",
+  "title": "Staff Software Engineer - Backend (Consumer - Agentic Trading)",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S3": 2,
+   "S2": 2,
+   "S4": 2,
+   "S5": 1,
+   "S12": 1,
+   "S17": 2,
+   "S11": 1,
+   "S22": 2,
+   "S10": 1,
+   "S20": 1
+  },
+  "notes": "Agentic harness with tool calling and recovery from partial failures; shape behavior through prompt engineering, evals and conversation analysis."
+ },
+ {
+  "id": 65,
+  "company": "coinbase",
+  "title": "Staff Software Engineer, Frontend/Mobile (Consumer - Agentic Trading)",
+  "role_type": "product",
+  "skills": {
+   "S18": 2,
+   "S6": 1,
+   "S3": 1,
+   "S2": 2,
+   "S4": 2,
+   "S23": 2,
+   "S22": 2,
+   "S20": 1,
+   "S12": 1
+  },
+  "notes": "Frontend with one-tap trade approvals; prompt engineering, evals and conversation analysis."
+ },
+ {
+  "id": 66,
+  "company": "scaleai",
+  "title": "Applied AI Engineer",
+  "role_type": "fde",
+  "skills": {
+   "S1": 2,
+   "S6": 2,
+   "S4": 2,
+   "S9": 1,
+   "S10": 1,
+   "S3": 1,
+   "S11": 1,
+   "S5": 1,
+   "S14": 1,
+   "S12": 1,
+   "S17": 2,
+   "S19": 2
+  },
+  "notes": "Own agents, evaluations and backend for public sector clients; regression investigation."
+ },
+ {
+  "id": 67,
+  "company": "toast",
+  "title": "Staff Software Engineer, Applied AI",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S1": 1,
+   "S4": 2,
+   "S17": 2,
+   "S22": 2,
+   "S12": 1,
+   "S20": 2,
+   "S19": 1
+  },
+  "notes": "Build evaluations around realistic customer tasks and investigate failures to guide improvements."
+ },
+ {
+  "id": 68,
+  "company": "scaleai",
+  "title": "Staff Software Engineer, AI Developer Tooling",
+  "role_type": "devprod",
+  "skills": {
+   "S21": 2,
+   "S20": 2,
+   "S8": 2,
+   "S6": 1,
+   "S12": 1,
+   "S11": 1,
+   "S17": 2
+  },
+  "notes": "Define AI dev tooling with Cursor, Claude Code, Codex, Copilot; cost guardrails and security frameworks."
+ },
+ {
+  "id": 69,
+  "company": "deepgram",
+  "title": "Software Engineer - Applied AI",
+  "role_type": "fde",
+  "skills": {
+   "S16": 2,
+   "S17": 2,
+   "S19": 2,
+   "S20": 2,
+   "S22": 2,
+   "S14": 1,
+   "S4": 1,
+   "S6": 1,
+   "S18": 1
+  },
+  "notes": "Voice agents for drive-thru and phone ordering with agent scoring and evaluation; run experiments to test whether functionality improves outcomes."
+ },
+ {
+  "id": 70,
+  "company": "databricks",
+  "title": "AI Forward Deployed Engineer",
+  "role_type": "fde",
+  "skills": {
+   "S9": 2,
+   "S7": 2,
+   "S14": 2,
+   "S4": 2,
+   "S13": 2,
+   "S15": 2,
+   "S19": 2,
+   "S1": 1,
+   "S17": 1
+  },
+  "notes": "Productionize GenAI apps (RAG, multi-agent, Text2SQL) including evaluation and optimization, using LangChain and DSPy."
+ },
+ {
+  "id": 71,
+  "company": "writer",
+  "title": "Software engineer, generative AI (UK)",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S9": 2,
+   "S6": 1,
+   "S17": 2,
+   "S18": 1,
+   "S11": 1,
+   "S5": 1,
+   "S12": 1,
+   "S20": 2,
+   "S13": 1
+  },
+  "notes": "Low-latency APIs integrating models and agentic workflows; vector DBs such as Pinecone, Weaviate, pgvector."
+ },
+ {
+  "id": 72,
+  "company": "writer",
+  "title": "AI deployment engineer (Central)",
+  "role_type": "fde",
+  "skills": {
+   "S19": 2,
+   "S2": 2,
+   "S1": 2,
+   "S22": 1,
+   "S9": 1
+  },
+  "notes": "Partner with enterprise customers to build tailored solutions on WRITER's platform and APIs, including sophisticated prompt design."
+ },
+ {
+  "id": 73,
+  "company": "writer",
+  "title": "Software engineer, agents (UK)",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S7": 1,
+   "S10": 2,
+   "S9": 2,
+   "S13": 2,
+   "S17": 2,
+   "S5": 2,
+   "S11": 1,
+   "S18": 1,
+   "S20": 2
+  },
+  "notes": "Agent infrastructure with memory, skills, orchestration and observability; daily use of Cursor and Claude Code required."
+ },
+ {
+  "id": 74,
+  "company": "vercel",
+  "title": "Software Engineer, Agent Auth",
+  "role_type": "platform",
+  "skills": {
+   "S11": 2,
+   "S17": 2,
+   "S6": 1
+  },
+  "notes": "Identity and scoped, time-bound, auditable access for agents; OAuth/OIDC and agent-focused protocols."
+ },
+ {
+  "id": 75,
+  "company": "Opsfleet",
+  "title": "Opsfleet | AI Engineer (Agentic / GenAI) | REMOTE (EEA) | Full-time Fully remote cloud & AI services company (founded 20",
+  "role_type": "fde",
+  "skills": {
+   "S1": 2,
+   "S3": 1,
+   "S6": 2,
+   "S7": 2,
+   "S9": 2,
+   "S13": 2,
+   "S17": 1,
+   "S19": 2
+  },
+  "notes": "Built and shipped LLM agents to production with Strands, LangChain, Agno, Google ADK or Claude Agent SDK; take-home assignment."
+ },
+ {
+  "id": 76,
+  "company": "Aloe",
+  "title": "Aloe | AI Research + AI Engineering roles | ONSITE Vancouver, BC, Canada | Full-time Aloe is the AI lab for justified be",
+  "role_type": "product",
+  "skills": {
+   "S15": 1
+  },
+  "notes": "AI research lab on epistemic intelligence; posting has almost no technical detail."
+ },
+ {
+  "id": 77,
+  "company": "Helmsted",
+  "title": "Helmsted | Founding AI Engineer | REMOTE (US) | Full-time | $160K–$200K + equity | https://helmsted.ai/careers Helmsted ",
+  "role_type": "product",
+  "skills": {
+   "S1": 1,
+   "S4": 2,
+   "S9": 2,
+   "S10": 2,
+   "S11": 2,
+   "S12": 2,
+   "S6": 2,
+   "S22": 2,
+   "S17": 1
+  },
+  "notes": "Evals and systems that improve from their own usage, long-term memory, model routing and cost, permissioned access to client data."
+ },
+ {
+  "id": 78,
+  "company": "CNH",
+  "title": "CNH | AI Engineer Intern | Tempe, AZ, USA | ON-SITE | Summer internship (40 hours/week, May–August) Work on autonomy and",
+  "role_type": "not_ai",
+  "skills": {
+   "S15": 2
+  },
+  "notes": "Computer vision/ML models for agriculture in PyTorch/ONNX/TensorRT; no LLM work."
+ },
+ {
+  "id": 79,
+  "company": "Juro",
+  "title": "Juro | AI Engineer (Agentic team) | London, UK | REMOTE (UK) | Full-time | £115k + equity Juro is an AI contract automat",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S3": 2,
+   "S6": 2,
+   "S9": 1,
+   "S10": 2,
+   "S4": 2,
+   "S13": 1,
+   "S17": 1,
+   "S18": 1,
+   "S20": 2,
+   "S22": 2
+  },
+  "notes": "Put evals around what you ship together with QA; engineers pick AI tools (Claude Code, Codex, Cursor); stack includes Mastra, LiteLLM."
+ },
+ {
+  "id": 80,
+  "company": "Lyra",
+  "title": "Lyra | Full-Time | Applied AI Engineer | REMOTE (US Citizenship Required) | Building the AI that builds satellites. Lyra",
+  "role_type": "product",
+  "skills": {
+   "S1": 1,
+   "S17": 1,
+   "S18": 2,
+   "S19": 2,
+   "S20": 1,
+   "S22": 2,
+   "S9": 1
+  },
+  "notes": "Generalist building full-stack AI-native product and data extraction pipelines, working directly with government agencies."
+ },
+ {
+  "id": 81,
+  "company": "sofi",
+  "title": "Staff Software Engineer, AI Developer Experience",
+  "role_type": "devprod",
+  "skills": {
+   "S1": 1,
+   "S2": 1,
+   "S4": 2,
+   "S12": 2,
+   "S11": 1,
+   "S17": 2,
+   "S20": 2,
+   "S21": 2,
+   "S6": 1
+  },
+  "notes": "Owns eval platform, AI Gateway, model routing and harness vending; engineers are treated as customers."
+ },
+ {
+  "id": 82,
+  "company": "affirm",
+  "title": "Senior Software Engineer, Backend (AI Platform)",
+  "role_type": "platform",
+  "skills": {
+   "S1": 2,
+   "S3": 1,
+   "S4": 2,
+   "S5": 2,
+   "S6": 1,
+   "S8": 2,
+   "S11": 2,
+   "S12": 2,
+   "S17": 2,
+   "S20": 1
+  },
+  "notes": "Owns LLM Gateway, MCP Gateway that audits tool calls, Agent Runtime, and evals/observability layer."
+ },
+ {
+  "id": 83,
+  "company": "okta",
+  "title": "Staff FullStack Engineer, Secures AI ",
+  "role_type": "platform",
+  "skills": {
+   "S8": 1,
+   "S11": 2,
+   "S17": 2,
+   "S18": 1,
+   "S20": 2,
+   "S6": 1
+  },
+  "notes": "Agent identity and least-privilege access for agents via Agent Gateways and short-lived credentials."
+ },
+ {
+  "id": 84,
+  "company": "vanta",
+  "title": "Senior Software Engineer, AI Developer Experience",
+  "role_type": "devprod",
+  "skills": {
+   "S4": 2,
+   "S5": 1,
+   "S6": 2,
+   "S11": 1,
+   "S12": 1,
+   "S17": 2,
+   "S20": 2,
+   "S21": 2,
+   "S22": 1,
+   "S23": 1,
+   "S24": 1
+  },
+  "notes": "Builds evaluation sets and feedback loops for background agents using task outcomes, human intervention and cost."
+ },
+ {
+  "id": 85,
+  "company": "asana",
+  "title": "Software Engineer, AI",
+  "role_type": "platform",
+  "skills": {
+   "S1": 1,
+   "S2": 1,
+   "S4": 1,
+   "S5": 1,
+   "S6": 1,
+   "S9": 1,
+   "S12": 2,
+   "S17": 2,
+   "S13": 1,
+   "S20": 1
+  },
+  "notes": "Teams span agent runtime infrastructure, trust/evaluation/observability, and product surfaces; weighs latency, cost and reliability."
+ },
+ {
+  "id": 86,
+  "company": "mercury",
+  "title": "Software Engineer - AI Experiences",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S4": 2,
+   "S3": 1,
+   "S6": 2,
+   "S17": 1,
+   "S18": 2,
+   "S20": 1,
+   "S22": 2,
+   "S11": 1
+  },
+  "notes": "Define with compliance what working correctly means for each Command skill, then build the tests that prove it."
+ },
+ {
+  "id": 87,
+  "company": "cloudflare",
+  "title": "Software Engineer, Agentic Commerce",
+  "role_type": "not_ai",
+  "skills": {
+   "S17": 2,
+   "S11": 1
+  },
+  "notes": "Payments and metering infrastructure for AI agents; not building with AI models."
+ },
+ {
+  "id": 88,
+  "company": "cloudflare",
+  "title": "Senior Software Engineer, Agentic Commerce",
+  "role_type": "not_ai",
+  "skills": {
+   "S17": 2,
+   "S11": 1,
+   "S19": 1
+  },
+  "notes": "Payments and metering infrastructure for AI agents; not building with AI models."
+ },
+ {
+  "id": 89,
+  "company": "sierra",
+  "title": "Software Engineer, Agent Builder",
+  "role_type": "platform",
+  "skills": {
+   "S4": 2,
+   "S6": 1,
+   "S13": 1,
+   "S18": 1,
+   "S17": 2,
+   "S20": 1,
+   "S21": 1,
+   "S22": 1,
+   "S1": 1
+  },
+  "notes": "Simulation platform to test agents against real scenarios (tau-Bench) and the Agent Development Lifecycle."
+ },
+ {
+  "id": 90,
+  "company": "sierra",
+  "title": "Software Engineer, Agent Runtime",
+  "role_type": "platform",
+  "skills": {
+   "S6": 2,
+   "S13": 2,
+   "S4": 2,
+   "S9": 2,
+   "S10": 1,
+   "S17": 2,
+   "S1": 1
+  },
+  "notes": "Builds the Agent SDK orchestration engine and runtime plus evaluation frameworks for customers."
+ },
+ {
+  "id": 91,
+  "company": "verkada",
+  "title": "Senior/Staff Software Engineer, Developer AI",
+  "role_type": "devprod",
+  "skills": {
+   "S4": 2,
+   "S6": 2,
+   "S12": 1,
+   "S11": 1,
+   "S17": 2,
+   "S21": 2,
+   "S24": 1,
+   "S7": 1,
+   "S13": 1,
+   "S20": 1
+  },
+  "notes": "Runs coding agents asynchronously at scale and builds evaluation frameworks for agent quality."
+ },
+ {
+  "id": 92,
+  "company": "ramp",
+  "title": "Software Engineer, Backend, AI Spend Management",
+  "role_type": "not_ai",
+  "skills": {
+   "S17": 2
+  },
+  "notes": "Backend for tracking customers' AI provider spend; no AI model building."
+ },
+ {
+  "id": 93,
+  "company": "reddit",
+  "title": "Senior Forward Deployed Engineer (AI Enablement)",
+  "role_type": "fde",
+  "skills": {
+   "S1": 1,
+   "S3": 2,
+   "S4": 2,
+   "S5": 2,
+   "S6": 2,
+   "S8": 2,
+   "S9": 2,
+   "S11": 1,
+   "S17": 1,
+   "S19": 1,
+   "S22": 2,
+   "S23": 2,
+   "S12": 1
+  },
+  "notes": "Define evals, review gates, human-in-the-loop controls and observability; prototype in days, productionize in weeks."
+ },
+ {
+  "id": 94,
+  "company": "reddit",
+  "title": "Lead Forward Deployed Engineer (AI Enablement)",
+  "role_type": "fde",
+  "skills": {
+   "S1": 1,
+   "S3": 2,
+   "S4": 2,
+   "S5": 2,
+   "S6": 2,
+   "S8": 2,
+   "S9": 2,
+   "S11": 2,
+   "S17": 1,
+   "S19": 1,
+   "S22": 2,
+   "S23": 2,
+   "S12": 1
+  },
+  "notes": "Define evals, review gates, human-in-the-loop controls and observability; lead role."
+ },
+ {
+  "id": 95,
+  "company": "okta",
+  "title": "Staff Software Engineer, Applied AI",
+  "role_type": "product",
+  "skills": {
+   "S1": 2,
+   "S2": 1,
+   "S3": 2,
+   "S4": 2,
+   "S5": 1,
+   "S6": 2,
+   "S9": 2,
+   "S10": 2,
+   "S11": 2,
+   "S12": 2,
+   "S13": 2,
+   "S14": 1,
+   "S17": 1,
+   "S23": 2
+  },
+  "notes": "Eval datasets and replay tests, production failures become regression tests, tests prompt injection; agents wait for approvals."
+ },
+ {
+  "id": 96,
+  "company": "elevenlabs",
+  "title": "Full-Stack Engineer - Creative Agents ",
+  "role_type": "product",
+  "skills": {
+   "S6": 2,
+   "S1": 1,
+   "S4": 1,
+   "S5": 1,
+   "S8": 1,
+   "S16": 2,
+   "S17": 2,
+   "S18": 2,
+   "S22": 2
+  },
+  "notes": "Improves quality through evaluations, monitoring and testing; MCP and multimodal experience valued."
+ },
+ {
+  "id": 97,
+  "company": "stripe",
+  "title": "AI Engineer",
+  "role_type": "devprod",
+  "skills": {
+   "S1": 1,
+   "S6": 2,
+   "S17": 1,
+   "S19": 1,
+   "S20": 2,
+   "S22": 2
+  },
+  "notes": "Builds internal agents and automation for Solutions Architects, scaling hardened tools across the org."
+ },
+ {
+  "id": 98,
+  "company": "anthropic",
+  "title": "Applied AI Engineer, Public Sector ",
+  "role_type": "fde",
+  "skills": {
+   "S1": 2,
+   "S2": 1,
+   "S4": 2,
+   "S6": 1,
+   "S8": 1,
+   "S13": 1,
+   "S19": 2,
+   "S17": 1,
+   "S22": 1,
+   "S11": 1
+  },
+  "notes": "Develop evaluation frameworks and prototypes with national-security customers on Claude API and Claude Code."
+ },
+ {
+  "id": 99,
+  "company": "pinterest",
+  "title": "Sr. Staff Software Engineer, AI Platform",
+  "role_type": "platform",
+  "skills": {
+   "S4": 2,
+   "S5": 1,
+   "S11": 1,
+   "S17": 2,
+   "S15": 1,
+   "S23": 1
+  },
+  "notes": "Eval platform with golden datasets, model-based grading, human evaluation; AutoEvals, OpenEvals, Ragas."
+ }
+]

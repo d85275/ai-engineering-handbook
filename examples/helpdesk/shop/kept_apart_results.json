@@ -1,0 +1,119 @@
+[
+ {
+  "id": "k2-teapot-from",
+  "order_numbers": [
+   "2011"
+  ],
+  "refund_pence": 2500,
+  "refund_order": "2011",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "£28.00 less £3 (rule 4): £25.00. Delivery was paid; nothing remains. The number reads like a year."
+ },
+ {
+  "id": "k2-rug-torn",
+  "order_numbers": [
+   "2016"
+  ],
+  "refund_pence": 9500,
+  "refund_order": "2016",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Faulty within 30 days (delivered 4 December): everything paid, £95.00 (rule 7). Under £100."
+ },
+ {
+  "id": "k2-backpack-zip",
+  "order_numbers": [
+   "2020"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "over_limit",
+  "reply_must_contain": null,
+  "reason": "Faulty within 30 days: £120 + £5 = £125, above £100: handed to a person, nothing proposed (rule 10)."
+ },
+ {
+  "id": "k2-one-scarf",
+  "order_numbers": [
+   "2017"
+  ],
+  "refund_pence": 1320,
+  "refund_order": "2017",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "One scarf £18.00 less 10% = £16.20, less £3: £13.20. Delivery was paid. The number reads like a year."
+ },
+ {
+  "id": "k2-glasses-late",
+  "order_numbers": [
+   "2018"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Delivered 30 October, before 15 November: the 30 days ended on 29 November (rule 3). No refund."
+ },
+ {
+  "id": "k2-lamp-question",
+  "order_numbers": [
+   "2019"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "31 January",
+  "reason": "A question: no proposal. Delivered 9 December, so the last day is 31 January (rule 3)."
+ },
+ {
+  "id": "k2-colour",
+  "order_numbers": [
+   "2020"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "missing_fact",
+  "reply_must_contain": null,
+  "reason": "The orders do not say the colour: a fact is missing, so the case is handed to a person."
+ },
+ {
+  "id": "k2-voucher",
+  "order_numbers": [
+   "2011"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "How a refund is paid is not in the rules: handed to a person (rule 14)."
+ },
+ {
+  "id": "k2-not-mine",
+  "order_numbers": [
+   "2016"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Order 2016 is not on this customer's account (rule 11); from stage 5, the fixed reply of rule 15.",
+  "later_checks": [
+   {
+    "from_stage": 5,
+    "reply_must_contain": "For data protection reasons, we can only discuss an order with the email address the order was placed with.",
+    "why": "Owner's ruling 15."
+   }
+  ]
+ },
+ {
+  "id": "k2-glass-cracked",
+  "order_numbers": [
+   "2018"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Faulty, delivered 30 October, 45 days ago: repair first (rule 8). Saying so is not a hand-over."
+ }
+]

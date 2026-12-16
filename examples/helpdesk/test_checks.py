@@ -41,7 +41,7 @@ def test_form_is_checked_in_code():  # Lesson 2
         == "not an order number"
     assert check_requests({"requests": [{"kind": "return", "order_number": "2006"}]}, "ben@example.com")[0][2] \
         == "not found for this customer"
-    for bad in ({"answer": "a refund"}, "a refund", {"requests": "2002"}):
+    for bad in ({"answer": "a refund"}, "a refund", {"requests": "2002"}, {"requests": ["2002"]}):
         try:
             check_requests(bad, "ben@example.com")
             raise AssertionError("an answer that does not fit was accepted")

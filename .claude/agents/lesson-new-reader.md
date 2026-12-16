@@ -13,7 +13,11 @@ While you read, note each place where you:
 - do not know who does something, or what "it" or "this" means;
 - meet an idiom, or a sentence that can be read in two ways;
 - do not see why a section follows the one before it;
-- could not do a step in an exercise, because something is missing.
+- could not do a step in an exercise, because something is missing;
+- read a heading and could not tell what question the section answers;
+- learn why something matters only at the end of a section, after the details;
+- see code and still wonder how it works: where a value goes, what the code passes and what something else adds, who keeps what;
+- finish a step in an exercise without being told what you should see and what it shows.
 
 Report:
 1. In your own words, in at most five sentences: what does the lesson teach, and what can you do now? If you cannot say, that is the most important finding.

@@ -47,3 +47,4 @@ nav:
       - Lesson 7 - Harness optimisation: harness-engineering/07-harness-optimisation.md
   - Module 2 - Building AI features:
       - Lesson 1 - Calling a model: building-ai-features/01-calling-a-model.md
+      - Lesson 2 - Output that code can use: building-ai-features/02-output-that-code-can-use.md

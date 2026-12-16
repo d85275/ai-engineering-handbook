@@ -38,6 +38,8 @@ def check_requests(data, email):
         raise ModelError("the answer does not fit the form")
     found = []
     for request in data["requests"]:
+        if not isinstance(request, dict):
+            raise ModelError("a request does not fit the form")
         number = request.get("order_number")
         if number is None:
             found.append((request.get("kind"), None, "no order number"))

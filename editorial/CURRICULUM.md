@@ -129,9 +129,9 @@ Approved by the owner on 15 December 2026 (Lessons 1 to 5) and the same day afte
 - **Reader builds:** stage 1. A script that answers a customer, and then the customer's next message in the same session.
 - **Check:** measured on 15 December 2026. The second answer uses a fact from the first message, and the script prints the token counts of both answers. `python stage1.py --fail` makes two calls fail on purpose, and both end with a report, not a crash: a time limit that is too short, and an unknown model. The unknown model teaches a trap: in a session, the SDK raises no error (a single `query()` raises `ResultError`, documented, not tested); the error text arrives as an ordinary answer, and only `is_error` on the result says that the call failed. So code checks the result before it uses any text.
 - **Reader can:** say what their code sends and gets back, keep a conversation as a session, and handle a failed or slow call.
-- **Owns:** the call with the SDK (model, instructions, message); turning off what the SDK would add by itself (Claude Code's tools, settings and `CLAUDE.md` files via `setting_sources=[]`, MCP servers via `strict_mcp_config`, auto memory via `env`), because otherwise the reader's own files change the results; keeping a session; token counts (cost follows tokens: a link to the pricing page, no prices); the login; failed and slow calls. For failures the lesson first says what the runtime already does: it tries a failed request again and has a time-out, both set by environment variables (to verify in the build). The reader's code adds only three things: one time limit around each answer (starting the runtime is outside it), catching the SDK's error, and a report.
+- **Owns:** the call with the SDK (model, instructions, message); turning off what the SDK would add by itself (Claude Code's tools, settings and `CLAUDE.md` files via `setting_sources=[]`, MCP servers via `strict_mcp_config`, auto memory via `env`), because otherwise the reader's own files change the results; keeping a session; token counts (cost follows tokens: a link to the pricing page, no prices); the prompt cache, and that it is not memory; the login; failed and slow calls. For failures the lesson first says what the runtime already does: it tries a failed request again and has a time-out, both set by environment variables (to verify in the build). The reader's code adds only three things: one time limit around each answer (starting the runtime is outside it), catching the SDK's error, and a report.
 - **Read, not run:** a small table, SDK beside raw Messages API: the messages sent again on every turn, `system`, `max_tokens`, `stop_reason`, `usage`, the errors for "too many requests" and "overloaded", and one line on streaming. Marked "not run in this course", with a link.
-- **One line each:** a turn is one answer of the model, which may ask for tool calls; this stage allows one turn (Lesson 6). Use only made-up data.
+- **One line each:** a turn is one answer of the model, which may ask for tool calls; this stage allows one turn (Lesson 6). Use only made-up data. Where the runtime runs (on your server, next to your code) and that the SDK is one way among several: a mention; hosting is Module 4.
 - **Leaves out:** the form of the output (2); shop facts (3); turns and the loop (6).
 - **Next problem:** the customer asks about an order. Its number is somewhere inside the text.
 
@@ -263,7 +263,7 @@ Each facet is taught once, in the lesson shown.
 | Tools (Module 2) | Designing a tool: M1 L3 · a Python function as a tool, the loop the SDK runs, facts up front or by tools: M2 L6 · tools that refuse, state kept in code, a repeated request adds nothing: M2 L7 |
 | Traces | Following the steps of an agent, stored and sent to Langfuse: M2 L6 · reading a sample of real use: M2 L8 |
 | Prompt injection | What it is: M1 L4 · attack messages as tests in a product: M2 L7 |
-| Tokens and cost (Module 2) | Context tokens: M1 L2 · token counts in a result: M2 L1 · tokens of facts sent up front against tools: M2 L6 · time and tokens per request, choosing a model: M2 L8 |
+| Tokens and cost (Module 2) | Context tokens: M1 L2 · token counts in a result, prompt cache: M2 L1 · tokens of facts sent up front against tools: M2 L6 · time and tokens per request, choosing a model: M2 L8 |
 | A person in the loop | Handing a case to a person, with a reason: M2 L3 · deciding from evidence which replies a person still reads (`send_or_hold`): M2 L5 · approval outside the conversation, code checks again: M2 L7 |
 | MCP | What it is, and connecting a server: M1 L3 · the SDK serving your functions from a server inside your program, and the tool names: M2 L6, mention · a server for other programs: Module 3 |
 
@@ -278,6 +278,15 @@ Checkout carries the reader through the module. The harness and Freehand example
 ## Known gaps in published lessons
 
 None recorded. Lessons 1 and 2 were rewritten to their contracts on 12 December 2026. Add a row (location, gap, fix) when a review finds one that is not fixed at once.
+
+## Topics no lesson covers yet
+
+Topics that matter for an AI engineering job but that no lesson owns. A row is a note for the next decision about the course, not a promise of a lesson. Add the evidence and the date.
+
+| Topic | What is missing | Evidence | Added |
+|---|---|---|---|
+| Sandboxes for a product's agent | Where a product's agent runtime runs: an isolated container with no secrets and no other customers' data. Module 1, Lesson 4 owns sandboxing for a coding agent; Module 4 (hosting and rollout) is the nearest planned home. The help desk avoids the problem by giving the runtime no built-in tools that run commands. The Agent SDK's [hosting page](https://code.claude.com/docs/en/agent-sdk/hosting) recommends a sandboxed container for the runtime itself | 4 of 100 postings ([research/2026-12-ai-engineer-jobs/findings.md](research/2026-12-ai-engineer-jobs/findings.md)), mostly platform and coding-agent roles. Low priority | 15 December 2026 |
+| Durable agent state | How a conversation or a long agent task survives a restart or a crash. An SDK session lives in one process and a file on one server's disk ("a long-lived process tied to local state", hosting page), so products store the state themselves. Nearest planned homes: Module 3 (memory, your own loop) or Module 4 (hosting) | 2 of 100 postings ask for durable state or durable execution. Low priority | 15 December 2026 |
 
 ## Changing this map
 

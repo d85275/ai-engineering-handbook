@@ -1,6 +1,6 @@
 # Lesson 1 — Calling a model
 
-**Module 2 · Building AI features · Version 1.0.0 · Last revised 15 December 2026**
+**Module 2 · Building AI features · Version 1.1.0 · Last revised 16 December 2026**
 
 About 20 minutes. Read Module 1 first, especially [Lesson 1](../harness-engineering/01-agent-architecture.md) and [Lesson 2](../harness-engineering/02-context-engineering.md).
 
@@ -26,6 +26,8 @@ flowchart LR
 
 Your code starts the flow. Each arrow shows what one part sends to the next.
 
+A product built with the Agent SDK runs a copy of Claude Code, without its terminal, next to your code: on your own server, where the documentation recommends a container. Its hosting guide says: "Hosting it is not like hosting a stateless API wrapper. Every running agent is a long-lived process tied to local state" ([Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting)). In other words, each conversation needs a program that keeps running and keeps files on that server; it is not a service that forgets everything after each request. The Agent SDK is one way to build an AI feature, not the only one. Many products send their requests to the model's API directly, or use a framework inside their own program. This module uses the SDK because it already runs the agentic loop of Module 1, and because you can run the examples with your Claude Code login.
+
 A request needs three things from you: which model, your instructions, and the message. This is the start of [`stage1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/stage1.py):
 
 ```python
@@ -46,7 +48,9 @@ OPTIONS = ClaudeAgentOptions(
 - **The model.** The code uses the full name. A short name such as `haiku` is an alias, and Claude Code's documentation says that aliases "update over time" ([Model configuration](https://code.claude.com/docs/en/model-config)). With the full name, a result that you measure today belongs to a known model.
 - **The instructions.** The **system prompt** is the part of a request that holds instructions for the whole conversation. A string in `system_prompt` replaces the default system prompt completely ([Modifying system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts)).
 
-The message is sent by the function `answer`. These are its first lines:
+Your code sets these options once.
+
+Your code sends each customer message with the function `answer`. These are its first lines:
 
 ```python
 async def answer(client, text):
@@ -58,22 +62,22 @@ async def answer(client, text):
             texts += [block.text for block in message.content if isinstance(block, TextBlock)]
 ```
 
-Here `client` is a `ClaudeSDKClient`: the SDK's object that holds one conversation. `client.query(text)` sends the customer's message. `receive_response()` then gives your code several message objects from the SDK, one after another. An `AssistantMessage` holds the model's answer as blocks of text. The last object is a `ResultMessage`, which says how the call ended ([Python reference](https://code.claude.com/docs/en/agent-sdk/python)).
+Here `client` is a `ClaudeSDKClient`: the SDK's object that holds one conversation. The options go into the client when your code creates it, in the line `async with ClaudeSDKClient(options=OPTIONS) as client:`. So `client.query(text)` passes only the customer's message. The client started the runtime with the options, and the runtime adds them to each request. `receive_response()` then gives your code several message objects from the SDK, one after another. An `AssistantMessage` holds the model's answer as blocks of text. The last object is a `ResultMessage`, which says how the call ended ([Python reference](https://code.claude.com/docs/en/agent-sdk/python)).
 
 Only two of the seven options, `model` and `system_prompt`, describe our request. The other five are there because this runtime normally drives a coding agent, and a coding agent's runtime adds things without being asked.
 
-## 2. What does the runtime add when you do not turn it off?
+## 2. How do you keep your Claude Code setup out of the help desk?
 
-In Module 1 it was useful that Claude Code loaded your `CLAUDE.md`, your settings and your tools. If the help desk also loaded these files, it would answer differently on your computer and on a colleague's, and your results would not match ours.
+In Module 1 it was useful that Claude Code brought its built-in tools and loaded your `CLAUDE.md`, your settings, your MCP servers and the notes that auto memory saves. Together they are your setup for coding: your instructions, what you allow, and what your tools can reach. None of it belongs in a product that strangers talk to. The help desk would follow your coding instructions while it answers a customer, a customer's message would reach a model that can use your tools and your MCP servers, and notes about your work could end up in a request. It would also answer differently on your computer and on a colleague's.
 
-First, one word that the table uses. A **turn** is one answer of the model, which may ask for tool calls ([Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop)).
+Four of the other five options keep most of your setup out of the help desk, and the fifth, `max_turns`, limits how long the model may work on one message. The table shows the first three and `max_turns`; the paragraph after it explains `env`.
 
 | Option in stage 1 | Without this option | With this option |
 |---|---|---|
-| `tools=[]` | The model can use Claude Code's built-in tools, which read files and run commands | "All built-ins are removed" ([Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools)) |
+| `tools=[]` | The model can use Claude Code's built-in tools, which read files and run commands | Claude Code's built-in tools are gone: "All built-ins are removed" ([Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools)) |
 | `setting_sources=[]` | The SDK loads the same files as Claude Code: your personal, project and local settings, `CLAUDE.md` files, and the skills in `.claude/` | None of these files is loaded ([Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features)) |
 | `strict_mcp_config=True` | The runtime also connects MCP servers ([Module 1, Lesson 3](../harness-engineering/03-capability-engineering.md)) that are set up in your project, your user settings, your plugins or your claude.ai account | Only servers that the code passes are used. Stage 1 passes none |
-| `max_turns=1` | The model can ask for tools again and again | One turn. Stage 1 has no tools, so one is enough |
+| `max_turns=1` | The model can ask for tools, get the results and answer again, many times: the agentic loop of [Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md). Each answer is one **turn** ([Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop)) | One turn for each message (one `client.query`), not for the whole conversation. Stage 1 has no tools, so one is enough |
 
 A help desk reads messages from strangers, so the first row is also a safety decision. A model that has no shell cannot run a command, whatever a message tells it to do (prompt injection, [Module 1, Lesson 4](../harness-engineering/04-control-and-safety.md)).
 
@@ -83,12 +87,12 @@ The request no longer depends on these files on your computer. But a customer ra
 
 ## 3. How does the second message know about the first?
 
-The model keeps nothing between requests. Each request must contain whatever the model still needs from the conversation, so some program has to keep the earlier messages and send them again ([Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md)).
+The model keeps nothing between requests: every fact about the conversation must be in the request. So some program has to keep the earlier messages and send them again ([Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md)).
 
 With the SDK, the runtime does this for you, if you stay in one **session**. The SDK offers two ways to ask ([Python reference](https://code.claude.com/docs/en/agent-sdk/python)):
 
 - The function `query()` starts a new session with each call, unless you tell it to continue an earlier one. Use it for one question with no follow-up.
-- An object of the class `ClaudeSDKClient` keeps one session for all the messages that you send through it. Use it for a conversation.
+- An object of the class `ClaudeSDKClient` keeps one session: you pass only each new message, and the runtime keeps the earlier ones and sends them again. Use it for a conversation.
 
 Stage 1 uses the second:
 
@@ -118,21 +122,29 @@ Help desk: You mentioned you bought a lamp last week. I don't have your order de
 
 The second customer message does not contain the word "lamp", but the second answer does. The runtime sent the first message and the first answer again, together with the second message. Your answers will be worded differently.
 
-### What do the token counts show?
+### Why count the tokens?
 
-The `ResultMessage` carries the token counts of the answer in its `usage` field. Tokens are the small pieces of text in which a model measures its input and output ([Module 1, Lesson 2](../harness-engineering/02-context-engineering.md)). The script prints three numbers for the input because of the **prompt cache**. The provider can keep the start of a request, its prefix, for a short time: by default 5 minutes, and each use starts the 5 minutes again. When a later request begins with the same text, that part is read from the cache, which costs less than normal input. "Written to cache" means that this request stored a part for later requests ([Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). Which column a token lands in depends on what was already stored, so the split can look surprising: here, an earlier run had probably stored the runtime's text and our instructions, so even the first answer read 629 tokens from the cache.
+Tokens are the small pieces of text in which a model measures its input and output ([Module 1, Lesson 2](../harness-engineering/02-context-engineering.md)). They decide what a request costs: a provider charges by the number of input and output tokens, at different rates for each model and for cached text ([Pricing](https://platform.claude.com/docs/en/about-claude/pricing)). They also decide whether a request fits in the model's context window. So print the counts from the start of your project. They also show what the runtime really sends.
 
-Added together, the three numbers are all the input tokens of the request. For this lesson, look at the total:
+The `ResultMessage` carries the counts in its `usage` field. Every column except Output counts the tokens of the request; Output counts the answer:
 
-| | Not from the cache | Read from the cache | Written to the cache | Input in total | Output |
+| | Input, not from the cache | Read from the cache | Written to the cache | Input in total | Output |
 |---|---|---|---|---|---|
 | First answer | 2 | 629 | 0 | 631 | 68 |
 | Second answer | 2 | 0 | 732 | 734 | 54 |
 
-- **The second request is larger: 734 input tokens against 631.** It contains the whole conversation so far, so a long conversation uses more input tokens with every message.
+- **The second request is larger: 734 input tokens against 631.** Your code sent only the new message, but the runtime sent the whole conversation so far. So a long conversation uses more input tokens with every message.
 - **The first request is larger than our text.** Our instructions and the first message are fewer than 30 words, but the request had 631 input tokens. Our string replaced Claude Code's system prompt, but the runtime still adds text of its own to the request. We did not look at that text.
 
-**Cost follows tokens.** A provider charges by the number of input and output tokens, at different rates for each model and for cached text ([Pricing](https://platform.claude.com/docs/en/about-claude/pricing)). So print the counts from the start of your project.
+For both points, look at the total.
+
+### Why are there three input numbers?
+
+The three input columns, added together, are all the input tokens of the request. There are three because of the **prompt cache**. The provider can keep the start of a request, its prefix, for a short time, and each use starts that time again. When a later request begins with the same text, that part is read from the cache, which costs less than normal input. "Written to the cache" means that this request stored a part for later requests. The API's default time is 5 minutes ([Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). Claude Code asks for one hour instead, for Agent SDK requests too, when you log in with a Claude subscription and stay within the usage that your plan includes ([How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching#which-ttl-each-request-gets)).
+
+The cache is not memory. It is used only when the request already contains the same text, and the model reads the same request with or without it. Only the cost and the speed change.
+
+Which column a token lands in depends on what was already stored, so the split can look surprising. In the run above, an earlier run of the script within the hour had probably stored the runtime's text and our instructions, so even the first answer read 629 tokens from the cache. In a run hours later, the first answer read nothing from the cache and wrote 629 tokens to it. Why the second answer above read nothing from the cache, we did not find out: in another run, the second answer read 629 tokens from the cache and wrote 160. So a read of 0 in your own run does not mean that your code is wrong. The full `usage` field of that other run, which has more detail than our script prints, showed that its cache writes were kept for one hour, not 5 minutes.
 
 Every one of these tokens is counted on somebody's account. So far, the script has not said whose account.
 
@@ -140,7 +152,7 @@ Every one of these tokens is counted on somebody's account. So far, the script h
 
 The script contains no key and no password. In our runs, the runtime used the Claude Code login on the computer. The SDK documentation describes only an API key; using the Claude Code login is what we tested, not what the documentation promises.
 
-That is acceptable for learning, and only for learning. The SDK's documentation says ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)):
+That is acceptable for learning, and only for learning. When you log in to Claude Code with a Claude subscription, that is a claude.ai login, and the SDK's documentation says ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)):
 
 > Unless previously approved, Anthropic does not allow third party developers to offer claude.ai login or rate limits for their products, including agents built on the Claude Agent SDK. Use the API key authentication methods described in the Quickstart instead.
 
@@ -174,9 +186,9 @@ async def answer_safely(client, text, time_limit=TIME_LIMIT):
     return False
 ```
 
-`TIME_LIMIT` is 60 seconds in stage 1. `asyncio.wait_for` stops waiting for an answer after that time, with all the runtime's retries included.
+`TIME_LIMIT` is 60 seconds in stage 1. The 60 seconds include all of the runtime's retries. After that time, `asyncio.wait_for` stops waiting for an answer.
 
-The guard covers the answer only. Starting the runtime, in the line `async with ClaudeSDKClient`, is outside it. So `answer_safely` can catch an SDK error such as `ProcessError`, when the Claude Code process fails. It cannot catch `CLINotFoundError`, which the SDK raises when it cannot find a Claude Code program to start ([Python reference](https://code.claude.com/docs/en/agent-sdk/python)): then the program stops with that error before any message is sent.
+The guard covers the answer only. Starting the runtime, in the line `async with ClaudeSDKClient`, is outside it. So `answer_safely` can catch an SDK error such as `ProcessError`, when the Claude Code process fails. It cannot catch `CLINotFoundError` (CLI: command-line interface, here Claude Code), which the SDK raises when it cannot find a Claude Code program to start ([Python reference](https://code.claude.com/docs/en/agent-sdk/python)): then the program stops with that error before any message is sent.
 
 ### Why is catching errors not enough?
 
@@ -209,38 +221,39 @@ The lines that print the token counts are left out here. `python stage1.py --fai
 
 This result is for a session. For a single `query()` call, the reference says that the SDK raises a `ResultError` when the run ends with an error result. We did not test that. In both cases the rule is the same: **check the result before you use the text.**
 
-The session, the retries and the token counts were all work that the runtime did. Many other tools, and many job descriptions, work with the request that the runtime sends: the raw request to the model's API. So it helps to know what that request looks like.
+The session, the retries and the token counts were all work that the runtime did. Many other tools work with the request that the runtime sends, the raw request to the model's API. So it helps to know what that request looks like.
 
 ## 6. What does the same request look like without the SDK?
 
-Each model request that the runtime sends is one HTTP request to the provider's API. For Claude, that is the Messages API. **This section is not run in this course**, because it needs an API key.
+Each model request that the runtime sends is one HTTP request to the provider's API. In stage 1, with no tools and one turn, each answer comes from one such request, unless the runtime has to try again. For Claude, that is the Messages API. **This section is not run in this course**, because it needs an API key. It shows the shape of that request, so that you can read it in logs or write it yourself.
 
-This is the body of a request from Anthropic's documentation, for the second message of a conversation ([Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)). We left out the URL and the three HTTP headers, which carry the API key, the API version and the content type:
+Here is stage 1's second message written as such a request. We wrote this body ourselves from the format in Anthropic's documentation ([Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages)); we did not send it. The URL and the three HTTP headers are left out: they carry the API key, the API version and the content type.
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-haiku-5-5",
   "max_tokens": 1024,
+  "system": "You answer customers of a small online shop. Answer in one or two short sentences.",
   "messages": [
-    {"role": "user", "content": "Hello, Claude"},
-    {"role": "assistant", "content": "Hello!"},
-    {"role": "user", "content": "Can you describe LLMs to me?"}
+    {"role": "user", "content": "Hello, my name is Ana. I bought a lamp last week."},
+    {"role": "assistant", "content": "Hi Ana, thanks for reaching out! I'm sorry, I don't have details about your order here, but I'd be glad to help with questions about your lamp, returns, or anything else. What can I do for you?"},
+    {"role": "user", "content": "What did I say that I bought?"}
   ]
 }
 ```
 
-The response contains the answer and, among other fields, `"stop_reason": "end_turn"` and `"usage": {"input_tokens": 30, "output_tokens": 309}`.
+`messages` holds Ana's conversation in order: her first message, the first answer, and her new message. The request that the runtime really sends also contains the runtime's own text (section 3). The table compares each part. In the raw API, `messages`, `system` and `max_tokens` go in the request; `stop_reason` and `usage` come back in the response, together with the answer.
 
 | Part | With the Agent SDK | In the raw request |
 |---|---|---|
-| Earlier messages | The session keeps them, and the runtime sends them again | Your code sends the whole `messages` list every time. The page says that the API "is stateless" by default |
+| Earlier messages | The session keeps them, and the runtime sends them again | Your code sends the whole `messages` list every time. The documentation says that the API "is stateless" by default |
 | Instructions | `system_prompt` | The `system` field |
-| Length of the answer | Not set in stage 1 | `max_tokens`: the most tokens that the model may generate |
+| Length of the answer | Not set in stage 1, so the runtime's own setting applied. We did not look at its value | `max_tokens`: the most tokens that the model may generate. Every request in the documentation sets it |
 | Why the answer ended | `ResultMessage`: `is_error` and `subtype` | `stop_reason`, for example `end_turn`, or `max_tokens` when the limit cut the answer short ([Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)) |
 | Token counts | `ResultMessage.usage` | `usage` |
 | Too many requests, or busy servers | The runtime tries again | An HTTP error instead of an answer: 429 `rate_limit_error` or 529 `overloaded_error` ([Errors](https://platform.claude.com/docs/en/api/errors)). Your code decides whether to wait and try again |
 
-**Streaming** is one more word that you will meet: with `"stream": true`, the API sends the answer in pieces while the model writes it ([Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming)). This module does not use it.
+With `"stream": true`, the API sends the answer in pieces while the model writes it ([Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming)). This module does not use streaming.
 
 ## Try it
 
@@ -257,15 +270,30 @@ Use a normal terminal, not a terminal inside a Claude Code session. A shell insi
     python stage1.py
     ```
 
-    `python stage1.py` makes two model requests.
+    `python stage1.py` sends Ana's two messages in one session, and makes two model requests.
 
-2. Check two things. Does the second answer name the lamp? Add the three input numbers of each answer: is the second total larger than the first?
-3. Run `python stage1.py --fail`. Each of the two calls must end with a line that contains `failed:`, and the program must not crash. The runtime may also print a line of its own that starts with `[claude-code:unrecognized_model]`.
+    **What you will see:** each customer message, the help desk's answer, the model name, and a line of token counts. Your answers will be worded differently from ours.
+
+2. Check two things:
+    - **Does the second answer name the lamp?** The second message does not say "lamp". If the answer names it, the runtime sent the first message again (section 3).
+    - **Is the second request larger?** Add the three input numbers of each answer: "tokens in", "read from cache" and "written to cache". The second total should be larger than the first, as in our table, 734 against 631. Do not compare the cache columns with ours: how the tokens split between them depends on what was stored before your run.
+
+3. Run `python stage1.py --fail`. It makes two calls fail on purpose: one asks for a model that does not exist, and one has a time limit of 0.01 seconds.
+
+    **What you will see:** each of the two calls ends with a line that contains `failed:`, and the program does not crash. The runtime may also print a line of its own that starts with `[claude-code:unrecognized_model]`.
+
+    This shows the two rules of section 5. The unknown model's error text arrives like an answer, and only `is_error` on the result stops it from being printed as the help desk's reply. The slow call is stopped by your own time limit, not by the runtime.
+
+4. Optional: open `stage1.py`, add a third message to the list `CUSTOMER_MESSAGES`, for example `"What was my name?"`, and run `python stage1.py` again.
+
+    **What you will see:** three answers. The third answer should say Ana, although only the first customer message gave the name. The third input total should be the largest of the three. In our check run on 15 December 2026, the totals were 631, 729 and 822. Totals vary a little between runs, because each answer is worded differently, and earlier answers are part of later requests.
+
+    Each message is one request on your own login, and the request grows with every message.
 
 ## Key takeaways
 
 - With the Agent SDK, your code sends a model, instructions and a message to Claude Code's runtime, and the runtime sends the model request. Your code gets back the answer and a result.
-- Turn off what the runtime would add by itself: tools, settings and `CLAUDE.md` files, MCP servers and auto memory. Otherwise your results depend on your computer.
+- Keep your Claude Code setup out of the product: built-in tools, settings and `CLAUDE.md` files, MCP servers and auto memory. They hold your coding instructions and your access, and they make results depend on your computer.
 - A session keeps the conversation. Every request still contains all of it, so the input tokens grow with each message.
 - The runtime already tries again and has a time-out for each attempt. Your code adds one time limit for each answer, catches the SDK's errors and reports the failure.
 - Check `is_error` on the result before you use any text. An error can look like an answer.
@@ -278,7 +306,7 @@ The help desk can now answer, and continue a conversation. But each answer is a 
 
 ## Sources
 
-- Claude Agent SDK: [Overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart) · [Python reference](https://code.claude.com/docs/en/agent-sdk/python) · [Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) · [Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features) · [Modifying system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) · [Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop) · [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
-- Claude Code: [Error reference](https://code.claude.com/docs/en/errors) · [Environment variables](https://code.claude.com/docs/en/env-vars) · [Model configuration](https://code.claude.com/docs/en/model-config)
+- Claude Agent SDK: [Overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) · [Quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart) · [Python reference](https://code.claude.com/docs/en/agent-sdk/python) · [Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) · [Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features) · [Modifying system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) · [Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop) · [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
+- Claude Code: [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching) · [Error reference](https://code.claude.com/docs/en/errors) · [Environment variables](https://code.claude.com/docs/en/env-vars) · [Model configuration](https://code.claude.com/docs/en/model-config)
 - Claude API: [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) · [Errors](https://platform.claude.com/docs/en/api/errors) · [Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming) · [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
 - Our own runs of [`stage1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/stage1.py) and `stage1.py --fail`, 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. All documentation pages were read on the same day

@@ -30,7 +30,7 @@ The module is one argument. Each lesson ends on the problem that the next one so
 |---|---|---|---|
 | 1. Calling a model | [Published](../docs/building-ai-features/01-calling-a-model.md) | What happens when your own code asks a model? | The customer asks about an order, and its number is somewhere inside the text |
 | 2. Output that code can use | Planned | How do you turn a customer's message into data that code can use? | Code has the right order, but the model does not know the order or the shop's rules |
-| 3. Answers from your own facts | Planned | How do you get a useful answer from your own facts, including when the facts are not enough? | Ten drafts look right at a glance, but Lesson 2 showed a valid answer that was wrong |
+| 3. Answers from your own data | Planned | How does the model answer from the shop's data, which your code fetches, and what happens when that data is not enough? | Ten drafts look right at a glance, but Lesson 2 showed a valid answer that was wrong |
 | 4. Testing a feature that varies | Planned | How often is the help desk right, and where does it fail? | Nearly all tests pass, but they check only what someone listed in advance |
 | 5. Reading the replies, and a model as judge | Planned | How do you find and check the failures that your tests do not look for? | Some answers are in records that no fixed step reads. Should code or the model choose what to read? |
 | 6. Facts up front, tools for the rest | Planned | Who should choose what to look up next, code or the model, and how do you build and measure both? | Replies name amounts before a person sees them, and the tools check nothing |
@@ -147,10 +147,10 @@ Approved by the owner on 15 December 2026 (Lessons 1 to 5) and the same day afte
 - **Leaves out:** how often the content is wrong (4).
 - **Next problem:** code has the right order, but the model does not know the order or the shop's rules.
 
-### Module 2, Lesson 3 — Answers from your own facts
+### Module 2, Lesson 3 — Answers from your own data
 
 - **Job skill:** prompts (22%; often taken for granted), and handing a case to a person.
-- **Question:** how do you get a useful answer from your own facts, including when the facts are not enough?
+- **Question:** how does the model answer from the shop's data, which your code fetches, and what happens when that data is not enough? The lesson names this grounding.
 - **Starts from:** the order that code found (2); selecting what goes into context (Module 1, Lesson 2: apply).
 - **Reader builds:** stage 3. The draft: a reply, a proposed refund, and `hand_over`, which is empty or one of `over_limit`, `missing_fact`, `outside_rules`. Code removes the refund from a draft that is handed over.
 - **Check:** the first 10 daily messages. The reader reads the ten drafts: each uses the facts of the order or is handed over. At a glance most look right; in the latest runs two to four of the ten were wrong (`long-angry` and `phone-number` in every run, sometimes a refund or an unneeded hand-over). The lesson says that a reader's own ten may already show a failure, and that Lesson 4 measures it.

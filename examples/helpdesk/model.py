@@ -1,4 +1,4 @@
-"""One function that all stages from Lesson 2 on use to ask the model."""
+"""One function that asks the model for one answer, in a new session."""
 import os
 
 from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock,
@@ -13,7 +13,22 @@ class ModelError(Exception):
 
 
 async def ask(instructions, prompt, schema=None, model=MODEL):
-    """Ask once. Returns (answer, result). With a schema, the answer is a dict that fits it."""
+    """Ask the model once. Each call is a new session, with no earlier messages.
+
+    Stage 2 asks the model through this function, so the options that keep
+    most of your Claude Code setup out are set in one place.
+
+    instructions: the system prompt. It tells the model its job, and it is
+        the same for every message that a stage handles.
+    prompt: the user message of this request: the input that the model does
+        its job on. It changes with every call. In stage 2 it is the
+        customer's message.
+    schema: a JSON Schema. With a schema, the answer is a dict that fits it.
+        Without one, the answer is the model's text.
+
+    Returns (answer, result). result is the SDK's ResultMessage, which holds
+    the token counts. Raises ModelError when there is no usable answer.
+    """
     options = ClaudeAgentOptions(
         model=model, system_prompt=instructions, tools=[], setting_sources=[],
         strict_mcp_config=True,

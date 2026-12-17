@@ -17,7 +17,9 @@ While you read, note each place where you:
 - read a heading and could not tell what question the section answers;
 - learn why something matters only at the end of a section, after the details;
 - see code and still wonder how it works: where a value goes, what the code passes and what something else adds, who keeps what;
-- finish a step in an exercise without being told what you should see and what it shows.
+- finish a step in an exercise without being told what you should see and what it shows;
+- do a step in an exercise that only repeats what the lesson already showed, with nothing to change or find out;
+- meet a key word, such as "facts" or "the form", and cannot say what it holds, where it comes from, or who provides it.
 
 Report:
 1. In your own words, in at most five sentences: what does the lesson teach, and what can you do now? If you cannot say, that is the most important finding.

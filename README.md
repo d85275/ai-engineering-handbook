@@ -12,6 +12,13 @@ A practical handbook for engineers who use AI agents in everyday software develo
 - [Lesson 6: Team setup](docs/harness-engineering/06-team-setup.md), with a complete [example project](examples/README.md) and a [prompt for a guided setup](examples/guided-setup.md)
 - [Lesson 7: Harness optimisation](docs/harness-engineering/07-harness-optimisation.md)
 
+## Module 2 — Building AI features
+
+The module builds a help desk for a made-up online shop, step by step, in an [example project](examples/helpdesk/README.md). More lessons follow, one at a time.
+
+- [Lesson 1: Calling a model](docs/building-ai-features/01-calling-a-model.md)
+- [Lesson 2: Output that code can use](docs/building-ai-features/02-output-that-code-can-use.md)
+
 Each lesson includes practical examples, exercises, trade-offs and primary sources. Examples are illustrative rather than measured performance claims.
 
 ## Contributing and agent handover
@@ -21,7 +28,7 @@ Start with [AGENTS.md](AGENTS.md), then read the [editorial runbook](editorial/R
 ## Local preview
 
 ```sh
-python -m pip install -r requirements.txt
+python3 -m pip install -r requirements.txt
 mkdocs serve
 ```
 

@@ -82,7 +82,8 @@ Aim for 1,800 to 2,800 words, counted with `wc -w`, and four to six teaching sec
 - **Be concrete.** Say exactly what happens, to what, and who does it. "It limits which files a command can change" is clear; "it stops a command reaching too far" is not. If a word has another common meaning, such as *sandbox*, *context* or *session*, say which one is used here.
 - **Order inside a section:** problem, concept, example, trade-off or limit. Define a term before using it.
 - **Use the recurring example** unless it fits badly: checkout in Module 1, the shop help desk in Module 2 (see CURRICULUM.md). State its figures in full once per lesson at most; after that, refer to it.
-- **One diagram, one point** the prose cannot make as easily. Say what starts the flow and what the arrows mean.
+- **One diagram, one point** the prose cannot make as easily. Say what starts the flow and what the arrows mean. When the point is who does what, such as code and model, show each side apart. A Mermaid sequence diagram needs the first line `%%{init: {"themeVariables": {"signalColor": "#8c8c8c"}}}%%`; without it, its arrowheads are dark on the dark theme.
+- **Dates and versions of our runs go in Sources.** The text says "our run"; Sources says when, and with which versions.
 - **Say what the product already does** before recommending anything custom, and when the technique is not worth using.
 - **Do not point ahead.** Avoid "section 5 explains this" or "Lesson 6 uses more": explain enough where the reader meets it, or move the material. Pointers to later lessons only where the contract needs them, such as a warning, and in `Next`.
 

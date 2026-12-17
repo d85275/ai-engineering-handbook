@@ -25,5 +25,6 @@ Select a module to open or close it.
 ???+ abstract "Module 2 — Building AI features"
 
     1. [Calling a model](building-ai-features/01-calling-a-model.md)
+    2. [Output that code can use](building-ai-features/02-output-that-code-can-use.md)
 
     More lessons follow, one at a time. The module builds a help desk for a made-up online shop, step by step, in a public [example project](https://github.com/d85275/ai-engineering-handbook/tree/main/examples/helpdesk).

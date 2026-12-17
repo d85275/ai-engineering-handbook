@@ -1,7 +1,8 @@
 """Lesson 2: turn a customer's message into data that code can use.
 
-Run:  python stage2.py            (a few messages)
-      python stage2.py all        (all 30 test messages)
+Run:  python stage2.py                         (four messages)
+      python stage2.py all                     (all 30 test messages)
+      python stage2.py no-number phone-number  (the messages with these ids)
 """
 import asyncio
 import sys
@@ -60,7 +61,10 @@ async def read_message(message):
 async def main():
     messages = shop.load("messages.json")
     expected = {r["id"]: r["order_numbers"] for r in shop.load("owner_results.json")}
-    if "all" not in sys.argv:
+    ids = [a for a in sys.argv[1:] if a != "all"]
+    if ids:
+        messages = [m for m in messages if m["id"] in ids]
+    elif "all" not in sys.argv:
         messages = [m for m in messages if m["id"] in ("typo", "quoted", "other-person", "card-expired")]
     for m in messages:
         try:

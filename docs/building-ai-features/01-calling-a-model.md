@@ -1,6 +1,6 @@
 # Lesson 1 — Calling a model
 
-**Module 2 · Building AI features · Version 1.1.0 · Last revised 16 December 2026**
+**Module 2 · Building AI features · Version 1.1.1 · Last revised 17 December 2026**
 
 About 20 minutes. Read Module 1 first, especially [Lesson 1](../harness-engineering/01-agent-architecture.md) and [Lesson 2](../harness-engineering/02-context-engineering.md).
 
@@ -106,7 +106,7 @@ async def main():
             print()
 ```
 
-`answer_safely` calls `answer`, and also stops a call that takes too long or fails. This is the output of our run on 15 December 2026, with `claude-agent-sdk` 0.2.194, which includes Claude Code 2.1.347, and Claude Haiku 5.5:
+`answer_safely` calls `answer`, and also stops a call that takes too long or fails. This is the output of our run:
 
 ```text
 Customer: Hello, my name is Ana. I bought a lamp last week.
@@ -264,7 +264,7 @@ Use a normal terminal, not a terminal inside a Claude Code session. A shell insi
 1. Clone the [handbook repository](https://github.com/d85275/ai-engineering-handbook), go to its folder `examples/helpdesk`, and run:
 
     ```bash
-    python -m venv .venv
+    python3 -m venv .venv
     source .venv/bin/activate
     pip install -r requirements.txt
     python stage1.py
@@ -286,7 +286,7 @@ Use a normal terminal, not a terminal inside a Claude Code session. A shell insi
 
 4. Optional: open `stage1.py`, add a third message to the list `CUSTOMER_MESSAGES`, for example `"What was my name?"`, and run `python stage1.py` again.
 
-    **What you will see:** three answers. The third answer should say Ana, although only the first customer message gave the name. The third input total should be the largest of the three. In our check run on 15 December 2026, the totals were 631, 729 and 822. Totals vary a little between runs, because each answer is worded differently, and earlier answers are part of later requests.
+    **What you will see:** three answers. The third answer should say Ana, although only the first customer message gave the name. The third input total should be the largest of the three. In our check run, the totals were 631, 729 and 822. Totals vary a little between runs, because each answer is worded differently, and earlier answers are part of later requests.
 
     Each message is one request on your own login, and the request grows with every message.
 
@@ -309,4 +309,4 @@ The help desk can now answer, and continue a conversation. But each answer is a 
 - Claude Agent SDK: [Overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) · [Quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart) · [Python reference](https://code.claude.com/docs/en/agent-sdk/python) · [Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) · [Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features) · [Modifying system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) · [Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop) · [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
 - Claude Code: [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching) · [Error reference](https://code.claude.com/docs/en/errors) · [Environment variables](https://code.claude.com/docs/en/env-vars) · [Model configuration](https://code.claude.com/docs/en/model-config)
 - Claude API: [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) · [Errors](https://platform.claude.com/docs/en/api/errors) · [Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming) · [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
-- Our own runs of [`stage1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/stage1.py) and `stage1.py --fail`, 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. All documentation pages were read on the same day
+- Our own runs of [`stage1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/stage1.py) and `stage1.py --fail`, 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. Two more runs of `stage1.py` on the same day, with the same versions: the check run with a third message, and the cache run hours later. All documentation pages were read on the same day

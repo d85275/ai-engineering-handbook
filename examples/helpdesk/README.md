@@ -10,7 +10,7 @@ made-up data until Lesson 7, and never send real customer data to a model or to 
 2. In this folder:
 
    ```bash
-   python -m venv .venv
+   python3 -m venv .venv
    source .venv/bin/activate
    pip install -r requirements.txt
    ```
@@ -46,7 +46,7 @@ env $(env | grep '^CLAUDE' | cut -d= -f1 | sed 's/^/-u /') python evaluate.py st
 |---|---|---|
 | 1 | `stage1.py` | Ask the model from code; a conversation as a session; token counts |
 | 2 | `stage2.py`, `model.py` | Output in a fixed form; code finds the order and checks the customer |
-| 3 | `stage3.py` | A draft from the shop's own facts; a hand-over to a person, with a reason |
+| 3 | `stage3.py` | A draft from the shop's own data, which code fetches; a hand-over to a person, with a reason |
 | 4 | `stage4.py`, `evaluate.py`, `langfuse_eval.py` | Tests with the owner's results; the change that the tests asked for |
 | 5 | `stage5.py`, `judge.py` | The owner's reading; a fixed reply written by code (rule 15); a model as judge |
 | 6 | `stage6.py`, `stage6_all.py`, `scale.py` | An agent with tools; the same task with every record sent by code |

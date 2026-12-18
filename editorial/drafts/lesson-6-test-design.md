@@ -1,5 +1,7 @@
 # Test design — does Lesson 6 need a loop?
 
+> **Numbering.** A record from 15 December 2026. Its "Lesson 6" is Lesson 7 since the split of 18 December 2026, its stage 6 is `stage7.py`, and `shop/lesson6_*` is `shop/lesson7_*`.
+
 Status: design for the owner's approval. Nothing has been run. Written on 15 December 2026.
 
 ## The question

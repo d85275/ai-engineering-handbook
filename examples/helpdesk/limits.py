@@ -1,4 +1,4 @@
-"""Lesson 7: the shop's limits, in code. test_limits.py tests them without a model.
+"""Lesson 8: the shop's limits, in code. test_limits.py tests them without a model.
 
 The model can ask for anything. These functions decide what happens:
 - a record or an order is shown only if it belongs to this customer (rule 11);

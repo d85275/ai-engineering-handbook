@@ -1,6 +1,6 @@
 # Module 2 outline — Building AI features (fresh version)
 
-> **Superseded for Lessons 3 to 8** by `editorial/CURRICULUM.md` and `module-2-replan-automation.md` (approved by the owner on 18 December 2026): the help desk sends its replies automatically from stage 3. This file is kept as the record of the outline approved on 15 December 2026.
+> **Superseded for Lessons 3 to 8** by `editorial/CURRICULUM.md` and `module-2-replan-automation.md` (approved by the owner on 18 December 2026): the help desk sends its replies automatically from stage 3. This file is kept as the record of the outline approved on 15 December 2026. It keeps the numbers of that day: since the split of 18 December 2026, its Lesson 4 is Lessons 4 and 5, its Lessons 5 to 8 are Lessons 6 to 9, and its stages 4 to 8 are `stage5.py` to `stage9.py`.
 
 Status: written new on 15 December 2026 and revised three times the same day, after the owner's decisions, new runs and two rounds of review (`lesson-structure` and one independent reviewer; both rounds said "not ready"). This version answers the round-2 findings; the reviews have not been run on it. It replaces [module-2-outline.md](module-2-outline.md) if approved; that file stays as the record of the trials. Section 4 lists what changed against the previous outline's contracts.
 
@@ -87,7 +87,7 @@ Every lesson: Haiku 5.5 through the Claude Agent SDK for Python; model name and 
 - **Job skill:** evals: reading outputs to find failures that no one listed, and a model as judge.
 - **Question:** how do you find and check the failures that your tests do not look for?
 - **Starts from:** tests that mostly pass (4); a rule written before the run (Module 1, Lesson 7: apply).
-- **Builds:** stage 5. The reader reads the 20 stored stage 4 drafts that the shop owner read, writes a note on each, and compares with her notes. Then sorts each problem by the place that can fix it:
+- **Builds:** stage 5. The reader reads the 20 stored stage 4 drafts that the shop owner read, writes a note on each, and compares with the owner's notes. Then sorts each problem by the place that can fix it:
     - **Code.** A reply told a stranger whether an order exists. The owner's rule 15 gives fixed words; code writes that reply, and the model is not asked.
     - **Rules.** Nothing new: the owner's one other note is about the hand-over that Lesson 4 already counted as missed. Rule 14 covers it; the model did not follow it.
     - **A judge.** A rule that the model sometimes ignores needs a second check. One question: "Does the reply answer every question and complaint in the customer's message?" The reader measures the judge against the notes, adds one sentence to the instructions, and uses `send_or_hold`: a reply goes out unless the case is handed over or the judge finds a point not answered. Replies that code writes skip the judge.

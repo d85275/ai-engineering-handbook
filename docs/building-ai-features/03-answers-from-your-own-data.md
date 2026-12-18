@@ -1,6 +1,6 @@
 # Lesson 3 — Answers from your own data
 
-**Module 2 · Building AI features · Version 1.0.0 · Last revised 18 December 2026**
+**Module 2 · Building AI features · Version 1.0.1 · Last revised 18 December 2026**
 
 About 25 minutes. Read [Lesson 2](02-output-that-code-can-use.md) first.
 
@@ -250,7 +250,7 @@ The design is complete. The replies show whether it works.
 
 ## 6. What do the ten customers get?
 
-The replies are the test of the design. We ran stage 3 twice on the first ten of the shop's messages ([`shop/messages.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json), where each message has an id such as `typo` and the customer's email address), read every reply, and compared each answer with the result that the shop's owner expects. The owner is a made-up person in the example: for each test message, she wrote down the correct refund and whether the case must go to a person, with her reasons, in [`shop/owner_results.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_results.json). In a company, this is the person who decides what a correct reply is, such as the head of customer support. For `long-angry`, `phone-number`, `both-reasons` and `no-number`, the twelve rules do not settle the case clearly, and the owner decided after reading earlier answers. The owner's expected results are not in the instructions: the model sees only the twelve rules.
+The replies are the test of the design. We ran stage 3 twice on the first ten of the shop's messages ([`shop/messages.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json), where each message has an id such as `typo` and the customer's email address), read every reply, and compared each answer with the result that the shop's owner expects. For each test message, the owner wrote down the correct refund and whether the case must go to a person, with the reasons, in [`shop/owner_results.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_results.json). In a company, this role belongs to the person who decides what a correct reply is, such as the head of customer support. For `long-angry`, `phone-number`, `both-reasons` and `no-number`, the twelve rules do not settle the case clearly, and the owner decided after reading earlier answers. The owner's expected results are not in the instructions: the model sees only the twelve rules.
 
 In the table, **sent** means that the model's reply went to the customer without a person; a proposal then goes to the approval list. **Queued** means that the case was handed over: the customer got code's fixed reply, and the case went to a colleague. Bold marks a result that differs from what the owner expects.
 

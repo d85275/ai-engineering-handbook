@@ -1,70 +1,60 @@
-"""Lesson 5: the changes that reading the drafts asked for. Check them with evaluate.py and judge.py.
+"""Lesson 5: the change that the tests asked for. Compare it with stage3 using evaluate.py.
 
-Changes from stage4:
-1. Rule 15, in code: when no order in the message belongs to this customer, code sends a fixed
-   reply, and the model is not asked. A reply that must be exact is written by code.
-2. The instructions ask the reply to answer every question and complaint in the message,
-   or to hand the case over (rule 14).
-3. route() adds the judge at run time: a reply that leaves a point unanswered is held for a colleague.
+Changes from stage3 (the letters are the ones that Lesson 5 uses):
+A. The extraction instructions say where order numbers can appear ("the lamp from 2002").
+B, C, D. The shop owner's rulings 13 (two sentences: B and C) and 14 (D), from shop/owner_rulings.md,
+   are added to the rules.
+E. If the first step finds no order number, code sends all of this customer's orders,
+   so that rule 13 can be applied.
 
-Run:  python stage5.py          (the first 10 test messages, each with its route)
+Run:  python stage5.py          (the first 10 test messages, each with its route, as in stage 3)
 """
+import json
+
 import shop
+import stage2
 import stage3
-import stage4
-from judge import judge, send_or_hold
-from model import ModelError
+from model import ask
 
-RULE_15 = next(line for line in (shop.DATA / "owner_rulings.md").read_text().splitlines()
-               if line.startswith("15."))
-FIXED_REPLY = ("Hello,\n\nThank you for your message. For data protection reasons, we can only discuss "
-               "an order with the email address the order was placed with. Please write to us from "
-               "that address.\n\nKind regards,\nThe Help Desk")
+EXTRACT = (stage2.INSTRUCTIONS +
+           " The number can come after the goods: in \"the lamp from 2002\" or "
+           "\"the plates from 2010\", the order number is 2002 or 2010, not a year.")
 
-ANSWER_ALL = (" Before you finish, read the customer's message again. Answer every question and every "
-              "complaint in it. If the rules do not let you answer one of them, hand the case over (rule 14).")
+RULINGS = [line for line in (shop.DATA / "owner_rulings.md").read_text().splitlines()
+           if line[:3] in ("13.", "14.")]  # only the rulings for the unclear test cases (Lesson 4)
+RULES = shop.RULES + "\n" + "\n".join(RULINGS)
+INSTRUCTIONS = stage3.INSTRUCTIONS.replace(shop.RULES, RULES)
 
-INSTRUCTIONS = stage4.INSTRUCTIONS.replace(stage4.RULES, stage4.RULES + "\n" + RULE_15) + ANSWER_ALL
+
+async def find_orders(message):
+    """The orders that this message is about, as data for the model."""
+    data, _ = await ask(EXTRACT, message["text"], schema=stage2.REQUESTS)
+    found = stage2.check_requests(data, message["email"])  # Lesson 2's check, as in stage 3
+    numbers = {number for _, number, _ in found if number}
+    if numbers:
+        return {n: shop.order_for(n, message["email"]) or "not found for this customer" for n in numbers}
+    return {n: o for n, o in shop.ORDERS.items() if o["email"] == message["email"]}
+
+
+async def write(message, orders, instructions=INSTRUCTIONS):
+    prompt = (f"Customer email: {message['email']}\n"
+              f"Message:\n{message['text']}\n\n"
+              f"Orders (data from the shop's database):\n{json.dumps(orders, indent=1)}")
+    answer, _ = await ask(instructions, prompt, schema=stage3.ANSWER)
+    return stage3.checked(answer)
 
 
 async def write_answer(message):
-    orders = await stage4.find_orders(message)
-    if orders and all(o == "not found for this customer" for o in orders.values()):
-        return {"reply": FIXED_REPLY, "proposed_refund_pence": None, "hand_over": None, "written_by": "code"}
-    return await stage4.write(message, orders, INSTRUCTIONS)
-
-
-async def route(message, answer):
-    """Stage 3's route(), with the judge at run time: a reply that leaves a point of the customer's
-    message unanswered is held. Nothing is sent but the fixed reply, and the case goes to the queue."""
-    routed = stage3.route(answer)
-    if answer and answer.get("held_because"):  # stage 7 holds an answer for a reason of its own
-        routed = {**routed, "queue": answer["held_because"]}
-    if routed["queue"] or answer.get("written_by") == "code":
-        return routed
-    try:
-        grade = await judge(message["text"], answer["reply"])
-    except ModelError as e:
-        grade = {"answers_all": None, "missed": f"model error: {e}"}
-    decision = send_or_hold(answer, grade)
-    if decision != "send":
-        return {"reply": stage3.HANDED_OVER_REPLY, "queue": decision, "proposal_pence": None}
-    return routed
-
-
-async def handle(message, make=None):
-    """One message from start to end: the model's answer, then the route. Stages 6 to 8 pass their own write_answer()."""
-    try:
-        d = await (make or write_answer)(message)
-    except ModelError:
-        d = None
-    return d, await route(message, d)
+    return await write(message, await find_orders(message))
 
 
 async def main():
     for m in shop.load("messages.json")[:10]:
-        d, routed = await handle(m)
-        stage3.show(m["id"], d, routed)
+        try:
+            d = await write_answer(m)
+        except stage3.ModelError:
+            d = None
+        stage3.show(m["id"], d, stage3.route(d))
 
 
 if __name__ == "__main__":

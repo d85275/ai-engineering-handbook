@@ -4,7 +4,7 @@ import os
 from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ResultMessage, TextBlock,
                               query)
 
-# The full id: an alias such as "haiku" moves to newer models. Lesson 8 compares models with HELPDESK_MODEL.
+# The full id: an alias such as "haiku" moves to newer models. Lesson 9 compares models with HELPDESK_MODEL.
 MODEL = os.environ.get("HELPDESK_MODEL", "claude-haiku-5-5")
 
 

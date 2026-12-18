@@ -1,4 +1,4 @@
-"""Lesson 5: a second model grades each draft with one clear question.
+"""Lesson 6: a second model grades each draft with one clear question.
 
 Run:  python judge.py agree               (the 20 drafts that the shop owner read, in shop/owner_notes.json:
                                            does the judge give the same grades as the owner?)
@@ -72,12 +72,12 @@ async def agree():
           f"Gaps the judge missed: {missed}. Gaps the owner did not mark: {extra}.")
 
 
-def send_or_hold(draft, grade):
+def send_or_hold(answer, grade):
     """A reply goes out unless the case is handed over or the judge found a point that is not answered.
-    stage5.route() calls this at run time; judge.py run applies it to a saved run."""
-    if draft["hand_over"]:
+    stage6.route() calls this at run time; judge.py run applies it to a saved run."""
+    if answer["hand_over"]:
         return "hold: handed over"
-    if draft.get("written_by") == "code":
+    if answer.get("written_by") == "code":
         return "send"  # fixed words that the owner chose (rule 15)
     if grade["answers_all"] is not True:  # False, or None after a model error
         return "hold: " + (grade["missed"] or "no grade")
@@ -86,10 +86,11 @@ def send_or_hold(draft, grade):
 
 async def grade_run(path):
     run = json.loads(Path(path).read_text())
-    rows = [r for r in run["rows"] if r["draft"] and not r["draft"]["hand_over"]
-            and r["draft"].get("written_by") != "code"]  # the owner wrote those words: no judge
-    grades = await judge_all([(MESSAGES[r["id"]], r["draft"]["reply"]) for r in rows])
-    held = [(r, g) for r, g in zip(rows, grades) if send_or_hold(r["draft"], g) != "send"]
+    answers = {r["id"]: r.get("answer", r.get("draft")) for r in run["rows"]}  # older saved runs say "draft"
+    rows = [r for r in run["rows"] if answers[r["id"]] and not answers[r["id"]]["hand_over"]
+            and answers[r["id"]].get("written_by") != "code"]  # the owner wrote those words: no judge
+    grades = await judge_all([(MESSAGES[r["id"]], answers[r["id"]]["reply"]) for r in rows])
+    held = [(r, g) for r, g in zip(rows, grades) if send_or_hold(answers[r["id"]], g) != "send"]
     print(f"{run['stage']}: {len(rows)} replies written by the model would go out without a hand-over. "
           f"The judge holds {len(held)} of them, because a point is not answered.\n")
     for r, g in held:

@@ -1,12 +1,12 @@
 # Lesson 1 — Calling a model
 
-**Module 2 · Building AI features · Version 1.2.0 · Last revised 17 December 2026**
+**Module 2 · Building AI features · Version 1.2.1 · Last revised 18 December 2026**
 
 About 20 minutes. Read Module 1 first, especially [Lesson 1](../harness-engineering/01-agent-architecture.md) and [Lesson 2](../harness-engineering/02-context-engineering.md).
 
 Module 1 ended with a setup that you can test and keep small. But in every lesson, a program that someone else built asked the model for you. Claude Code sent each model request, kept the session and counted the tokens. In Module 2 you build an AI feature yourself, so your own code has to ask.
 
-The example for this module is a help desk for a small, made-up online shop that gets too many customer messages. You build the help desk in eight stages, one for each lesson. Stage 1 answers one customer message, and then the same customer's next message.
+The example for this module is a help desk for a small, made-up online shop that gets too many customer messages. You build the help desk in stages, and each stage file is numbered after the lesson that builds it. Lesson 4 builds the test for the help desk and no stage, so there is no stage 4. Stage 1 answers one customer message, and then the same customer's next message.
 
 **So what happens when your own code asks a model?** By the end of this lesson you will be able to say what your code sends and what comes back, keep a conversation as a session, and handle a call that fails or is slow.
 
@@ -160,7 +160,7 @@ That is acceptable for learning, and only for learning. When you log in to Claud
 
 So a product uses an API key; the [Quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart) describes how. We tested the code of this module only with a Claude Code login, so we say nothing more about the API key.
 
-Whichever login you use, the customer's message leaves your computer and goes to the provider's servers. The SDK also writes each session to a file on your disk ([Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)). **Use only made-up data until Lesson 7**, which covers what customer data may go into a request.
+Whichever login you use, the customer's message leaves your computer and goes to the provider's servers. The SDK also writes each session to a file on your disk ([Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)). **Use only made-up data until Lesson 8**, which covers what customer data may go into a request.
 
 A login can end, a network can fail, and the provider's servers can be busy. Every call in this lesson has worked so far.
 

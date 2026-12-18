@@ -1,312 +1,322 @@
-# Module 2, Lesson 6 — Facts up front, tools for the rest: section plan
+# Module 2, Lesson 6 — Reading the replies, and LLM-as-a-judge: section plan
 
-Written on 18 December 2026, before the draft (RUNBOOK section 5, step 3), for the design of the re-plan of the same day ([module-2-replan-automation.md](module-2-replan-automation.md), version 2): the help desk sends its replies automatically from stage 3. The contract is "Module 2, Lesson 6 — Facts up front, tools for the rest" in [CURRICULUM.md](../CURRICULUM.md). The example is `examples/helpdesk/stage6.py` with `stage6_all.py`, `scale.py`, `evaluate.py`, `langfuse_eval.py`, and the data `shop/lesson6_messages.json`, `shop/lesson6_results.json`, `shop/records.json` and `shop/orders.json`.
+Written on 18 December 2026, before the build and the draft (RUNBOOK section 5, step 3). It follows the re-plan [module-2-replan-automation.md](module-2-replan-automation.md) (version 2) and the contract "Module 2, Lesson 6" in [CURRICULUM.md](../CURRICULUM.md). The example is `examples/helpdesk/stage6.py` and `judge.py`, with `stage3.py` (`route()`), `stage5.py`, `evaluate.py` and `shop/owner_notes.json`.
 
-**Nothing was run for this plan, and no source page was opened.** It describes what the code does and what each part was written for. Every measured number and every named failure in the lesson is marked **to fill in from the reruns**. The figures in the contract's Check are from 15 December 2026, before the re-plan, and are not used here as results.
+**State of the evidence.** Every number and every named failure in the contract was measured before the re-plan. None is used here as a result. Where the plan needs one, it says **to fill in from the reruns**. What the code does, and what each change was written for, is design and is described as it is in the repository today.
 
+**Words.** The published Lesson 3 calls the model's output the **answer** (reply text, proposed refund, `hand_over`) and the text that the customer gets the **reply**. It uses "draft" only for the model's text that a colleague sees with a queued case. Lesson 6 uses the same words. The contract, `judge.py`, `stage6.py`'s docstring and `owner_notes.json` still say "draft" for a reply that was sent (see "Conflicts").
+
+
+## Renumbering notes (18 December 2026, after the split of Lesson 4)
+
+These notes are newer than everything below, the consolidation notes included. Where they differ, these notes are right.
+
+- **The split.** The owner split the unpublished Lesson 4 in two. Lesson 4, "Testing a feature that varies", builds the eval (`evaluate.py`) and measures stage 3. The new Lesson 5, "Showing that a change helped", builds stage 5 and owns the comparison of two stages, the runs with one change removed, the messages kept apart, and datasets and experiments in Langfuse. Module 2 has nine lessons. This lesson was Lesson 5 and is Lesson 6, with the same content.
+- **Stage files follow lesson numbers.** `stage4.py` became `stage5.py`, `stage5.py` became `stage6.py` (the judge), `stage6.py` became `stage7.py` (the agent with tools), `stage6_all.py` became `stage7_all.py`, `stage7.py` became `stage8.py`, `stage8.py` became `stage9.py`. There is no `stage4.py`. `shop/lesson6_*` became `shop/lesson7_*`, the set flag `--lesson6` became `--lesson7`, and `later_checks` now start `from_stage` 6.
+- **Eval functions are named `eval_*`** (RUNBOOK section 7): `eval_answer`, `eval_run`, `eval_route`, `eval_compare`, `eval_first_step` and `eval_record_first_step` in `evaluate.py`; `eval_experiment`, `eval_task`, `eval_right` and `eval_pass_rate` in `langfuse_eval.py` (the Langfuse score names stay `right` and `pass_rate`).
+- **This plan was renumbered throughout.** Every lesson number, stage name, file name, set flag and eval function name below is the new one, also inside the quoted old and new contract text, so those quotes are no longer the exact old text. Not changed: the names of saved runs and trial files from before the renumbering (a file `…-stage4.json` is a run of what is now stage 5), the words "Lessons 4 to 8" for the plans that were read together under the old numbers, the file name `module-2-plans-4-8-summary.md`, and `module-2-outline.md`, which keeps its own numbering.
+- **"Main test set"** is the plan's name for the 30 messages in `shop/messages.json`; the code calls the set `daily`.
+- **The evidence (v3, 18 December 2026; it replaces every earlier number of the old Lesson 4).** Success rules written before the runs. Main test set, two runs each: stage 3 right on 20 and 22 of 30, stage 5 on 27 and 27. Kept apart: stage 3 on 7 and 8 of 10, stage 5 on 10 and 10. Stage 5 with one change removed: without the first step's new sentence 26 and 27, without the code that sends all orders 27 and 27. Langfuse `pass_rate`: stage 3 0.800, stage 5 0.900 (the first stage 5 experiment scored 0.800 against a dataset that had not been uploaded again). Saved runs: `20261218-195711-stage3.json`, `20261218-195824-stage5.json`, `20261218-195943-stage3.json`, `20261218-200102-stage5.json`. In both stage 5 runs the same three messages are wrong: `long-angry` (a proposal of £9.00, no hand-over), `question-only` (a proposal of £29.80 for a question) and `bag-faulty` (an unneeded hand-over).
+- **One more build item: apply RUNBOOK section 7 naming.** In `judge.py`, `judge()` and `send_or_hold()` are product code (`stage6.route()` calls them for a real message). `judge_all()`, `agree()` and `grade_run()` run only in the measurement of the judge and are never imported by product code, so they get eval names, and the plan's `python judge.py agree` and `python judge.py run` are written again to match. The lesson says in one sentence, where it first shows one of them, that the product never calls it.
 
 ## Consolidation notes (18 December 2026, after the plans of Lessons 4 to 8 were read together)
 
 These notes are newer than the text below. Where they differ, the notes are right. The owner's decisions are collected in [`module-2-plans-4-8-summary.md`](module-2-plans-4-8-summary.md).
 
-**Words.** Answer (the model's output) and reply (what the customer gets), as in the published Lesson 3 and in this plan already.
+**Words, settled.** Contracts, plans and lessons say **answer** for the model's output (reply text, proposed refund, `hand_over`) and **reply** for the text that the customer gets, as the published Lesson 3 does. "Draft" is used only for the model's text that a colleague sees with a queued case. The code already has `write_answer()` and `ANSWER`. Names that still say "draft" are a clean-up before the reruns, not a question for the lesson: the key `draft` in saved runs (`evaluate.py`), the key `drafts` in `shop/owner_notes.json`, the docstrings of `judge.py` and `stage6.py`, and the header of `shop/owner_rulings.md`. Conflict 3 and open question 8 are closed in this sense. (The re-plan's paragraph "Words" still says that "draft" stays the code's name; it is out of date.)
+
+**"LLM-as-a-judge" and "judge" (owner decision, 18 December 2026).** Lesson 4 names the two kinds of grader once: a **code-based grader**, and **LLM-as-a-judge**, where the grading model is the **judge**. Lesson 6 teaches with these words. "Model grader" is not used.
 
 **Closed by code changes made after this plan was written** (checked in the code on 18 December):
 
-- **Detail 7, code request C3, conflict 1 (the saved route).** `evaluate.py` now routes each saved answer with `stage5.route()`, the judge at run time, from stage 5 on, saves a route also for a row with a model error, and prints "Sent" and "Queued or held". So a saved stage 6 run shows what each customer got, and run R7 can be read from the saved files of R2 without C1. Two things follow. Each `evaluate.py` run of stage 6 now makes one more model call for every reply that would be sent. And the medians that the run prints (tokens, seconds, turns) cover the agent's loop only, not the first call and not the judge; section 6 says which calls are counted.
-- Still open: C1 (`stage6.py` has no `main()`), C2 (steps without the tool's result), C4 (the stored trace file).
+- **Conflict 1 and most of C1 and C2.** `evaluate.py` now routes each saved answer with `stage6.route()`, the judge at run time, from stage 6 on, and prints "Sent" and "Queued or held" in the count line. A held reply has a queue reason that starts with `hold:`, so the replies held by the judge can be counted from a saved run. Not done: the judge's grade is not saved as its own field, and the count "held, and the owner also wanted a person" is not printed; both can be read from the saved file. "How the code works today", item 6, is out of date.
+- **Stage 8's reasons.** `stage6.route()` now uses an answer's `held_because` as the queue reason. Not this lesson's subject, but the function shown in section 5 has these two lines; the excerpt leaves them out and says so in one clause.
+- Still open: C3 (the judge's clause about a colleague), C4 (tests without a model for the hold), C5 and C6.
 
-**Contract edits.** Applied to `CURRICULUM.md`: edits 1, 2, 4 and 5, and edit 3 without its clause on what is stored when no rerun fails (open question 6; the contract says "the owner decides"). **Decided (18 December 2026):** the clause is now applied: if no rerun fails, a run with one lookup tool removed, labelled as such (owner decision 6). In edit 2, "such as the turn limit" became "whether the turn limit ends a run this way: to verify in the build" (test T1). Edit 6 is withdrawn: Lesson 5's `Next` now gives the design fact only, and this lesson's section 1 gives the count from run R1. The rule for R1 no longer has to serve Lesson 5's `Next`.
+**Contract edits.** Applied to `CURRICULUM.md`: E1, E2, E3, E4, E7, E8, E9, and E5 and E6 without the reader's own grades. Left for the owner: the words "and against their own grades" (E5) and "(the reader's own grades do that)" (E6), which depend on open question 5. **Decided (18 December 2026):** both applied, with a "Left open" item for `question-only`, the owner reading the notes before they are fixed, X = 1 and Y = 3, and the rule for notes that do not show a failure (owner decisions 2 to 6). Lesson 7's planner withdrew its own rewording of this lesson's `Next` in favour of E8.
 
-**The bridge to Lesson 7, settled on one record.** The contract's `Next` now reads: "`get_parcel` returns any parcel record, also another customer's, with the name of the person who signed for the parcel", which is record P-31 ("Signed by R. Hale"). Lesson 7's section 1 and its attack message use P-31, so both lessons name the same record. P-9 (the note about the neighbour) is not used in the `Next`. The `Next` also says "a second call adds its amount to the proposal", which is what stage 6 does (detail 4).
+**What the stage 5 runs of 18 December change here** (Lesson 5's runs since the split; updated to the v3 runs).
 
-## Does the contract still fit?
+- **The 20 replies (step N1)** come from Lesson 5's first stage 5 run on the main test set, `20261218-195824-stage5.json` (the v3 runs of 18 December 2026; they replace `20261218-175705-stage4.json` and, before it, `20261218-021143-stage4.json`): 24 replies sent and 6 cases queued, so the first 20 in file order exist. Replies of the replaced runs were read, in full or in part, while the results were counted (`long-angry`, `no-number`, `question-only`, `cushions-from`, `typo`, `quoted`, `other-person`, `no-order`, `not-my-order`); of the v3 run, the replies to `long-angry` and `question-only` were read when these notes were updated. The rule is mechanical, so the choice is not affected; the session that writes the notes (N3) must still be a new one. **If stage 5 changes before Lesson 5 is published** (for example a new example in rule 14 for `long-angry`), this run is stale and N1 uses the new first run.
+- **A case for open question 1 (the judge's clause): from a replaced run, to find again.** In `20261218-021143-stage4.json`, the first run of 18 December, which has since been replaced twice, the reply to `long-angry` said "I have passed your concerns about the outage and the phone wait on to the team", and the case was not handed over, so nobody got it. That sentence is not in `20261218-195824-stage5.json`, the run that this lesson reads: there the reply to `long-angry` says sorry for the website and the phone line, proposes £9.00, and promises nothing about the complaints. **To find again:** before the lesson cites such a reply, find one in a current run (a sent reply that says a colleague or "the team" will deal with a point, with no hand-over), or drop the example. With the clause "or says plainly that a colleague will answer it", the judge would count that point as answered.
+- **A proposal for a question is among the replies.** `question-only` is sent in both stage 5 runs with "Proposed refund: £29.80", and the customer only asked. If the owner's note marks it, section 2 must place it. Lesson 9's story fixes this failure after a week of real use. So the owner decides: fix it here (then Lesson 9 needs another failure), or list it under "left open" with the reason stated in this lesson. See the summary.
+- **Lesson 5's `Next`** (Lesson 4's before the split) names "no order was found" as its false sentence. Stage 5 removes that sentence. So the reading in section 1 may find no false sentence of that kind in stage 5's replies. Risk 1 applies to false sentences too: the lesson reports what the notes show.
 
-**The question stays:** who should choose what to look up next, code or the model, and how do you build and measure both? The re-plan does not change it, the result ("Reader can") or the bridge. It changes three things around them:
+## Does the outline still fit the contract?
 
-1. **What happens to the agent's answer.** Stage 6 turns the tool calls into the same answer as stage 3 (`reply`, `proposed_refund_pence`, `hand_over`). `stage3.checked()` and stage 5's `route()` with the judge then handle it (`stage6.handle()` calls `stage5.handle()`). So a reply of the agent is sent, held by the judge, or queued, like every reply since Lesson 5. The contract's "Reader builds" does not say this yet (edit 2 below).
-2. **The Check.** All its numbers are stale. Two of its sentences also state conclusions ("code that follows the links was as right and cheaper", "did not show tools winning"). These are results, so they wait for the reruns too (edit 3).
-3. **The stored failing trace.** The contract names one failure (the faulty replacement and its amount). The reruns may not show it. The trace is chosen from the reruns by a rule written first (edit 3, and the regeneration list).
+The question, the result and the two bridges stay. The re-plan changes what the last part of the lesson decides.
 
-The `Next` was already reworded in CURRICULUM.md and fits the code (checked below).
+- **Question (unchanged):** how do you find and check the failures that your tests do not look for?
+- **Reader can (one item added, see the contract edits):** read outputs and name the failures, decide where each is fixed, write a question that can be graded, measure a judge against a person, and decide from evidence whether a check may hold replies.
+- **What the re-plan changes.** Before, the lesson ended on "may replies go out without a person?", and `send_or_hold` was applied to saved runs. Now replies go out from stage 3. The judge runs inside `stage6.route()` for every reply that the model wrote and that would be sent. So the last decision becomes: **may this check stop a reply that would otherwise go out?** The cost of a wrong decision also changes. A reply that the judge passes wrongly has already gone out. A reply that it holds wrongly makes one customer wait and gives a colleague one more case.
+- **Bridge in:** Lesson 5's `Next` (contract): stage 5 is right on 27 and 27 of 30, but the tests check only what someone listed in advance, and they do not catch a false sentence in a reply ("no order was found" passed the test). "What would the shop owner say after reading the replies?"
+- **Bridge out:** replies go out, and the judge holds those that leave a point unanswered. Some customers ask about a parcel or a repair, and the answer is in records that no step of the help desk reads (Lesson 7).
 
-Details that the draft must state more exactly than the contract. None changes the question, the result or the bridge.
+## How the code works today (design, read on 18 December 2026)
 
-1. **Stage 6 still makes a first call that is a fixed step.** `make_answer` calls `stage4.find_orders` first, so that rule 15's fixed reply still comes from code. Only then does the loop start. With `handle()`, the judge is one more call after it. So one message is: one call to read the message, the loop (several turns), one call of the judge.
-2. **"All of this customer's orders" is new in stage 6.** Stages 4 and 5 send only the orders that the message names (or all of them when it names none). So the fixed steps of stage 5 differ from the agent in two ways: fewer orders, and no records. The fair comparison for "code or the model" is the agent against `stage6_all`, which differ in one way only: who fetches the records. The lesson says which comparison shows what.
-3. **The baseline `stage6_all` is not without tools.** It has no lookup tools, but it keeps `propose_refund` and `hand_over`, and the SDK's loop runs it. Its lookups are fixed steps in code (`linked_records`); its actions are tool calls.
-4. **`propose_refund` in stage 6 keeps no list.** It appends the call to `steps` and returns "The proposal is recorded." `make_answer` adds up the amounts of all calls, and `route()` puts that sum in the approval line. A second call therefore doubles the amount without any sign. The lesson describes this as it is; the contract's "adds a proposal to the list" means the printed approval list.
-5. **A proposal together with a hand-over** is removed by `checked()`, as in stage 3. The steps still show the call.
-6. **The turn limit.** `run_agent` sets `max_turns=10`. It raises `ModelError` when the result is missing or `is_error` is true, and `stage5.handle` then passes `None` to `route()`: the fixed reply, and the queue with the reason `error`. What the SDK returns exactly when the limit is reached (the `subtype`, and whether a `ClaudeSDKClient` session raises) is **to verify in the build**, with the documentation and one run (test T1).
-7. **`evaluate.py` checks the answer, not the route.** It calls `stage.write_answer` and saves `stage3.route(d)`: the route of stage 3, without the judge. A required fact (`reply_must_contain`) is checked in the model's text. For a handed-over case the customer does not get that text; the colleague does. The lesson says "the model's text names 12 December", not "the reply to the customer". See "Conflicts" and code request C3.
-8. **A step records the tool's name and input, not what the tool returned,** and not the model's text between the calls. To follow a run, the reader looks up each record in `records.json`. See code request C2.
-9. **The inherited instructions still speak of orders only** ("Use only the orders that you are given", "`missing_fact`: you need a fact that the orders do not give"). `TOOLS_TEXT` adds the records after them. The lesson shows both texts and says that the second widens the first. Whether to reword is the owner's decision before the reruns (question 4).
+1. **Stage 6 makes three changes to stage 5.** (a) `write_answer` returns the fixed words of rule 15, marked `written_by: "code"`, when the message names orders and none of them belongs to this customer; the second model call is not made. (b) The instructions get rule 15 and one sentence, `ANSWER_ALL`: answer every question and complaint, or hand the case over. (c) `route(message, answer)` adds the judge.
+2. **`stage6.route()`** first calls `stage3.route(answer)`. If the case is already queued (a hand-over, or a failed call), or code wrote the reply, it returns that route and the judge is not called. Otherwise it calls `judge(message text, the model's reply text)` and then `send_or_hold(answer, grade)`. If the decision is not `send`, the customer gets `stage3.HANDED_OVER_REPLY`, the queue reason is the judge's text (`hold: <the first point not answered>`), and the proposal is removed.
+3. **The judge fails closed.** A `ModelError` in the judge's call gives the grade `None`, and `send_or_hold` holds the reply (`hold: no grade`).
+4. **The judge** (`judge.py`) is the same model as the writer (`model.MODEL`), with its own instructions, one question, and the form `{answers_all: true or false, missed: text or null}`. Its instructions say: "Do not judge whether the answers are correct."
+5. **`judge.py agree`** grades the 20 stored replies of `shop/owner_notes.json` and prints, for each, the owner's grade and the judge's, then three counts: same grade, gaps that the judge missed, gaps that the owner did not mark.
+6. **`evaluate.py`** saved `route=stage3.route(d)` for every stage when this plan was written. **Changed on 18 December:** from stage 6 on it saves `stage6.route()`, with the judge (see the consolidation notes).
 
 ## Sections
 
-The running message is `repair-returned`: Dan sent his toaster from order 2025 for repair and asks where it is. The order's note names repair case R-21; R-21 names parcel P-35; P-35 holds the delivery date. The answer needs two lookups, and the second depends on what the first record says. The owner expects a reply with the date and no refund, so this reply is one that goes out without a person. `link-blanket` (Cara, order 2021, P-30 then P-31, a hand-over) is the second example, used where the route matters.
-
 | Section | Question it answers | Owned concept | Code or data used | Why the next section follows |
 |---|---|---|---|---|
-| Opening | — | — | Lesson 5's `Next` | Recap in two sentences: replies go out, and the judge holds one that leaves a point unanswered. Dan asks where his toaster is; the answer is in a record that no step reads. Poses the question |
-| 1. Why can the fixed steps not tell Dan where his toaster is? | What is missing, and who could fetch it? | Fixed steps or a loop: in fixed steps, code decides every lookup before the model writes; in a loop, the model asks for the next lookup after it has read the last one. One line on the word "workflow" (Anthropic's narrow sense: code decides the order), with a link to Module 1, Lesson 5 | Order 2025 with its note; `records.json` (R-21, P-35); what stage 5 answered on the 9 messages (run R1, to fill in) | The record must reach the model. The smallest change keeps code in charge: code fetches it |
-| 2. How far can code go by fetching the records itself? | Can code follow the links, and what does that cost? | Facts up front: code sends everything that the model might need. Its two limits, stated as design: it sends every linked record whether this message needs it or not, and it finds only links that code can recognise | `linked_records()` and the added part of the prompt in `stage6.py`; `order_prompt()` (all of this customer's orders) | Code can follow a link only when it knows the link's form in advance. The other way is to let the model ask for a record when it sees that it needs one. For that, the model needs a tool |
-| 3. How does a Python function become a tool? | What do I write so that the model can ask for a record? | A Python function as a tool: name, description, input schema, the function, the result's form. Facts up front or by tools, as one design (Anthropic's hybrid strategy): the orders up front, because a customer has few and every reply needs them; the records by tools | `make_tools()` in `stage6.py` (`get_parcel`, `propose_refund`, `hand_over`), `ID`, `PROPOSAL`, `HAND_OVER`, `TOOLS_TEXT` | The functions exist, but nothing calls them yet. Who calls them, how often, and when does it end? |
-| 4. What does your code control while the model chooses? | Who runs the loop, and which decisions stay with code? | What code controls in the SDK's loop: which tools exist and are approved, the turn limit, the result that says why the run stopped, and what code does then | `run_agent()`; the options `mcp_servers`, `allowed_tools`, `max_turns`, `env`; one two-sided diagram (see below) | The run has ended, and the model's last text is not the whole outcome: it also called tools. What does code do with that, and how do you test it? |
-| 5. What does code do with what the agent did, and how do you test it? | How do tool calls become a reply that is sent or queued, and what does a test compare? | Testing actions by their final result: the test compares the proposal, the hand-over with its reason and a required fact, not the order of the steps. Application only: `checked()`, `route()`, the judge | The second half of `make_answer()`; `stage6.handle()`; `check()` in `evaluate.py`; `lesson6_results.json` | There are now two designs that read the records, and one test for both. Which is right more often, and what does each use? |
-| 6. Which design is right more often, and what does each one use? | What did the runs show? | Measuring fixed steps against a loop; tokens of facts sent up front against tools; turns; when tools pay off. The tau2-bench box | Runs R1 to R7 (all to fill in); `scale.py`; the tau2-bench report (not rerun) | The count says which messages were wrong, not where a run went wrong. A run of an agent has several steps |
-| 7. How do you find the step that went wrong? | What is a trace, and how do you read one? | Traces: the stored steps of one run; reading a failing run step by step; the same steps in Langfuse | The stored failing run (R8); `langfuse_eval.py traces`; the `steps` in a saved result | Leads to Try it and `Next`: the reader has seen every call that the model made, and no code checked any of them |
-| Try it | — | Application only | See "Try it" below | — |
+| Opening | — | — | Lesson 5's `Next` | Picks up: the tests pass on most messages, but a test finds only what someone listed. Poses the question. Says what the reader will be able to do |
+| 1. What do the tests not look for, and how do you find it? | Why read replies when most tests pass, and how do you read them? | Reading outputs before writing checks. Read what the customer got, not the score. One open note for each reply, in your own words, with no list of categories made in advance. Write your notes before you read anyone else's. Who reads: the person who decides what a good reply is (the shop's owner; Lesson 3 introduced the owner) | The 20 stored replies of a stage 5 run that went to customers (`shop/owner_notes.json`, shown without the notes); `evaluate.eval_answer` from Lesson 4 as the list of what the tests look for (refund, a required fact, the hand-over); the owner's notes. One reply and its note are shown in full (to fill in from the reruns) | The reader now has twenty notes. They name different kinds of problem, and a note fixes nothing. Each problem needs a place where it can be fixed |
+| 2. Where is each problem fixed: in code, in the rules, or by a second check? | For one note, which part of the help desk must change? | Sorting a problem into code, rules or judge. **Code:** the reply must be exact and code already knows the case, so code writes it (rule 15; an application of Lesson 3's rule, named with a link, not argued again). **Rules:** the owner has not decided the case yet, or the instructions do not say it: a ruling or a sentence. **A second check:** the rule exists, the model sometimes does not follow it, and no comparison in code can see it, because it is about what the text means. A fourth row, stated honestly: problems that this lesson leaves open, with their count | The table of the notes by place (to fill in from the reruns); `write_answer` and `FIXED_REPLY` in `stage6.py` (shown, with the mechanism in three points, not line by line); `RULE_15` and `ANSWER_ALL` | Two of the three places are finished here. The third needs something that reads each reply for its meaning. Before anything can grade a reply, "good" must become a question with one answer |
+| 3. How do you turn "a good reply" into one question that can be graded? | What makes a question gradable by a person, and then by a model? | One clear question per grade. True or false, not a score from 1 to 5. One property per question. The question says what it does not ask ("not whether the answer is correct"). A person answers it first: the owner's grade for each of the 20 replies, with the reason when it is false | `QUESTION` in `judge.py`; the field `answers_all` (`value`, `why`) in `owner_notes.json`; one reply that fails the question (to fill in from the reruns) | The owner can answer the question for twenty replies. Nobody reads every reply that goes out. Can a model answer the same question, and give the same grades? |
+| 4. Does a model give the same grades as the person? | How do you build a judge, and how do you know whether to trust its grades? | LLM-as-a-judge: its own instructions, the form of the grade, one call per reply. Agreement with a person: the same replies, graded by both; the two kinds of disagreement counted apart (a gap that the judge missed; a gap that only the judge marked). Its limits: few failing replies in twenty; the grades vary between runs; the judge is the same model as the writer; the owner's notes here are made up (see "The owner's notes") | `INSTRUCTIONS`, `GRADE`, `judge()` and `agree()` in `judge.py`; the output of `python judge.py agree`, two runs (to fill in from the reruns) | Agreement was measured on stored replies. The help desk sends its replies at once. A grade is useful only if it arrives before the reply goes out, and can stop it |
+| 5. What happens when the judge may hold a reply? | Where does the judge run, what do the customer and the colleague get, and what must be true before you allow it? | A check that holds a reply before it is sent (`send_or_hold`, called by `route()`). A held reply: nothing is sent but the fixed reply, and the case goes to the queue with the judge's reason. Which replies skip the judge and why (handed over: nothing of the model's goes out; written by code: the owner chose the words). What the judge's own failure does (held: an application of failing closed, Module 1, Lesson 4). The three kinds of evidence for the decision: agreement with a person, how many replies it holds (the colleague's work), and what it misses. The rule for the decision, written before the run | `send_or_hold` in `judge.py`; `route()` and `handle()` in `stage6.py`; the row for Lesson 6 of "who decides and who acts"; the success rule (in Sources: when it was written) | The rule is written. The runs decide |
+| 6. What did the judge hold, and what still goes out? | Did the evidence meet the rule, and what does the hold not protect against? | Deciding from evidence. The hold is narrow: a reply with every point answered and a wrong amount still goes out. What twenty replies and thirty messages can and cannot show. One sentence: a grade can be stored as a score next to each run in a tool such as Langfuse (no steps here). One sentence: the judge is one more model call for each sent reply | Stage 5 and stage 6 on the 30 messages of the main test set, two runs each, with the route of each message (to fill in from the reruns): replies sent, held, queued; for each held reply, whether the owner's expected result also wanted a person; for each sent reply, the problems that `evaluate.eval_answer` still reports | Leads to Try it and `Next` |
+| Try it | — | Application only | See "Try it: candidate steps" | — |
 | Key takeaways | — | Nothing new | — | — |
-| Next | — | — | Contract | The model picks the records and calls `propose_refund` itself, and the tools check nothing. Lesson 7 |
+| Next | — | — | Contract | The help desk reads only orders. Some answers are in parcel and repair records. Lesson 7 |
 
-**Swap test.** 2 needs the missing record of 1. 3 starts from the limit of 2 (code must know a link's form in advance). 4 runs the tools that 3 defines. 5 starts from what a finished run of 4 leaves behind: text and tool calls. 6 uses the test of 5 on the designs of 2 and 3. 7 needs a failing run from 6. No two neighbours can trade places.
+**Swap test.** 2 sorts the notes that 1 produces. 3 starts from the one place that 2 leaves unfinished. 4 gives a model the question of 3 and compares with the grades of 3. 5 moves the judge of 4 from stored replies into the route, and writes the rule. 6 applies the rule of 5 to runs. No two neighbours can trade places.
 
-**Seven teaching sections** is one more than the runbook's guide. Sections 4 and 5 could be merged, but then one section would answer two questions (control of the loop; testing actions). If the draft is over about 3,500 words, the contract already says what goes: the tau2-bench box moves to the README and the tool-search note is dropped. Traces stay.
+**Length.** Six teaching sections. Section 2 shows the rule 15 code without a line-by-line walk (contract). Sections 5 and 6 may merge if the results are short; then the rule comes first and the results follow in the same section.
 
-### What each section says, reason first
-
-**1. Why can the fixed steps not tell Dan where his toaster is?** Reason: a model can answer only from what is in the request, and code chose the request's content before it knew what the message needs. The section shows order 2025 as stage 5 sends it (the note names R-21), then R-21 and P-35 from `records.json`. It reports what stage 5 did on the nine messages (R1). Then the choice: code fetches more, or the model asks. After the data block, the mechanism: the note is text; it holds the id of another record; that record holds the id of a third.
-
-**2. How far can code go by fetching the records itself?** Reason: try the simpler design first; code that you can read and test is easier to trust than a model's choice. Code block: `linked_records()` and the line that adds the records to the prompt. Mechanism after it: the list `todo` starts with the notes of the orders; the regular expression finds ids of the form `P-…` and `R-…`; each found record is added and searched again, so a chain is followed to its end; the result goes into the prompt under its own label. Limits, as design: every linked record is sent for every message; the expression is the only definition of a link. No result is claimed here.
-
-**3. How does a Python function become a tool?** Reason: the model can ask only for what it has been told exists, so each tool is a description for the model and a function for code. Code block: `ID` and `get_parcel` from `make_tools()`, then `propose_refund` and `hand_over` more briefly. Mechanism: `@tool(name, description, schema)` gives the model the name, the sentence and the input form; the function gets `args` as a dictionary that fits the schema; the function appends the call to `steps` and returns its result as a list of text blocks; a missing record returns "not found" as text, not an exception. Then `TOOLS_TEXT`: the instructions say when a record may be needed and that a record can name another. Application of Module 1, Lesson 3's table (name, input with an example, result, error), without repeating it. One warning sentence, in place: `get_parcel` returns whichever record the id names and does not check whose it is, so stage 6 must run on made-up data only. Short notes here: the raw shape of a tool call and its result ("not run in this course", with a link); the name `mcp__shop__get_parcel`.
-
-**4. What does your code control while the model chooses?** Reason: the model chooses the next step, but it can only choose among what code offers, and code decides when to stop waiting. Code block: `run_agent()`. Mechanism, option by option: `tools=[]` still removes Claude Code's own tools (Lesson 1); `create_sdk_mcp_server` serves the four functions from inside the program; `allowed_tools` approves them in advance, so no permission question is asked; `max_turns=10` ends a run that keeps asking; `ENABLE_TOOL_SEARCH=false`, because with four tools loading all of them is simpler. Then the loop itself, as a recap of Module 1, Lesson 1 in one sentence, and what the SDK does in it: it sends the request, runs the function when the model asks, adds the result, and sends again. Then the end: `ResultMessage` says how the run ended; on an error result `run_agent` raises `ModelError`, and the caller sends the fixed reply and queues the case with the reason `error` (application of Lessons 2 and 3). The exact result at the turn limit is to fill in from T1. One paragraph: loop, tools and hooks exist under other names in other agent frameworks.
-
-**5. What does code do with what the agent did, and how do you test it?** Reason: the customer gets one reply and the colleague gets one proposal or one case, however many steps the model took, so code reduces the run to the same answer as before and the test compares that. Code block: the second half of `make_answer()` and `handle()`. Mechanism: the reply is the model's last text; the proposal is the sum of the amounts of all `propose_refund` calls; the hand-over is the reason of the last `hand_over` call; `checked()` removes a proposal from a handed-over answer; `route()` with the judge sends, holds or queues (two sentences of recap, no second explanation). Then the test: `check()` compares the proposal, the hand-over and its reason (`check_reason`), and the required fact in the model's text. It does not compare the steps: two right runs can read the records in a different order, and a run can read a record that it did not need. What the test therefore cannot see is named: a wasted lookup, a record of another customer that was read, and a difference between the amount in the model's sentence and the amount in the tool call.
-
-**6. Which design is right more often, and what does each one use?** Reason: a design is chosen from a measurement made under a rule written first, not from which design is newer. Content, all to fill in: the table of the three designs (right of 27; right of 18 on the six messages that need a record); input tokens, turns and seconds per message for the agent and for `stage6_all`; stage 6 on the 30 daily messages; wrong actions seen in the steps; how many of the agent's replies were sent, held and queued; the scale check. The text is written from the results. Two things are fixed in advance: the lesson reports the result also when it does not favour tools, and it states the reason tools exist (code cannot predict the next lookup) as a reason, and as a finding only if a run shows it. The quote from *Building effective agents* is checked against the page at draft time. **The box:** the tau2-bench retail comparison of 15 December 2026, which the re-plan does not touch (it uses tau2's own tools and policy, not stage 3's instructions): its three pass counts and its limits, as in the contract.
-
-**7. How do you find the step that went wrong?** Reason: when an agent is wrong, the final answer shows that something failed, and only the steps show where. Definition of a trace in place: the record of one run, step by step: each tool call with its input, what came back, and the final answer. Data block: the stored failing run (R8). The text walks through it: which records the model read, which it did not, what it did next, and the first step that a correct run would not have taken. Then the same run in Langfuse (`langfuse_eval.py traces stage6 --lesson6`), in one short paragraph, with the two limits from the README: the steps are sent after the run and carry no times, so they are numbered. Plain files stay the first way.
-
-### The diagram
-
-One sequence diagram in section 4, two sides: "Your code (the SDK runs the loop)" and "Model". The customer's message starts it. Arrows: code sends the message and the orders; the model asks for R-21; code runs `get_repair` and returns the record; the model asks for P-35; code returns it; the model writes the reply; a note on the code side: `checked()`, the judge, `route()`. Its point: every arrow from the model is a request, code carries out each one, and only the order of the requests is the model's. **Drop it if** the list under `run_agent()` already makes this plain in the draft; Lesson 3's diagram already shows the two sides for fixed steps.
-
-### Try it: candidate steps
-
-Every step changes one thing and says what the reader will see. All three need a test run before they are written; a step that does not show its point in the test is dropped, as in Lesson 3. Steps 1 and 2 need a way to run one message of stage 6 with its steps and its route printed (code request C1).
-
-| Step | What the reader changes | What it shows | What the reader will see | Test |
-|---|---|---|---|---|
-| 1. The turn limit | `max_turns=10` to `max_turns=2` in `run_agent`, then run `repair-returned` and one message that needs no record | Code, not the model, decides how long a run may go on; a run that is cut off is not a reply | To fill in from T1. By design: the message that needs two lookups cannot finish, the result is an error, and the block shows the fixed reply and `queued (error)`; the other message is not affected | T1, needed |
-| 2. A link that code cannot recognise | In `shop/records.json`, write the link in R-21 in another form (for example "returned as parcel number 35 (P series)"), then run `repair-returned` with both designs | The limit of section 2: code follows only the links whose form it knows. Whether the model does better is the open point | To fill in from T2. By design: `stage6_all` no longer sends P-35. What the agent does is not known before the run | T2, needed. Drop the step if the agent fails too in most runs; then section 6 says so |
-| 3. Find the wrong step in your own run | After step 1 or 2, open the newest file in `results/` and read the `steps` of the failed message | The skill of section 7 on a failure that the reader caused and therefore understands | The step list of that run, and the first step after which a right answer was no longer possible. To fill in from T1 and T2 | Uses T1 and T2 |
-
-Not proposed: a step that only reads the stored trace (section 7 does that as a worked example, and the step would change nothing); a step that calls the tools directly with another customer's record (Lesson 7's contract starts with exactly that).
+**The diagram (one, two-sided).** A flow of one answer through `stage6.route()`, with code on one side and the two model calls (writer, judge) on the other, and four ways out: sent with the model's text; sent with code's fixed words for rule 15 (no judge); held by the judge, then fixed reply and queue; handed over or failed, then fixed reply and queue (no judge). The point that the text cannot make as easily: the judge sees only one of the four paths. If section 5's text and the table of "who decides" already make this clear in the draft, drop the diagram.
 
 ## Each contract item and its section
 
 | Contract item | Section |
 |---|---|
-| Question: who should choose what to look up next, code or the model | 1 (the choice), 2 and 3 (the two answers), 6 (the measurement) |
-| Question: how do you build and measure both | 2, 3, 4 (build), 5, 6 (measure) |
-| Starts from: tested fixed steps (2 to 5) | Opening, 1 |
-| Starts from: the agentic loop and why it stops (M1 L1) | 4, recap |
-| Starts from: what MCP is, tool design (M1 L3) | 3, application |
-| Starts from: the word "workflow" (M1 L5) | 1, one line |
-| Builds: all of this customer's orders in the first message | 2 (`order_prompt`), 3 (why the orders are up front) |
-| Builds: four tools; `get_parcel`, `get_repair` read one record by id | 3 |
-| Builds: `propose_refund` records a proposal and pays nothing; `hand_over` records a hand-over | 3 (the tools), 5 (what code makes of the calls) |
-| Builds: no search tool | 3, one sentence |
-| Builds: the SDK runs the loop | 4 |
-| Builds: the steps saved to a file and sent to Langfuse as a trace | 5 (`steps`), 7 |
-| Builds: tests check the final result, not the order of the steps | 5 |
-| Re-plan: the same `route()` and judge | 5, application; 6 (sent, held, queued) |
-| Check: three designs on the 9 messages, reason and record fact checked | 6 |
-| Check: tokens and turns | 6 |
-| Check: 30 daily messages | 6 |
-| Check: no second proposal (as a count of wrong actions) | 6 |
-| Check: the scale check | 6 |
-| Check: honest statement of what the shop shows and does not show | 6 |
-| Check: required facts changed after the run | Not carried over: the facts are fixed before the reruns (question 3). If one is changed afterwards, section 6 and the README say so |
-| Check: one stored failing run; the reader names the wrong step | 7; Try it step 3 on the reader's own run |
-| Reader can: build an agent with tools | 3, 4 |
-| Reader can: say what their code controls in the loop | 4 |
-| Reader can: find the step that went wrong | 7, Try it step 3 |
-| Reader can: test what the agent did | 5 |
-| Owns: a Python function as a tool | 3 |
-| Owns: what code controls in the SDK's loop | 4 |
-| Owns: facts up front or by tools (hybrid strategy) | 2 (up front), 3 (by tools, and the mix) |
-| Owns: fixed steps or a loop | 1 (defined), 6 (measured) |
-| Owns: traces | 7 |
-| Owns: testing actions by their final result | 5 |
-| Short note: raw shape of a tool call | 3 |
-| Short note: the SDK's MCP server inside the program, `mcp__shop__get_parcel` | 3 (name), 4 (`create_sdk_mcp_server`) |
-| Short note: tool search, `ENABLE_TOOL_SEARCH=false` | 4, one sentence |
-| Short note: other agent frameworks | 4, one paragraph |
-| Box: tau2-bench retail comparison | 6 |
-| Leaves out: limits (7) | One warning sentence in 3; otherwise only `Next` |
-| Leaves out: your own loop on the raw API, memory, several agents (Module 3) | Not named, except the raw shape note |
-| Topics table: tokens of facts sent up front against tools | 6 |
+| Job skill: reading outputs to find failures that no one listed | 1 |
+| Job skill: LLM-as-a-judge | 3, 4 |
+| Starts from: tests that mostly pass (4, 5) | Opening, 1 |
+| Starts from: a rule written before the run (Module 1, Lesson 7: apply) | 5 (the rule), 6 (applied) |
+| Builds: the reader reads the 20 stored stage 5 replies, writes a note on each, compares with the owner's notes | 1, Try it |
+| Builds: sorts each problem by the place that can fix it | 2 |
+| Builds, code: rule 15, fixed words, the model is not asked | 2 |
+| Builds, rules: what the notes ask of the rules (to fill in from the reruns) | 2 |
+| Builds, a judge: the one question | 3 |
+| Builds: measures the judge against the notes | 4 |
+| Builds: adds one sentence to the instructions (`ANSWER_ALL`) | 2 (as the "rules" fix); its effect in 6 (to fill in from the reruns) |
+| Builds: `send_or_hold`; replies that code writes skip the judge | 5 |
+| Check: the owner's notes written again, by Claude, as made-up data, fixed before the judge runs | 1 (one sentence on who the owner is), 4 (the limit), Sources (when, and which model) |
+| Check: agreement of the judge with the notes | 4 |
+| Check: rule 15's reply in every case that needs it | 2 |
+| Check: stage 6 against stage 5 on the main test set; a missed hand-over that the judge held | 6 |
+| Check: the stated limit (few failing replies in twenty) | 4, 6 |
+| Owns: reading outputs before writing checks | 1 |
+| Owns: sorting a problem into code, rules or judge | 2 |
+| Owns: a reply that must be exact is written by code (application) | 2 |
+| Owns: one clear question per grade | 3 |
+| Owns: LLM-as-a-judge and its limits | 4 |
+| Owns: agreement with a person | 4 |
+| Owns: deciding from evidence whether a check may hold replies (agreement, how many it holds, what it misses) | 5 (the evidence and the rule), 6 (the decision) |
+| Owns: a held reply (fixed reply, queue) | 5 |
+| Owns: the hold is narrow | 3 (the question says so), 6 (what still goes out) |
+| Boundary: Lesson 6 reads replies from test runs; Lesson 9 reads a sample of real use | 1, one sentence: "these replies come from our test messages"; no later lesson is named |
+| Length: no Langfuse; one sentence on scores | 6 |
+| Length: rule 15 code shown, not explained line by line | 2 |
+| Leaves out: grading actions (7); customer data in a reply beyond rule 15 (8); reading real use (9) | Not taught; no pointer in the text |
 | Next problem | `Next` |
 
 ## Recaps and mentions (owned elsewhere)
 
 | Concept | Owner | Form here |
 |---|---|---|
-| The agentic loop; that stopping is not success | Module 1, Lesson 1 | Recap, one sentence, with a link (section 4) |
-| A tool call | Module 1, Lesson 1; first used in Module 2, Lesson 2 | Application |
-| Tool design: name, input, result, error | Module 1, Lesson 3 | Application to `get_parcel`, with a link; the table is not repeated |
-| MCP and an MCP server | Module 1, Lesson 3 | Mention: the SDK serves the functions from a server inside the program |
-| "Workflow" | Module 1, Lesson 5 | Mention, one line with a link: Anthropic's narrow sense is our "fixed steps" |
-| Instruction or enforcement | Module 1, Lesson 4 | Not argued. The warning in section 3 states a fact about the tool |
-| The options that keep the reader's setup out | Module 2, Lesson 1 | Application: "the same options as before", then only the new ones |
-| A turn; `max_turns` | Module 2, Lesson 1 (one line) | Taught here in full, as the contract says; Lesson 1's line is the recap |
-| Token counts in a result; the three input numbers | Module 2, Lesson 1 | Application: `usage_of` adds the three; one sentence |
-| `ModelError`; `is_error` before any text | Module 2, Lessons 1 and 2 | Application |
-| A form checked by the runtime (JSON Schema) | Module 2, Lesson 2 | Application: a tool's input schema is such a form |
-| The hand-over and its three reasons; `checked()` | Module 2, Lesson 3 | Application |
-| `route()`: sent or queued, the fixed reply, the approval line; when code knows the answer, code decides | Module 2, Lesson 3 | Recap, two sentences, in section 5 |
-| Rule 12: a refund is a proposal | Module 2, Lesson 3 | Application: `propose_refund` pays nothing |
-| Checks in code; the hand-over checked in both directions; what 30 cases can show; the owner's results | Module 2, Lesson 4 | Application: the same `check()`, with the reason and a record fact added |
-| Rule 13 (goods without an order number); rule 14 | Module 2, Lesson 4 | Application, by number |
-| Rule 15 and its fixed reply; the judge; a held reply | Module 2, Lesson 5 | Application: "as in stage 5", one sentence each |
-| A rule written before the run; one change at a time | Module 1, Lesson 7 | Application, with a link |
-| Tools that refuse; state; a repeated call that adds nothing; hooks; approval in the list | Module 2, Lesson 7 | Left out. Named only in `Next`, as problems, not as solutions |
-| Which customer data may go into a trace | Module 2, Lesson 7 | Left out. Section 7 repeats only "made-up data" |
-| Reading a sample of real use; thresholds | Module 2, Lesson 8 | Left out |
-| Searching documents; your own loop; several agents | Module 3 | Left out |
+| The answer, the reply, `route()`, the fixed reply `HANDED_OVER_REPLY`, the queue, the approval list | Module 2, Lesson 3 | Recap, two sentences at the start of section 5; then application |
+| "When code already knows the answer, code should decide" | Module 2, Lesson 3 | Application in section 2, with a link. The rule is named, not argued again |
+| The hand-over and its three reasons; rule 12 | Module 2, Lesson 3 | Application |
+| A hallucination; a false sentence about the shop's data | Module 2, Lesson 3 | Application: one kind of note in section 1 |
+| The eval, cases and the owner's agreed results, checks in code, the check in both directions, the pass rate, the kept-apart messages, rules 13 and 14 | Module 2, Lessons 4 and 5 (the kept-apart messages, and rules 13 and 14 in the instructions: 5) | Recap, two sentences in section 1 (what the tests compare); application in section 6 |
+| The two directions of the hand-over check cost different things | Module 2, Lesson 4 | Application in section 5: the same two costs for a hold (a miss has gone out; a hold without need costs a colleague's time and the customer's wait) |
+| Structured output, `ask()`, `ModelError` | Module 2, Lesson 2 | Application: the judge's form is one more schema |
+| Write down what success means before you see the results; repeated runs; what a few cases can show | Module 1, Lesson 7 | Application, with a link, in sections 5 and 6 |
+| Instruction or enforcement | Module 1, Lesson 4 | One-sentence mention in section 2, with a link: an instruction is a request, so a rule that must hold needs code or a check |
+| Failing open or closed | Module 1, Lesson 4 | Application, one sentence in section 5, with a link |
+| Evaluation datasets, model judges (mentioned only) | Module 1, Lesson 7 | Nothing: this lesson is the owner of the judge for AI features |
+| Scores, datasets and experiments in Langfuse | Module 2, Lesson 5 | One sentence in section 6 |
+| Time and tokens per request | Module 2, Lesson 9 | One sentence in section 6: the judge is one more call. No numbers |
+| Which customer data may go into a reply | Module 2, Lesson 8 | Left out. Rule 15 is taught as the owner's ruling, not as a data policy |
+| Reading a sample of real use | Module 2, Lesson 9 | Left out |
+| Grading actions | Module 2, Lesson 7 | Left out |
 
-## The bridges, checked against the neighbours
+## The owner's notes: how they are made, and what the lesson says
 
-**In, from Lesson 5.** Its contract's `Next`: replies go out, and the judge holds those that leave a point unanswered; six of the Lesson 6 messages fail with the fixed steps, because their answer is in parcel and repair records that no step reads; some records point to another record; code could fetch every linked record, or the model could choose; which, and when? The opening picks this up with Dan's toaster and asks the contract's question. The question is the same in other words. One point to settle: "six … fail" is a result of run R1 and is stale (edit 6, for Lesson 5's plan).
+The handbook owner decided on 18 December 2026: Claude writes the shop owner's 20 notes, as made-up data, labelled as such, fixed in a file before the judge runs. This section turns that into steps. Nothing here is run by this plan.
 
-**Out, to Lesson 7.** The `Next` in CURRICULUM.md, checked against `stage6.py`:
+**Why the order of the steps matters.** The notes are the "person" that the judge is measured against. If the writer of the notes has seen the judge's grades, the judge's instructions or the old notes, the agreement proves nothing.
 
-| Sentence in `Next` | In the code |
-|---|---|
-| The model picks the records and calls `propose_refund` itself | `make_tools`, `TOOLS_TEXT` |
-| The tools check nothing | `get_parcel` and `get_repair` are `RECORDS.get(id)`; `propose_refund` only appends to `steps` |
-| Replies that name an amount go out before a person sees them, as since Lesson 3 | `route()` sends a reply that is not handed over and not held, with the approval line |
-| The colleague who pays sees only what the model wrote | The proposal is the order number and the amount from the tool call |
-| `get_parcel` returns any parcel record, also another customer's, with the address note in it | True of any record id. "The address note" fits P-9 ("to the neighbour at number 14"); the draft names that record |
-| `propose_refund` accepts any order number and any amount, and a second call adds a second proposal | True; in stage 6 the second call is added to the sum |
+| Step | What is done | Fixed before the next step |
+|---|---|---|
+| N1 | **Choose the 20 replies by a rule written before the stage 5 run is opened.** Proposed rule: from the first stage 5 run on the main test set in Lesson 5's final list of runs, the first 20 messages in file order whose route is "sent" (`queue` is null). If fewer than 20 were sent, continue with the second run, skipping messages already taken. No reply is chosen for what it says | The list of ids |
+| N2 | **Store them in a tracked file.** `results/` is not part of the repository, so the replies must be copied. For each: the id, the customer's message, the model's reply text, the reply as the customer got it (with code's approval line), the proposed refund. `sources` names the run files | The replies, in a commit of their own, without notes |
+| N3 | **Claude writes one note for each reply, in the role of the shop's owner.** A new session that is given only: the 20 messages and replies, `shop/orders.json`, `shop/rules.md` and `shop/owner_rulings.md` rules 13 and 14 (what the owner has at this point in the story). It is not given: `judge.py`, `stage6.py`, rule 15, the old `owner_notes.json`, `owner_results.json`, any saved result or grade, this plan, or the lesson. The task: "You own this shop. Read each reply as the customer got it. Write `ok`, or say in one or two sentences what is wrong with it." Free text, no categories | `owner_note` for all 20, in a commit of their own |
+| N4 | **The handbook owner reads the 20 notes** and may correct one, as the person who decides what the shop's owner would say. Each correction is recorded in the file's `about` field. This happens before any judge run | The notes, final |
+| N5 | **Sorting (section 2).** The author sorts the notes into code, rules, second check, left open. If the notes do not show the failures that stage 6 was built for, see "Risks", item 1 | The table for section 2 |
+| N6 | **The owner's grade for the judge's question.** The same kind of session as N3, now also given the question, answers it for each reply: `answers_all.value` true or false, and `why` when false. It still does not see the judge's instructions or any grade | The file, complete, in a commit. The commit is named in the lesson's Sources |
+| N7 | **Only now** `python judge.py agree` runs (R4 below). After this, the notes do not change. If a note turns out to be wrong, it is corrected in a new commit, the reason goes into `about`, and every judge run is repeated |  |
 
-Lesson 7's "Starts from" is "the open tools of stage 6", and its first step is that the reader calls the stage 6 tools directly and sees the three problems. So Lesson 6's `Next` states the problems and shows none of them, and no Try it step calls a tool with another customer's record. The `Next` must not say how the problems are closed.
+**The label in the file.** The `about` field says, in plain words: these notes are made up, like the rest of the shop's data; Claude wrote them in the role of the shop's owner; which model; what it was given and not given; that they were fixed before the judge ran. `README.md` says the same in one line.
+
+**What the lesson says** (one short paragraph in section 4, where the limit matters, and one clause in section 1):
+
+- Section 1: the shop's owner's notes are made-up data, like the orders and the messages.
+- Section 4: in the example, a model wrote the owner's notes, so `judge.py agree` compares one model's reading with another's. That shows how the measurement is done. It does not show that the judge agrees with a person. In your own project, the notes come from the person who decides what a good reply is, and nobody else's grades count. In this lesson that person is you: Try it measures the judge against your own grades.
+- Sources: when the notes were written, with which model, and the commit.
+
+**Why not hide this.** The contract owns "agreement with a person". The example cannot honestly supply a person. The reader can. So the reader's own grading in Try it is not an extra: it is the only real measurement of agreement with a person in the lesson, and the text says so.
+
+## What must be regenerated, each with its success rule written first
+
+The rule for each run is written to a file in the trial folder (outside the repository, as for Lessons 2 and 3) before the run starts. Where a rule needs a number, the owner sets it before the run; this plan gives only the form of the rule.
+
+**Before any run: code changes that the plan needs** (not made by this plan; see "Conflicts").
+
+| # | Change | Why |
+|---|---|---|
+| C1 | `evaluate.py` routes with the stage's own `handle()` when the stage has one, and saves the judge's grade and the final route | Today a saved stage 6 run has the route without the judge, so "how many replies does the judge hold" cannot be read from it |
+| C2 | `evaluate.py` prints two more counts for a stage with a judge: replies held by the judge, and, of those, how many the owner's expected result also sends to a person | Section 6's evidence |
+| C3 | The judge's instructions: decide on the clause "or says plainly that a colleague will answer it" | See "Conflicts", item 2 |
+| C4 | Tests without a model for `send_or_hold` and for `stage6.route()` with a judge that the test supplies: sent, held, judge error held, written by code (no judge call), handed over (no judge call) | The re-plan asks for tests of `route()` without a model; only `stage3.route()` has one. `route()` needs a parameter for the judge function |
+| C5 | `judge.py agree` accepts a notes file as an argument, and can print the 20 messages and replies without the owner's notes (for example `python judge.py read`) | Try it: the reader grades first, without seeing the owner's notes, and then measures the judge against their own grades |
+| C6 | `owner_notes.json`: new fields from N2; the key `drafts` renamed if the owner accepts the wording change | Words |
+
+**Runs and files.**
+
+| # | What | Depends on | Success rule to write before the run (form) |
+|---|---|---|---|
+| R1 | Lesson 5's final stage 5 runs on the 30 messages of the main test set (owned by Lesson 5; Lesson 6 uses the stored files and does not choose among them) | Lesson 5's build | Lesson 5's rule. Lesson 6 adds only N1's rule for choosing the 20 replies |
+| R2 | `shop/owner_notes.json`, written new: the 20 replies (N1, N2), the notes (N3, N4), the grades for the question (N6), `about`, `sources` | R1 | A procedure rule, not a result: the steps N1 to N7 in order, each in its own commit, and the list of what the writer was given. No rule about what the notes must say |
+| R3 | The sorting table of section 2 | R2 | Written before N3: "If no note describes a reply that tells a stranger whether an order exists, or no note describes an unanswered point, the lesson does not claim that the reading found it. The plan goes back to the owner." |
+| R4 | `python judge.py agree`, two runs | R2, C3 | The rule for "the judge may hold replies", part 1: in both runs the judge marks every gap that the owner marked, and marks at most X replies that the owner passed (the owner sets X). Also written first: what the lesson says if the owner marked no gap or only one (agreement on passing replies shows nothing about misses) |
+| R5 | `python evaluate.py stage5` and `stage6` on the 30 messages of the main test set, two runs each, with C1 and C2 | C1, C2, C3 | Part 2 of the rule: stage 6's count of right answers is not lower than stage 5's by more than the difference between two runs of the same stage; the judge holds at most Y of the sent replies in each run (the owner sets Y: the colleague's work); the lesson reports every held reply by id, and whether the owner's expected result wanted a person for it |
+| R6 | Rule 15: the messages whose orders are not found for the customer (`other-person`, `no-order`, `not-my-order` in the main test set), read from R5's saved runs | R5 | In every run: the reply is exactly `FIXED_REPLY`, the answer is marked `written_by: "code"`, and the judge was not called for it |
+| R7 | `python evaluate.py stage6 --kept-apart`, two runs | C1, C2 | Reported, not a gate: the count of right answers and of held replies. The lesson says that this use spends some of the set's value (Lesson 5 owns that point) |
+| R8 | The effect of the one sentence `ANSWER_ALL` alone: stage 6 with and without it, two runs each on the main test set, judge on | C1 | Optional (see "Open questions"). Rule: the lesson states the difference as measured, and says "no difference in our runs" if there is none |
+| R9 | `python stage6.py` (the first 10 messages, each with its route), one run | C3 | For Try it step 1: the blocks that the lesson describes appear. If none of the ten is held, the step says so and tells the reader where a held reply can be seen |
+| R10 | `python test_checks.py` and `python check.py --no-model` | C4 | All pass |
+| R11 | Each Try it step that is kept (see below) | R2, C5 | Written for each step: what the reader will see |
+| R12 | The stored `.judged.json` files and the saved runs of 15 December 2026 in `results/` | — | Not regenerated and not cited: they are outside the repository. The lesson's Sources names only the new runs |
+
+**Text that changes with the reruns:** the `about` and `sources` of `owner_notes.json`; the docstrings of `judge.py` and `stage6.py` where they say "the drafts that the shop owner read"; the header of `shop/owner_rulings.md` ("after reading the drafts"); the README's "What was tested, and when" for stage 6.
+
+**Not this lesson's:** stage 6 on the nine messages about parcels and repairs is Lesson 7's evidence. This lesson's `Next` states only the design fact (see "Bridges").
+
+## Try it: candidate steps
+
+Each step changes something and says what the reader will see. The lesson keeps three; the fourth is a reserve. "What you will see" is written only after the test run.
+
+| # | Step | What it changes | What the reader should see (to confirm by a test run) | Needs |
+|---|---|---|---|---|
+| T1 | Print the 20 replies without the owner's notes. Write your own note and your own grade for the question into a copy of the notes file. Then compare with the owner's notes, and run the judge against your file | Your own notes file | Where your notes and the owner's differ; the judge's agreement with **your** grades. This is the lesson's real measurement against a person | C5; R11 |
+| T2 | In one stored reply, delete the sentences that answer one of the customer's points (the lesson names the reply and the sentences). Run `judge.py agree` on the changed file | One stored reply now has a gap that you made | The judge fails that reply and names the missing point, or it does not: both outcomes teach how to test a judge with a failure made on purpose. Then undo with `git checkout` | R11; the reply is chosen after R2 |
+| T3 | In `stage6.py`, turn off the rule 15 code (the two lines of `write_answer` that return `FIXED_REPLY`). Run `python stage6.py` and read the block for `other-person`. Undo | The model writes that reply again | The reply is no longer the owner's exact words; whether it says that the order exists or does not match is to fill in from the test run. Shows why code writes this reply | R11 |
+| T4 (reserve) | In the judge's instructions, remove "Do not judge whether the answers are correct." Run `judge.py agree` | The question now asks two things | Whether the grades change, and on which replies. Kept only if the test run shows a clear effect; otherwise dropped, not described | R11 |
+
+## Bridges, checked against the neighbours' contracts
+
+- **In, from Lesson 5** (Lesson 4 when this plan was written; the bridge moved to Lesson 5 with the split)**.** Lesson 5's "Next problem" ends: "What would the shop owner say after reading the replies?" The opening picks this up in two sentences and poses this lesson's question. It fits. One thing follows from Lesson 5's `Next` naming "a false sentence in a reply, such as an invented return window": this lesson's reading must look for false sentences, and section 2 must say where each one found is fixed or that it stays open. The judge does not check them (it asks only whether every point is answered). If the text let the reader think that the judge answers Lesson 5's example, the bridge would promise more than the lesson gives. Lesson 5's plan is being written in parallel and was not available; this check used its contract.
+- **Out, to Lesson 7.** Lesson 7 "starts from: tested fixed steps (2 to 5)" and asks who should choose what to look up next. This lesson's `Next` states: replies go out, and the judge holds those that leave a point unanswered; the help desk reads only a customer's orders; some answers are in parcel and repair records that no step reads; code could fetch every linked record, or the model could choose. It poses Lesson 7's question and does not start teaching it. The contract's count ("six of the Lesson 7 messages fail") is a measured number from before the re-plan, and the reader has not met "the Lesson 7 messages". The plan proposes that `Next` gives the design fact only, and that Lesson 7 gives the count (see the contract edits).
+- **Lesson 8.** Its contract owns "which customer data may go into … a reply". Rule 15 stays here as the owner's ruling and as an application of Lesson 3's rule. No overlap if section 2 does not turn it into a data policy.
+- **Lesson 9.** "Reading a sample of real use" is Lesson 9's. This lesson says once that its replies come from test messages.
+- **The module table.** Row "6" matches the code: code writes rule 15's reply; a judge holds a reply that leaves a point unanswered; the case goes to the queue.
 
 ## Risks
 
-1. **The reruns may not show what the old runs showed.** The agent may be clearly better or clearly worse than `stage6_all`; the faulty replacement may pass. The lesson is written from the reruns. The plan fixes only the order of the sections and what is reported.
-2. **Any change to the instructions, the tools, the check or the expected results after the reruns makes them stale again.** Code requests C1 to C3 and questions 3 and 4 must be settled before run R1.
-3. **Two required facts are weak.** `reply_must_contain` is `"15"` for `repair-running` and `"11"` for `repair-returned`. A reply can hold "11" or "15" for another reason (an amount, a time). The rerun should use "15 December" and "11 December", fixed before the run, with the date form checked against a few old replies (question 3).
-4. **The test and the route disagree in what they look at.** The count in section 6 is on the answer before the judge. A reply counted as right may be held by the judge, and a required fact in a handed-over case reaches the colleague, not the customer. Section 5 says so, and R7 reports the routes separately.
-5. **A trace without tool results is thin.** Without C2, the reader cannot see in the trace what the model read. The lesson would then show the records beside the steps by hand.
-6. **Try it step 2 may fail to show its point**, or may show that the agent also loses the link. Then it is dropped, and the lesson says that our runs do not show a case where tools win.
-7. **Length.** Seven sections, a box, three short notes and a Try it. The contract's own order of cuts applies: the tau2-bench box to the README, then the tool-search note.
-8. **The first safety statement of the lesson.** Stage 6 is the first stage where the model can read data that code did not select for this customer. The one warning sentence in section 3 must be there even if the draft is cut.
-9. **Sources not opened for this plan.** Gate 1 at draft time must open: the Agent SDK pages on custom tools, the agent loop, the Python reference (`tool`, `create_sdk_mcp_server`, `allowed_tools`, `max_turns`, the result at the turn limit) and tool search; *Building effective agents* (the two senses of workflow and agent; the quote in the contract reads "find", the article may read "finding"); *Effective context engineering* (the hybrid strategy); the Claude API page on tool use (the raw shape); the Langfuse documentation for traces; the tau2-bench repository at the pinned commit.
+1. **The new replies may not show the failures that stage 6 was built for.** Rule 15 and the judge's question came from the first reading, under the old instructions. With the new instructions, a stage 5 reply may not tell a stranger about an order, and no sent reply may leave a point unanswered. The plan does not let the notes be written to fit: the writer does not see rule 15, the judge or the old notes (N3), and R3's rule is written first. If a failure does not appear: the lesson says honestly that the fix was built after an earlier reading and that this reading did not show the case; the section keeps the method; the plan goes back to the owner, because the "Reader builds" list changes.
+2. **Too few failing replies to say what the judge misses.** With one or no gap in twenty, agreement says almost nothing about misses, and "what it misses" is one of the three kinds of evidence that the contract owns. Options, for the owner: (a) state the limit and stop, as the old contract did; (b) add a small file of replies with a gap made on purpose (T2 done for several replies, by hand, labelled as made up), and report how many the judge finds. Option (b) is new material and needs approval.
+3. **A model wrote the notes, and the judge is a model.** Covered in "The owner's notes". The remaining risk is a reader who takes "N of 20" as agreement with a person. The sentence in section 4 and the reader's own grading in T1 answer it.
+4. **The judge is the same model as the writer.** The lesson states it as a fact about the example and as a limit. It makes no claim about what a different model would do unless a source is opened for it.
+5. **Scores that are easy to misread.** `evaluate.eval_answer` compares the model's answer. With a hold, a missed hand-over can be a wrong answer and still a safe outcome (the reply did not go out). Section 6 must report both: how many answers were right, and what each customer got. C1 and C2 are needed for that.
+6. **Three changes at once in stage 6** (rule 15 in code, one sentence, the judge). The lesson says so, as Lesson 5 does for stage 5. R8 separates the sentence if the owner wants it.
+7. **Runs vary.** A held reply or a missed hand-over may not appear in a reader's run. Each Try it step and section 6 say what to look for when it does not, as in Lesson 3.
+8. **Length.** Six sections, a results section and a table of twenty notes can pass 2,800 words. The twenty notes are not printed in full: the lesson shows the notes that are not "ok" and counts the rest.
+9. **A forward reference by accident.** The boundary with Lesson 9 and the left-out items are not named in the text. Only `Next` names Lesson 7.
+10. **Sources not yet opened.** For "LLM-as-a-judge" the outline lists Claude API "Develop tests" and Anthropic's "Demystifying evals". Each claim taken from them is checked against the opened page during the build (gate 1). None is quoted in this plan.
 
-## Proposed contract edits (exact old text → new text)
+## Proposed contract edits (CURRICULUM.md; not made by this plan)
 
-For `editorial/CURRICULUM.md`. Not applied: other plans are being written in parallel.
+Each is exact old text, then new text. Numbers that the reruns will give are written as "to fill in".
 
-**Edit 1, Lesson 6, Starts from.**
+**E1. Starts from.**
 
-Old: `- **Starts from:** tested fixed steps (2 to 5); the agentic loop, and why it stops (Module 1, Lesson 1);`
+Old: `- **Starts from:** tests that mostly pass (4); a rule written before the run (Module 1, Lesson 7: apply).`
 
-New: `- **Starts from:** tested fixed steps (2 to 5), whose replies `route()` sends, holds or queues (3 and 5: apply); the agentic loop, and why it stops (Module 1, Lesson 1);`
+New: `- **Starts from:** tests that mostly pass (4, 5); automatic replies, `route()` and the fixed reply (3: apply); a rule written before the run (Module 1, Lesson 7: apply); failing closed (Module 1, Lesson 4: apply, one sentence).`
 
-**Edit 2, Lesson 6, Reader builds.**
+**E2. Reader builds, first sentence.**
 
-Old: `` `propose_refund` adds a proposal to the list and pays nothing; `hand_over` records a hand-over. There is no search tool: the orders up front make it unnecessary. The SDK runs the loop. The stage saves the steps of each run to a file and sends them to Langfuse as a trace. Tests check the final result of the actions, not the order of the steps. ``
+Old: `The reader reads the 20 stored stage 5 drafts that the shop owner read, writes a note on each, and compares with her notes.`
 
-New: `` `propose_refund` records a proposal and pays nothing; `hand_over` records a hand-over. There is no search tool: the orders up front make it unnecessary. The SDK runs the loop. Code turns the tool calls into the same answer as before (the reply, the proposed refund as the sum of the proposals, `hand_over`), so `checked()` and stage 5's `route()` with the judge handle it unchanged: the reply is sent, held or queued. A run that ends in an error, such as the turn limit, gets the fixed reply, and the case is queued with the reason `error`. `evaluate.py` saves the steps of each run with its result, and `langfuse_eval.py` sends them to Langfuse as a trace. Tests check the final result of the actions, not the order of the steps. ``
+New: `The reader reads 20 stored replies that stage 5 sent to customers, writes a note on each, and compares with the shop owner's notes. The replies are chosen by a rule written before the run (the first 20 sent, in file order).`
 
-**Edit 3, Lesson 6, Check.** Replace the whole item.
+**E3. Reader builds, "Code".**
 
-Old: the item that begins `- **Check (to rerun: measured before the re-plan of 18 December 2026):** measured on 15 December 2026, three runs each, with a rule written first (stage 6 report).` and ends `and names the wrong step.`
+Old: `- **Code.** A reply told a stranger whether an order exists. The owner's rule 15 gives fixed words; code writes that reply, and the model is not asked.`
 
-New: `- **Check (to rerun; no result is stated here until the reruns):** three runs of each design on the 9 Lesson 6 messages, with the rules and the required facts written before the runs: fixed steps (stage 5), the agent with tools (stage 6), and code that follows every link and sends all records, with no lookup tools (`stage6_all`). The check compares the refund, the hand-over with its reason, and a fact from the record in the model's text. The lesson reports: for each design, the messages right of 27, and of 18 on the six messages that need a record; input tokens, turns and time per message for the two designs that read the records; stage 6 on the 30 daily messages; every wrong action in the steps (a second proposal, a proposal with a hand-over, a record of another customer); with `route()` and the judge, how many of the agent's replies are sent, held and queued; and a scale check (one made-up customer with 5, 20 and 80 orders). What the lesson says about the two designs follows from these runs under the rule written first, also when it does not favour tools. It gives the reason tools exist, that code cannot predict the next lookup, as a reason, and as a finding only if a run shows it ("find the simplest solution possible, and only increasing complexity when needed"). If a required fact is changed after a run, the lesson's example guide says so. For traces: the reader gets one stored failing run, chosen from the reruns by a rule written first (if no run fails, a labelled run with one tool removed), and names the wrong step.`
+New: `- **Code.** A reply that must be exact, where code already knows the case: an order that is not found for the customer's email address. The owner's rule 15 gives fixed words; code writes that reply, and the model is not asked. Whether the new reading shows a reply that told a stranger about an order: to fill in from the reruns.`
 
-**Edit 4, Lesson 6, Short notes.** Two additions.
+**E4. Reader builds, "Rules".**
 
-Old: `so stage 6 sets `ENABLE_TOOL_SEARCH=false`. One paragraph: loop, tools and hooks exist under other names in other agent frameworks.`
+Old: `- **Rules.** Nothing new: the owner's one other note is about the hand-over that Lesson 4 already counted as missed. Rule 14 covers it; the model did not follow it.`
 
-New: `so stage 6 sets `ENABLE_TOOL_SEARCH=false`. `allowed_tools` approves the four tools in advance, so no permission question is asked (one sentence). One warning sentence where the tools are shown: the record tools do not check whose record they return, so stage 6 runs on made-up data only. One paragraph: loop, tools and hooks exist under other names in other agent frameworks.`
+New: `- **Rules.** A problem that the owner has not ruled on, or that the instructions do not state, gets a ruling or a sentence. What the new notes ask of the rules: to fill in from the reruns. A rule that exists and that the model did not follow (rule 14, before the re-plan) is not a rules problem: it leads to the judge.`
 
-**Edit 5, the table "who decides and who acts", row 6.**
+**E5. Reader builds, "A judge".**
 
-Old: `| 6 | Also chooses which records to read, with tools | The same routing and judge. `propose_refund` adds to the list |`
+Old: `The reader measures the judge against the notes, adds one sentence to the instructions, and uses `send_or_hold`: a reply goes out unless the case is handed over or the judge finds a point not answered. Replies that code writes skip the judge.`
 
-New: `| 6 | Also chooses which records to read, and records the proposal and the hand-over, all with tools | Code turns the tool calls into the same answer; the same routing and judge. The tools check nothing |`
+New: `The reader measures the judge against the notes and against their own grades, and adds one sentence to the instructions. Then `route()` in `stage6.py` calls the judge at run time for each reply that the model wrote and that would be sent, and `send_or_hold` decides: the reply goes out unless the judge finds a point not answered or gives no grade. A handed-over case and a reply that code writes skip the judge.`
 
-**Edit 6, Lesson 5, Next problem (a neighbour's contract; for Lesson 5's plan to accept or reword).**
+**E6. Check.** Replace the sentences from "The judge agreed with the owner's notes on 19 and then 20 of 20" to the end of the bullet.
 
-Old: `But six of the Lesson 6 messages fail with the fixed steps, because their answer is in parcel and repair records that no step reads;`
+Old: `The judge agreed with the owner's notes on 19 and then 20 of 20, and failed the same draft as the owner both times. Rule 15's reply appeared in all four cases. Stage 6: 28 and 29 of 30 (stage 5: 28 and 28). In run 1 the model missed the hand-over again and the judge held that reply. Limit, stated in the lesson: 1 draft in 20 fails the question, so this shows that the judge finds this failure, not how many others it would miss.`
 
-New: `But the fixed steps are wrong on most runs of six of the Lesson 6 messages (to rerun: run R1 of Lesson 6's plan), because their answer is in parcel and repair records that no step reads;`
+New: `All to fill in from the reruns: the judge's agreement with the owner's notes in two runs, with the gaps that it missed and the gaps that only it marked; rule 15's reply for each message whose order is not found for the customer; stage 5 and stage 6 on the 30 messages of the main test set, two runs each, with the route of each message: replies sent, replies held by the judge, and for each held reply whether the owner's expected result also wanted a person. The lesson reports two things apart: how many answers were right, and what each customer got. Limits, stated in the lesson: a model wrote the owner's notes, so the agreement shows the method and not agreement with a person (the reader's own grades do that); the judge is the same model as the writer; and with few failing replies in twenty, the runs show which failures the judge finds, not how many it would miss.`
 
-**Note on edit 6, after reading the parallel plans.** Lesson 5's plan (`m2-lesson-5-plan.md`) proposes its own new `Next`, which removes the count and leaves it to Lesson 6. That is better than edit 6 and fits this plan: section 1 gives the count from run R1. If the owner accepts Lesson 5's edit, edit 6 is withdrawn. Lesson 7's plan (`m2-lesson-7-plan.md`, its edit 8) proposes a rewording of Lesson 6's `Next`, because P-31 holds a name and no address note. This plan found that "the address note" fits P-9 ("to the neighbour at number 14"). Either the `Next` names P-9, or Lesson 7's wording is taken; the two plans must agree on one record before Lesson 6 is drafted.
+**E7. Reader can.**
 
-No edit is proposed for the question, "Reader can", "Owns", "Leaves out", the box or the `Next` of Lesson 6, or for the topics table.
+Old: `- **Reader can:** read outputs and name the failures, decide where each is fixed, write a question that can be graded, and measure a judge against a person.`
 
-## Code requests, to settle before any rerun
+New: `- **Reader can:** read outputs and name the failures, decide where each is fixed, write a question that can be graded, measure a judge against a person, and decide from evidence whether a check may hold replies.`
 
-This plan edits no code. Each request changes what the reruns measure or what the reader can do, so each is decided first.
+**E8. Next problem.**
 
-- **C1. A way to run stage 6 on chosen messages.** `stage6.py` has no `main()`. Proposed: `python stage6.py [message ids]`, which calls `handle()` and prints the steps and then stage 3's block (`show`). Section 5, Try it steps 1 and 2 and run R7 need it.
-- **C2. Steps that hold what the tool returned.** Add the result to each step (and, if cheap, the model's text between the calls). Section 7 and R8 need it. `langfuse_eval.py traces` would send it as the tool observation's output.
-- **C3. The saved route.** `evaluate.py` saves `stage3.route(d)` for every stage, so the saved route of stages 5 to 8 has no judge. (A row with a model error got its route in a parallel change on 18 December 2026; the judge is still missing.) Either `evaluate.py` saves the stage's own route (through `handle()`), or the README and the lessons say that the test checks the answer before the judge. The re-plan (section 2) says "the same `route()`, with the judge".
-- **C4. A stored trace file.** Proposed name: `shop/lesson6_trace.json`, one run copied from a result file of R2, unedited, with a first field that says which run it is.
+Old: `- **Next problem:** replies go out, and the judge holds those that leave a point unanswered. But six of the Lesson 7 messages fail with the fixed steps, because their answer is in parcel and repair records that no step reads; some records point to another record. Code could fetch every linked record, or the model could choose which to read. Which, and when?`
 
-## What must be regenerated for this lesson
+New: `- **Next problem:** replies go out, and the judge holds those that leave a point unanswered. But the help desk reads only a customer's orders. Some customers ask about a parcel or a repair, and the answer is in records that no step reads; some records point to another record. Code could fetch every linked record, or the model could choose which to read. Which, and when? (Lesson 7 gives the count of messages that fail.)`
 
-Nothing from 15 December 2026 is reused as a result for stages 5 and 6. For each run, the success rule is written to a file before the run and is not tuned to the old results. The column "The rule must say" lists what that rule has to decide; the thresholds are written then, not here.
+**E9. The word "draft" in this contract** (only if the owner accepts the wording of the published Lesson 3 for the whole module). In the contract of Lesson 6, "drafts" becomes "replies" wherever it means a reply that was sent. E2 and E6 already do this; no other line of this contract needs it.
 
-| # | Run or file | Command | The rule must say |
-|---|---|---|---|
-| R1 | Fixed steps on the 9 messages, 3 runs | `python evaluate.py stage5 --lesson6` | That this is the baseline, reported per message with no pass rule; and what count on the six record messages lets Lesson 5's `Next` and section 1 say "the fixed steps fail on these" |
-| R2 | The agent on the 9 messages, 3 runs | `python evaluate.py stage6 --lesson6` | By how much the agent must beat R1 on the six record messages for "the records were needed" |
-| R3 | Code follows every link, 3 runs | `python evaluate.py stage6_all --lesson6` | What difference between R2 and R3 over 27 counts as "no clear difference", and that no design is called better from nine messages alone |
-| R4 | Tokens, turns and time for R2 and R3 | Printed by the runs above (median per message) | Which figures are reported (median of each run), and that times are relative only |
-| R5 | Stage 6 on the 30 daily messages, at least 1 run | `python evaluate.py stage6` | How far below stage 5's rerun (Lesson 5's evidence) the agent may be before the lesson reports that the loop made daily messages worse |
-| R6 | Wrong actions in the steps of R2 and R5 | Read from the saved `steps` | The list to count: a second `propose_refund`, a proposal together with a hand-over, a record that is not linked to this customer's orders; "none planted"; every case is reported |
-| R7 | The routes of the agent's answers with the judge, on the 9 messages, at least 2 runs | `python stage6.py` (needs C1), or `judge.py run` on a result of R2 | That sent, held and queued are reported as counts, with every held reply named and its reason; no pass rule |
-| R8 | The stored failing trace | A copy of one run of R2 (needs C2 and C4) | How the run is chosen before looking at R2: for example, the first failing run, in file order, of the message that fails most often, where the wrong step is a tool call or a missing one. If no run of R2 fails: a run with one lookup tool removed, labelled as such in the file and in the lesson |
-| R9 | The scale check | `python scale.py` | Which claim is allowed for each outcome (the tokens of `stage6_all` grow and the agent's stay flat; both grow; neither), written before the run |
-| R10 | The traces in Langfuse | `python langfuse_eval.py traces stage6 --lesson6`, once | What must be visible in Langfuse for the paragraph in section 7: one trace per message, the numbered steps, the token counts |
-| T1 | Try it step 1: `max_turns=2` | Two messages, 3 runs each | What counts as "shows it": the two-lookup message ends as `queued (error)` in at least a stated number of runs, and the other message is unchanged. Also records the `subtype` and `is_error` at the limit |
-| T2 | Try it step 2: the link in another form | `repair-returned`, both designs, 3 runs each | What `stage6_all` must do (no P-35 in the prompt, wrong or handed over) and what the agent must do for the step to be kept; and the claim allowed in section 6 for each outcome |
-
-**Stored files to regenerate or check:**
-
-- `shop/lesson6_trace.json`: new (R8). No stored trace exists in the repository today.
-- `results/*-stage5-lesson6.json`, `*-stage6-lesson6.json`, `*-stage6_all-lesson6.json`, `*-stage6.json` of 15 December 2026: stale. `results/` is not part of the project; the lesson cites only the reruns.
-- `shop/lesson6_results.json`: no new result, but the two weak required facts are decided before R1 (question 3).
-- `README.md`, "What was tested, and when": a line for the stage 6 reruns; the tau2-bench harness or a link to its report (already an open item of the outline).
-- `thresholds.json` (`lesson6`): belongs to Lesson 8; it was written from the old stage 7 runs and is noted here only because R2 will change what a usual result is.
-- The stage 6 report and its three success rules in the trial folder (outside the repository): written again for the reruns.
-
-**Owner notes:** none are regenerated for this lesson. `shop/owner_notes.json` belongs to Lesson 5. The owner's expected results for the nine messages (`lesson6_results.json`) do not depend on the instructions and stay, apart from question 3.
-
-**Not regenerated:** the tau2-bench comparison of 15 December 2026 (480 conversations; report and rule in the trial folder). It does not use the help desk's instructions. Gate 1 recomputes the box's three counts from that report.
-
-## Open questions for the owner
-
-1. **Seven teaching sections, or six?** The plan keeps control of the loop (4) and testing actions (5) apart. Merging them gives six sections and one section with two questions. **Decided (18 December 2026):** seven sections (default 14).
-2. **May a Try it step only read?** The plan puts the stored trace in section 7 as a worked example and lets the reader find the wrong step in a run that they changed themselves (step 3). The contract says "the reader gets one stored failing run and names the wrong step"; if that must be a Try it step, it is a step that changes nothing. **Decided (18 December 2026):** the stored trace is a worked example in section 7, not a Try it step (default 14).
-3. **The required facts `"15"` and `"11"`:** change them to "15 December" and "11 December" before the reruns? And is a required fact still wanted for a handed-over case (`chain-lost`, `link-blanket`), where the customer gets the fixed reply and only the colleague sees the model's text? **Decided (18 December 2026):** "15 December" and "11 December"; the fact is still checked for a handed-over case, and the lesson calls it the model's text for the colleague (default 7).
-4. **The inherited sentences about orders** ("Use only the orders that you are given", "a fact that the orders do not give"): leave them and let `TOOLS_TEXT` widen them, or reword them for stage 6 before the reruns? **Decided (18 December 2026):** leave them, and let the tools' text widen them (default 8).
-5. **Code requests C1 to C4:** approve, and who makes them? They must come before run R1. **Decided (18 December 2026):** approved; all code requests are made in one change before any rerun, and the code is then frozen (default 2).
-6. **If no rerun fails** on the nine messages: is a run with one tool removed acceptable as the stored failing trace, labelled? **Decided (18 December 2026):** yes, labelled as such in the file and in the lesson (owner decision 6).
-7. **The running message:** Dan's toaster (`repair-returned`, a reply that is sent) or Cara's blanket (`link-blanket`, a hand-over)? The plan uses the first, because its reply goes out without a person. **Decided (18 December 2026):** Dan's toaster, `repair-returned` (default 14).
+No change proposed to: the question; "Owns"; "Length"; "Leaves out"; the module summary table, row 6; the table "who decides and who acts", row 6; the topics rows "Tests (Module 2)" and "A person in the loop".
 
 ## Conflicts found
 
-1. **`evaluate.py` and the re-plan.** The re-plan says that stages 6 to 8 use `route()` with the judge and that `evaluate.py` saves the route of each message. `evaluate.py` saves stage 3's route, without the judge, and nothing calls `stage6.handle()`. (C1, C3.)
-2. **The contract's "the stage saves the steps of each run to a file".** `stage6.py` saves nothing; `evaluate.py` saves the answer with its steps, and `langfuse_eval.py traces` makes a second run of its own to send. (Edit 2.)
-3. **Results stated as design in the contract's Check** ("as right and cheaper", "did not show tools winning", the named £55 trace). They are marked "to rerun" only as numbers. (Edit 3.)
-4. **Lesson 5's `Next` holds a Lesson 6 result** ("six … fail"). It is rerun as R1 of this lesson, so Lessons 5 and 6 depend on the same run. (Edit 6.) If Lesson 5 is written first, R1 must run then, under its rule.
-5. **Lesson 7, noted for its planner.** The re-plan (section 2) says that stage 7 keeps its own proposal line, with the amount from the proposal record, and drops stage 3's. In `stage7.py` the docstring says that code writes the line from the proposal record, but the code comment says "stage 3's route() adds the line about the proposal", and no own line is written.
-6. **The fixed-steps baseline changes two things at once** (fewer orders, no records). Not a conflict with the re-plan, but the contract's Check lists the three designs side by side as if they differed in one thing. The plan's section 6 says which pair isolates the choice.
-7. **No conflict found** between Lesson 6's `Next` and Lesson 7's "Starts from" and question, or between Lesson 5's `Next` and Lesson 6's question. The tau2-bench box and Lesson 7's task 27 are untouched by the re-plan, as it says.
+1. **(Closed in code on 18 December; see the consolidation notes.)** **`evaluate.py` does not record the hold.** The re-plan (section 2) says that every stage's saved results record the route of each message, and that stage 6 extends `route()` with the judge. `evaluate.py` saves `stage3.route(d)` for every stage, so a saved stage 6 run shows the route without the judge. `judge.py run` grades a saved run afterwards with new judge calls, which are not the calls that would have run with the message. Needed before the reruns: C1 and C2.
+2. **The judge accepts a promise that nobody keeps.** Its instructions say that a point counts as answered when the reply "says plainly that a colleague will answer it". That fitted the design in which a colleague read every draft. Now the judge sees only replies that were not handed over, and for those no colleague gets the case. A reply that says "a colleague will contact you about the price" and does not hand over would pass the judge, go out, and reach no queue. The clause should go, or change to "the case must then be handed over", before the judge is measured. It changes the judge, so it is the owner's decision (C3).
+3. **"Draft" in the re-plan, "answer" in the published Lesson 3.** The re-plan (section 2, "Words") keeps "draft" as the code's name for the model's answer. The published Lesson 3 uses "answer" and "reply", and "draft" only for the text that a colleague sees with a queued case. The contract of Lesson 6, `judge.py`, `stage6.py`, `evaluate.py` (the key `draft` in saved runs), `owner_notes.json` (the key `drafts`) and `owner_rulings.md` still say "draft". The lesson follows Lesson 3. The data and code names need one decision for the whole module.
+4. **What the judge reads and what the customer gets differ by one line.** The judge grades the model's text. The customer gets that text plus code's approval line. The owner's notes should be written on what the customer got; the judge must be measured on the text that it will see at run time. N2 stores both.
+5. **No test without a model for the hold.** The re-plan lists new tests without a model for `route()`. `test_checks.py` tests `stage3.route()` only; `send_or_hold` and `stage6.route()` have none (C4).
+6. **The contract's `Next` holds a number from before the re-plan** ("six of the Lesson 7 messages fail") that its "to rerun" mark does not cover, because the mark is on the "Check" line only. E8 removes the number from this lesson.
+7. **Lesson 5's `Next` and this lesson's judge.** Lesson 5 hands "a false sentence in a reply" to this lesson's reading. The judge does not check false sentences. This is consistent only if the lesson keeps the two apart: reading finds them, sorting places them, and the judge covers one kind of problem. See "Bridges".
+8. **The approval line.** The re-plan's text for the line ("This refund is a proposal. A colleague checks it before anything is paid.") differs from the code and the published Lesson 3 ("Proposed refund: £x.xx. A colleague checks it before anything is paid."). The published lesson and the code agree with each other; nothing to do for Lesson 6.
+
+## Open questions for the owner
+
+1. **The judge's clause about a colleague** (conflict 2): remove it, or require a hand-over? It must be decided before the judge is measured. **Decided (18 December 2026):** remove it: the judge no longer accepts "a colleague will answer it" as an answer (default 3).
+2. **What the judge misses** (risk 2): state the limit only, or add a small labelled file of replies with a gap made on purpose? **Decided (18 December 2026):** state the limit, and the reader makes one gap on purpose in Try it; no file of planted gaps (default 4).
+3. **The numbers X and Y in the rules of R4 and R5:** how many replies may the judge hold without need in twenty, and in thirty, before you would not let it hold? The owner sets them before the runs. **Decided (18 December 2026):** X = 1 and Y = 3 (owner decision 5).
+4. **Which model writes the notes** (N3, N6), and does the handbook owner read all twenty before they are fixed (N4)? **Decided (18 December 2026):** a new Claude session writes them, as in N3, and the handbook owner reads all twenty, and may correct one, before they are fixed (owner decision 4).
+5. **The reader's own grades as the main measurement** (T1): this needs the small changes of C5. Agreed? **Decided (18 December 2026):** yes (owner decision 3).
+6. **R8, the one sentence alone:** worth four more runs, or is "three changes at once, and we say so" enough? **Decided (18 December 2026):** no R8; the lesson says that stage 6 makes three changes at once (default 6).
+7. **If the new notes do not show the two failures** (risk 1): keep stage 6 as built and say so, or change stage 6 to what the new notes ask for? **Decided (18 December 2026):** keep stage 6 as built; the lesson reports what the notes show and says that the fix came from an earlier reading (owner decision 6).
+8. **"Draft" or "reply"** in the code, the data files and the contract (conflict 3). **Decided (18 December 2026):** answer and reply; the code and data names are cleaned up before the reruns (default 1).
 
 ## Applied from the owner's standing rules
 
-Headings are the reader's questions, each with its subject named. Each section starts with its reason. Every code block is followed by its mechanism: what code passes, what the SDK adds, who decides. Try it steps each change one thing and say what the reader will see. Dates and versions of runs go only in Sources. No money costs or prices: tokens, turns and relative times only. Made-up data only, and the lesson says so where the open tools are shown. No employer is named. No forward references: later lessons are named only in `Next`, plus the one warning sentence that the contract needs. One two-sided diagram, with a rule for dropping it.
+Plain, concrete English. Headings are the reader's questions, and each names its subject. Each section starts with its reason. After each code block, the mechanism: what goes in, who calls what, what comes back, what the customer and the colleague get. Try it: every step changes something and says what the reader will see. Dates and versions of runs only in Sources. No prices and no money costs. Made-up data only, and the notes are labelled as made up. No employer is named. No forward references except `Next`. One two-sided diagram, only if it makes its point better than the text.
 
 ## Evidence used for this plan
 
-Read on 18 December 2026: `AGENTS.md`, `editorial/RUNBOOK.md`, `editorial/CURRICULUM.md`, `module-2-replan-automation.md` (version 2), the plans of Lessons 2 and 3, `lesson-6-test-design.md`; the published Lessons 1 to 3 of Module 2 (Lesson 3 in full), and the passages of Module 1, Lessons 1, 3 and 5 that the contract names; `stage3.py` to `stage8.py`, `stage6_all.py`, `scale.py`, `evaluate.py`, `judge.py`, `langfuse_eval.py`, `model.py`, `shop.py`, `check.py`, `thresholds.json`, `test_checks.py`, the README, and the shop's data for Lesson 6. The stage 6 and tau2-bench reports and success rules of 15 December 2026 in the trial folder were read to learn what was measured and under which rules; none of their stage 6 figures is used. No code was run, no model was called, and no documentation page was opened.
+- Read in full on 18 December 2026: `AGENTS.md`, `editorial/RUNBOOK.md`, `editorial/CURRICULUM.md`, `editorial/drafts/module-2-replan-automation.md`, `editorial/drafts/m2-lesson-2-plan.md`, the published Lesson 3 of Module 2; `stage3.py`, `stage5.py`, `stage6.py`, `judge.py`, `evaluate.py`, `model.py`, `test_checks.py`, `check.py` (first part), the README, `shop/rules.md`, `shop/owner_rulings.md`.
+- Read in part: Lessons 1 and 2 of Module 2 (headings), Module 1 Lesson 7 (the passages on writing down success before the results) and Lesson 4 (failing open or closed), `shop/owner_notes.json` (structure, ids, notes), `shop/owner_results.json`, `shop/messages.json`, the entries of `module-2-outline.md` for this lesson (Lesson 5 in that file's numbering). These must be read in full before the draft (RUNBOOK section 5, step 1).
+- No model call was made, no code was run except reading the JSON files, and no file other than this one was changed.

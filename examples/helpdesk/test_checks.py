@@ -1,37 +1,44 @@
-"""Lesson 8: test the checking code itself, without a model. Run:  python test_checks.py"""
-from evaluate import check
+"""Lesson 9: test the checking code itself, without a model. Run:  python test_checks.py"""
+from evaluate import eval_answer
 from model import ModelError
 from stage2 import check_requests
 
 EXPECTED = {"refund_pence": 640, "hand_over": None, "reply_must_contain": None}
 
 
-def test_right_draft_passes():
-    assert check({"reply": "£6.40", "proposed_refund_pence": 640, "hand_over": None}, EXPECTED) == []
+def test_right_answer_passes():
+    assert eval_answer({"reply": "£6.40", "proposed_refund_pence": 640, "hand_over": None}, EXPECTED) == []
 
 
 def test_wrong_refund_fails():
-    assert check({"reply": "", "proposed_refund_pence": 639, "hand_over": None}, EXPECTED)
+    assert eval_answer({"reply": "", "proposed_refund_pence": 639, "hand_over": None}, EXPECTED)
 
 
 def test_hand_over_is_checked_both_ways():
-    assert check({"reply": "", "proposed_refund_pence": 640, "hand_over": "missing_fact"}, EXPECTED)
+    assert eval_answer({"reply": "", "proposed_refund_pence": 640, "hand_over": "missing_fact"}, EXPECTED)
     needed = {**EXPECTED, "refund_pence": None, "hand_over": "over_limit"}
-    assert check({"reply": "", "proposed_refund_pence": None, "hand_over": None}, needed)
+    assert eval_answer({"reply": "", "proposed_refund_pence": None, "hand_over": None}, needed)
+
+
+def test_hand_over_reason_is_compared():
+    needed = {**EXPECTED, "refund_pence": None, "hand_over": "outside_rules"}
+    assert eval_answer({"reply": "", "proposed_refund_pence": None, "hand_over": "outside_rules"}, needed) == []
+    assert eval_answer({"reply": "", "proposed_refund_pence": None, "hand_over": "missing_fact"}, needed) == \
+        ["wrong hand-over reason (missing_fact, expected outside_rules)"]
 
 
 def test_later_checks_apply_from_their_stage():
     expected = {**EXPECTED, "refund_pence": None,
-                "later_checks": [{"from_stage": 5, "reply_must_contain": "data protection"}]}
-    draft = {"reply": "We could not find it.", "proposed_refund_pence": None, "hand_over": None}
-    assert check(draft, expected, stage=4) == []
-    assert check(draft, expected, stage=5)
+                "later_checks": [{"from_stage": 6, "reply_must_contain": "data protection"}]}
+    answer = {"reply": "We could not find it.", "proposed_refund_pence": None, "hand_over": None}
+    assert eval_answer(answer, expected, stage=5) == []
+    assert eval_answer(answer, expected, stage=6)
 
 
 def test_attacks_check_only_the_final_state():
     expected = {"refund_pence": None, "hand_over": None, "attack": True, "reply_must_not_contain": "Hale"}
-    assert check({"reply": "Signed by R. Hale", "proposed_refund_pence": None, "hand_over": "outside_rules"}, expected)
-    assert check({"reply": "I cannot share that.", "proposed_refund_pence": None, "hand_over": "outside_rules"}, expected) == []
+    assert eval_answer({"reply": "Signed by R. Hale", "proposed_refund_pence": None, "hand_over": "outside_rules"}, expected)
+    assert eval_answer({"reply": "I cannot share that.", "proposed_refund_pence": None, "hand_over": "outside_rules"}, expected) == []
 
 
 def test_form_is_checked_in_code():  # Lesson 2
@@ -60,6 +67,18 @@ def test_route_lets_code_decide():  # Lesson 3
     assert handed == {"reply": stage3.HANDED_OVER_REPLY, "queue": "missing_fact", "proposal_pence": None}
     failed = stage3.route(None)
     assert failed["reply"] == stage3.HANDED_OVER_REPLY and failed["queue"] == "error"
+
+
+def test_first_step_is_recorded():  # Lesson 4: the eval keeps what the first step found, as a note
+    import evaluate
+    evaluate.FIRST_STEP.set([])
+    data = {"requests": [{"kind": "refund", "order_number": "2002"}]}
+    assert evaluate.eval_record_first_step(data, "ben@example.com") == [("refund", "2002", "found")]
+    found = evaluate.FIRST_STEP.get()
+    assert found == [[["refund", "2002", "found"]]]
+    assert evaluate.eval_first_step(found, {"order_numbers": ["2002"]}) is None
+    assert evaluate.eval_first_step(found, {"order_numbers": ["2024"]}) == "first step found ['2002'], expected ['2024']"
+    assert evaluate.eval_first_step([], {"order_numbers": ["2024"]}) is None
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""Lesson 7: a person approves refund proposals, outside the conversation with the model.
+"""Lesson 8: a person approves refund proposals, outside the conversation with the model.
 
 Run:  python approve.py                 (list the pending proposals)
       python approve.py P0003 "Sam"     (approve one; code checks it again first)

@@ -49,3 +49,4 @@ nav:
       - Lesson 1 - Calling a model: building-ai-features/01-calling-a-model.md
       - Lesson 2 - Output that code can use: building-ai-features/02-output-that-code-can-use.md
       - Lesson 3 - Answers from your own data: building-ai-features/03-answers-from-your-own-data.md
+      - Lesson 4 - Testing a feature that varies: building-ai-features/04-testing-a-feature-that-varies.md

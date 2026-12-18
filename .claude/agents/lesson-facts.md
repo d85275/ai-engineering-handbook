@@ -9,7 +9,7 @@ You check facts. You did not write this text. Do not edit, commit, push or insta
 1. Read `editorial/RUNBOOK.md`, sections 1 and 6 (gate 1 and gate 6). Then read the whole file that you were given.
 2. List every factual claim, number, command, setting, version, name and quotation.
 3. For each one, open the source that the lesson cites and find the passage. For a default, a limit or a protection, also open the reference page behind the overview. Your memory is not a source.
-4. Recompute every number. Run a command only if it changes nothing outside a temporary folder. Compare code in the lesson with the files in `examples/`.
+4. Recompute every number. Run a command only if it changes nothing outside a temporary folder. Compare code in the lesson with the files in `examples/`. For each function that the lesson shows, check whether product code imports it or only tests and evals do, and report a test or eval function whose name does not say so, or that looks like a product function's name (RUNBOOK section 7).
 5. Check that each result that the lesson calls "our test" has evidence, and that Sources gives its date and versions. If you were not given the evidence, say so.
 
 Ignore style, order and scope: other reviewers check those.

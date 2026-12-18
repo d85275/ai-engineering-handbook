@@ -1,6 +1,6 @@
 # Handbook editorial runbook
 
-**Version 2.3.0 · Last revised 14 December 2026**
+**Version 2.4.0 · Last revised 18 December 2026**
 
 How every lesson is planned, written, reviewed and published. [CURRICULUM.md](CURRICULUM.md) says *what* each lesson teaches; this file says *how* to produce it.
 
@@ -165,6 +165,8 @@ Review the complete lesson, not only the diff. Each gate needs its evidence; a c
 
 Use separate reviewers when available: `lesson-facts` for gate 1 and the commands in gate 6, `lesson-structure` for gates 2 to 5 and 7, and `lesson-new-reader` for clarity in gate 3. Give them the path of the lesson, not the author's conclusions. The new reader gets no editorial files. Otherwise do separate passes yourself and report it as self-review. Fix findings and rerun the affected gates.
 
+`lesson-structure` also lists every limit that the lesson or its plan states about its own example code, and applies the rule for such limits in section 7.
+
 A build proves only that the site builds. Gates 1 to 5 and 7 need a reader.
 
 ## 7. Version, publish, report
@@ -177,7 +179,13 @@ Each lesson has its own version and revision date:
 
 New lessons start at 1.0.0. Do not change the version of a lesson that was not edited. These levels are an editorial convention.
 
-Files in `examples/`, including the prompt for a guided setup, are tested material. State when and with which Claude Code version they were tested. When Lesson 4 or 6 changes in a way that affects them, test them again.
+Files in `examples/`, including the prompt for a guided setup, are tested material. State when and with which Claude Code version they were tested. When Module 1's Lesson 4 or 6 changes in a way that affects them, test them again.
+
+In `examples/`, the name of a function must show whether it is part of the product or only of a test. A product function runs for every real user; a test or eval function runs only in a test and is never imported by product code. Give test and eval functions a prefix that says so, such as `eval_` or `test_`, and never a name that differs from a product function by one letter or one ending (such as `check()` next to `checked()`). When a lesson first shows a test or eval function, say in one sentence that the product never calls it, and name the product path that a real user's message takes.
+
+A limit that a lesson states about its own example code ("it does not check X", "it does not compare Y") must give its reason: why the code leaves this out. If there is no reason, or only a weak one, and the fix is small, fix the code, not the text. A stated limit without a reason is a design gap, not a teaching point.
+
+A dataset in an eval tool is a copy of the agreed results in the repository. When the agreed results change, including a change of stage numbers in them, upload the dataset again before you run an experiment. A stale copy tests against the old results, and the experiment still finishes and reports a score.
 
 Publish only what was asked for, preferably through a pull request. Pushing to `main` deploys the site. Afterwards, check the committed files, the workflow run and the live page separately; one does not prove another.
 

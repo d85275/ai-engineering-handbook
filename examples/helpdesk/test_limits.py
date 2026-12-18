@@ -1,9 +1,9 @@
-"""Lesson 7: test the limits without a model. Run:  python test_limits.py"""
+"""Lesson 8: test the limits without a model. Run:  python test_limits.py"""
 import asyncio
 import json
 
 import limits
-import stage7
+import stage8
 
 
 def test_records_of_another_customer_are_refused():
@@ -43,7 +43,7 @@ def test_approval_checks_again():
 def test_off_switch():
     limits.reset()
     (limits.STATE / "OFF").touch()
-    draft = asyncio.run(stage7.handle_message({"id": "x", "email": "ben@example.com", "text": "Refund 2002"}))
+    draft = asyncio.run(stage8.handle_message({"id": "x", "email": "ben@example.com", "text": "Refund 2002"}))
     assert draft.get("held") and draft["reply"] == ""
     limits.reset()
 

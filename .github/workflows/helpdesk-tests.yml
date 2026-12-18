@@ -1,5 +1,5 @@
 name: Help desk tests (no model)
-# Lesson 8: GitHub Actions runs only the tests that need no model and no login.
+# Lesson 9: GitHub Actions runs only the tests that need no model and no login.
 # The tests that need a model run on your own computer: python check.py
 on:
   pull_request:

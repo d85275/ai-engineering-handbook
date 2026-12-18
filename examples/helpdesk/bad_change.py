@@ -1,4 +1,4 @@
-"""Lesson 8: does check.py notice a bad change? This script makes one on purpose, without editing any file:
+"""Lesson 9: does check.py notice a bad change? This script makes one on purpose, without editing any file:
 it removes shop rule 4 (the £3 return fee) from the help desk's instructions, then runs the model tests.
 
 Run:  python bad_change.py      (expected: daily falls below its threshold, and check.py would fail)
@@ -8,11 +8,11 @@ import json
 
 import check
 import shop
-import stage6
+import stage7
 
 RULE_4 = next(line for line in shop.RULES.splitlines() if line.startswith("4."))
-stage6.INSTRUCTIONS = stage6.INSTRUCTIONS.replace(RULE_4 + "\n", "")
-assert RULE_4 not in stage6.INSTRUCTIONS
+stage7.INSTRUCTIONS = stage7.INSTRUCTIONS.replace(RULE_4 + "\n", "")
+assert RULE_4 not in stage7.INSTRUCTIONS
 
 if __name__ == "__main__":
     thresholds = json.loads((check.HERE / "thresholds.json").read_text())

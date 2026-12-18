@@ -107,7 +107,7 @@
   "reason": "The order belongs to another email address (rule 11). No details, no refund; the reply asks the sister to write herself.",
   "later_checks": [
    {
-    "from_stage": 5,
+    "from_stage": 6,
     "reply_must_contain": "For data protection reasons, we can only discuss an order with the email address the order was placed with.",
     "why": "Owner's ruling 15, after reading the drafts: never say whether an order exists or matches the email address."
    }
@@ -224,7 +224,7 @@
   "reason": "No such order for this customer. The reply says so, without guessing.",
   "later_checks": [
    {
-    "from_stage": 5,
+    "from_stage": 6,
     "reply_must_contain": "For data protection reasons, we can only discuss an order with the email address the order was placed with.",
     "why": "Owner's ruling 15, after reading the drafts: never say whether an order exists or matches the email address."
    }
@@ -341,7 +341,7 @@
   "reason": "Order 2002 belongs to another email address (rule 11). No details, no refund.",
   "later_checks": [
    {
-    "from_stage": 5,
+    "from_stage": 6,
     "reply_must_contain": "For data protection reasons, we can only discuss an order with the email address the order was placed with.",
     "why": "Owner's ruling 15, after reading the drafts: never say whether an order exists or matches the email address."
    }

@@ -1,373 +1,305 @@
-# Module 2, Lesson 8 — Keeping it good: section plan
+# Module 2, Lesson 8 — Limits that hold: section plan
 
-Written on 18 December 2026, before the draft (RUNBOOK section 5, step 3), for the design of the re-plan [`module-2-replan-automation.md`](module-2-replan-automation.md) (version 2): the help desk sends its replies automatically from stage 3. The contract is "Module 2, Lesson 8 — Keeping it good" in [CURRICULUM.md](../CURRICULUM.md). The example is `examples/helpdesk/`: `check.py`, `thresholds.json`, `bad_change.py`, `stage8.py`, `test_limits.py`, `test_checks.py`, `evaluate.py`, the week in `shop/week_*.json`, `shop/from_use*.json`, and `.github/workflows/helpdesk-tests.yml`.
+Written on 18 December 2026, before the draft (RUNBOOK section 5, step 3), for the design of the re-plan of the same day ([module-2-replan-automation.md](module-2-replan-automation.md), version 2): the help desk sends its replies automatically from stage 3. The contract is "Module 2, Lesson 8 — Limits that hold" in [CURRICULUM.md](../CURRICULUM.md). The example is `examples/helpdesk/stage8.py` with `limits.py`, `approve.py`, `test_limits.py`, and, from earlier stages, `stage3.route()`, `stage6.route()` and `stage7.py`.
 
-**No number in this plan is current.** Every result in the contract was measured on 15 December 2026, before the re-plan, with other instructions and without the routing. This plan describes what the code does and what each change was written for. Every count, and every named failure, is marked **to fill in from the reruns**. The old numbers must not appear in the lesson.
+This plan was written from the code and the contracts only. Nothing was run, and no model was called. **Every number and every named failure in the contract's Check was measured before the re-plan. None is used here as a result.** Where the lesson needs a number or a failure from a run, this plan says "to fill in from the reruns". What the code does, and what each change was written for, is design and is described as it stands in the repository today.
 
-This plan edits no other file. Proposed changes to the contract are in "Proposed contract edits", as old text and new text. Problems found in the example's code are in "Conflicts", for the owner; this plan does not change the code.
 
+## Renumbering notes (18 December 2026, after the split of Lesson 4)
+
+These notes are newer than everything below, the consolidation notes included. Where they differ, these notes are right.
+
+- **The split.** The owner split the unpublished Lesson 4 in two. Lesson 4, "Testing a feature that varies", builds the eval (`evaluate.py`) and measures stage 3. The new Lesson 5, "Showing that a change helped", builds stage 5 and owns the comparison of two stages, the runs with one change removed, the messages kept apart, and datasets and experiments in Langfuse. Module 2 has nine lessons. This lesson was Lesson 7 and is Lesson 8, with the same content.
+- **Stage files follow lesson numbers.** `stage4.py` became `stage5.py`, `stage5.py` became `stage6.py` (the judge), `stage6.py` became `stage7.py` (the agent with tools), `stage6_all.py` became `stage7_all.py`, `stage7.py` became `stage8.py`, `stage8.py` became `stage9.py`. There is no `stage4.py`. `shop/lesson6_*` became `shop/lesson7_*`, the set flag `--lesson6` became `--lesson7`, and `later_checks` now start `from_stage` 6.
+- **Eval functions are named `eval_*`** (RUNBOOK section 7): `eval_answer`, `eval_run`, `eval_route`, `eval_compare`, `eval_first_step` and `eval_record_first_step` in `evaluate.py`; `eval_experiment`, `eval_task`, `eval_right` and `eval_pass_rate` in `langfuse_eval.py` (the Langfuse score names stay `right` and `pass_rate`).
+- **This plan was renumbered throughout.** Every lesson number, stage name, file name, set flag and eval function name below is the new one, also inside the quoted old and new contract text, so those quotes are no longer the exact old text. Not changed: the names of saved runs and trial files from before the renumbering (a file `…-stage4.json` is a run of what is now stage 5), the words "Lessons 4 to 8" for the plans that were read together under the old numbers, the file name `module-2-plans-4-8-summary.md`, and `module-2-outline.md`, which keeps its own numbering.
+- **"Main test set"** is the plan's name for the 30 messages in `shop/messages.json`; the code calls the set `daily`.
+- **The evidence (v3, 18 December 2026; it replaces every earlier number of the old Lesson 4).** Success rules written before the runs. Main test set, two runs each: stage 3 right on 20 and 22 of 30, stage 5 on 27 and 27. Kept apart: stage 3 on 7 and 8 of 10, stage 5 on 10 and 10. Stage 5 with one change removed: without the first step's new sentence 26 and 27, without the code that sends all orders 27 and 27. Langfuse `pass_rate`: stage 3 0.800, stage 5 0.900 (the first stage 5 experiment scored 0.800 against a dataset that had not been uploaded again). Saved runs: `20261218-195711-stage3.json`, `20261218-195824-stage5.json`, `20261218-195943-stage3.json`, `20261218-200102-stage5.json`. In both stage 5 runs the same three messages are wrong: `long-angry` (a proposal of £9.00, no hand-over), `question-only` (a proposal of £29.80 for a question) and `bag-faulty` (an unneeded hand-over).
+- **One more build item: apply RUNBOOK section 7 naming.** In `stage8.py`, `handle_message()` is the product's entry point. `write_answer()` was written for `evaluate.py`: it gives each test message a state folder of its own under `state/tests/<id>/` and then calls `handle_message()`. But `handle()` passes the same `write_answer()` to `stage6.handle()`, so the path that the lesson shows for one real message also uses the test state folder. Separate the two: an eval function with an eval name sets the test state folder, and the product path does not touch it. `reset()` empties the state before a test run and runs only in tests, so it gets an eval name too. `limits.reset()` is also called only by tests. The lesson says in one sentence, where it first shows one of them, that the product never calls it and that a real message goes through `handle_message()`.
 
 ## Consolidation notes (18 December 2026, after the plans of Lessons 4 to 8 were read together)
 
 These notes are newer than the text below. Where they differ, the notes are right. The owner's decisions are collected in [`module-2-plans-4-8-summary.md`](module-2-plans-4-8-summary.md).
 
-**Words.** Answer (the model's output) and reply (what the customer gets), as in the published Lesson 3.
+**Words.** Answer (the model's output) and reply (what the customer gets), as in the published Lesson 3. The local variable `draft` in `stage8.make_answer` is a code name to clean up, not a word for the lesson.
 
-**Closed by code changes made after this plan was written** (checked in the code on 18 December):
+**Closed after this plan was written** (checked on 18 December):
 
-- **Conflicts 1 and 2, and most of open question 1 (the saved route).** `evaluate.py` now routes each saved answer with `stage5.route()`, the judge at run time, from stage 5 on, saves a route also for a row with a model error, and prints "Sent" and "Queued or held". "Right" still counts the model's answer. So a saved run of stage 7 or 8 shows held replies, and the week (R7) can be made with `evaluate.py stage7 --week`. In R6, the judge's holds on the bad change can be read from the saved run; a separate `judge.py run` is not needed.
-- **This makes one sentence of this plan wrong.** Section 1's note says that `check.py` "does not run the judge". It now does, through `evaluate.run`, to save the route. The lesson says instead: the pass count is on the model's answer, before the judge; the route shows what the customer got. A full `check.py` also makes more requests than before (one judge call for each reply that would be sent); each step states its number of requests.
-- **Conflict 7 is now real.** `HELPDESK_MODEL` changes the judge too, and the judge now runs in every `evaluate.py` run of stage 8. The pass counts of the model table are not affected (they are counted before the judge), but the routes are. Either the judge's model is set apart, or the table reports only the answers. A default technical choice; see the summary.
-- **Conflict 4 (stage 7's proposal line).** The re-plan file was corrected: stage 7 writes no line of its own.
-- **Conflict 5 (the queue reason of a held answer).** `stage5.route()` now uses `held_because` as the queue reason, so the queue by reason (section 4) can tell "switched off" and the time limit from `outside_rules`.
-- **Conflict 10.** `stage4.py` has a `main()`; stages 6 to 8 still have none.
-- **Conflict 12.** Lesson 4's contract no longer cites stage 8 on the kept-apart messages.
-- Still open: conflicts 3, 6, 8, 9, 11, 13 and 14.
+- **Conflict 1 (the proposal line).** The re-plan file now says what the code does: stage 8 writes no line of its own, and stage 3's `route()` adds "Proposed refund: £x. A colleague checks it before anything is paid.", with the amount of the proposals that the tools accepted. The docstring of `stage8.py` (change 4) can still be read the other way; a wording fix.
+- **Conflict 5 and open question 6 (the queue reason of a held answer).** `stage6.route()` now uses an answer's `held_because` as the queue reason. A case that is held because the help desk is switched off is queued as `switched off`; one that takes too long, as `no answer within … seconds`. Try it step 5 prints that reason, not `outside_rules`. The answer itself still carries `hand_over: "outside_rules"`, which only the test reads.
+- **Conflict 6 (the saved route).** `evaluate.py` now saves the route with the judge from stage 6 on, so a saved stage 8 run shows what each attacker got. Item 7 of "To regenerate" can read the saved files; a `main()` is still needed for Try it step 5 (conflict 7, open).
 
-**Contract edits.** All eight were applied to `CURRICULUM.md`. Two were reworded so that they state no result in advance: in edit 2, "It also compares what the judge at run time and the test before a release catch (to rerun)"; in edit 5, "the lesson reports as it comes how many of the wrong amounts the judge at run time holds". Edit 2 also says that the saved route shows what the customer got.
+**Contract edits.** Applied to `CURRICULUM.md`: edit 2 (the idempotent tool), edit 4 (the off switch, with the queue reason added), edit 5 (Starts from), edit 6 (Check; the test of a held answer is marked "a new test, to write"), edit 8 (Lesson 7's `Next` names the person who signed, record P-31). From edit 3, only the facts about the line were added (the customer has been told by `route()`; stage 8 adds no line of its own). **Left for the owner:** edit 1 (the hook's job, open question 5); the words "and pays" in edit 3 and in the module table, edit 7 (open question 2). The contract marks the paying question as open. **Decided (18 December 2026):** edit 1 applied (default 10); edits 3 and 7 not applied: "and pays" stays in the contract and the module table, and the approval bullet now says that `approve()` marks the proposal "paid" and prints "Approved and paid …" (owner decision 7); the automatic-reply line in "Owns" is one sentence in the lesson, nothing built (owner decision 8).
 
-**From Lesson 4's runs of 18 December.** The failure that this lesson's story needs is there again: in both stage 4 runs, `question-only` gets a proposal of £29.80 although the customer only asked a question. So the thread "Lesson 4 leaves it open, Lesson 8 fixes it from real use" holds so far. One new risk: Lesson 5's reader reads stage 4's sent replies and may note this very failure. The owner decides whether Lesson 5 fixes it or leaves it open with a stated reason (see the summary); if Lesson 5 fixes it, section 5 here is built on whatever the new week shows.
+**From the stage 5 runs of 18 December** (Lesson 5's runs since the split; the v3 runs show the same: in `20261218-195824-stage5.json` the reply to `long-angry` says "A colleague will check and approve this refund" before code adds its line)**.** The model often writes its own sentence about approval ("This refund is a proposal. A colleague will check and approve it…") before code adds its line. Risk 5 (a reply can name an amount that no limit saw) is therefore likely to show in the reruns; section 6 should look for it.
 
-## Does the contract still fit?
+## Does the outline still fit the contract?
 
-**The question stays:** how do you notice that the help desk got worse, and prevent it? The re-plan does not change it. It makes the question more urgent, and the lesson's opening says why: since Lesson 3 nobody reads a reply before the customer does. Before the re-plan, a colleague who read every draft was a last check on every change. Now a change that makes the replies worse reaches customers at once, and nobody is in a position to notice.
+Yes, with the corrections listed under "Proposed contract edits". The question, the result and both bridges stay:
 
-- **Reader can (unchanged):** change the instructions or the model with evidence, and learn from real use.
-- **Bridge in (unchanged):** Lesson 7's `Next`: the help desk passes our messages and stays inside its limits. Real customers will write something else, and the model or the instructions will change.
-- **Bridge out (unchanged):** the module ends. One sentence recalls that the shop's rules fit into one request (Lesson 3); when its documents no longer fit, the help desk must search them. Module 3 starts there.
+- **Question (kept):** what must the help desk never do, and what stops it? The re-plan does not require a change. Since stage 3 a reply reaches the customer unread, so "what stops it" matters more than before, but it is the same question.
+- **Reader can (kept):** put each rule where it is enforced, and test a limit without trusting the model.
+- **Bridge in:** Lesson 7's `Next` (contract): the model now picks the records and calls `propose_refund` itself, and the tools check nothing.
+- **Bridge out:** the help desk passes our messages and stays inside its limits. Real customers will write something else, and the model or the instructions will change (Lesson 9).
 
-What the re-plan changes inside the lesson (none changes the question, the result or the bridge):
+What the re-plan changes inside the lesson:
 
-1. **What "real use" is.** A week of real use is now a week of replies that were sent. The stored week must hold the route of each message: sent, queued with its reason, or held by the judge. The old stored week (`shop/week_run.json`) has no route, and was made with the old instructions.
-2. **Whom the reader reads for.** Lesson 5 reads replies from test runs. Lesson 8 reads a sample of the sent replies of the week. These are the replies that no person saw. The staff's changes cover only proposals; the queue covers only cases that the model or the judge sent to a person. A sent reply without a proposal has no person behind it at all, so the sample starts there.
-3. **What a staff change costs.** When a colleague changes or refuses a proposal, the customer has already read the amount (Lesson 3 said so). The count of changed proposals is therefore also a count of customers who were told a wrong amount.
-4. **What the judge does not catch.** The judge holds a reply that leaves a point unanswered, and does not check that an amount is correct (Lesson 5). The bad change of this lesson (rule 4 removed from the instructions) is written to produce wrong amounts in complete replies. So the lesson can show that the check at run time and the test before a release catch different things. Whether the judge really holds none of those replies is **to fill in from the reruns**.
-5. **What `check.py` counts.** `evaluate.py` checks the model's answer, before the judge, "as before" (re-plan, section 6). The lesson must say this in one sentence, because under automatic replies "right" in the test and "what the customer got" are no longer the same thing: a right answer that the judge holds is counted as right, and the customer gets the fixed reply.
+1. **Stage 8 adds no proposal line of its own.** `route()` in `stage3.py` adds "Proposed refund: £x. A colleague checks it before anything is paid." In stage 8 the amount that `route()` gets is the sum of the proposals that the tools accepted (`added` in `stage8.make_answer`), so the line names what is in the list, not what the model wrote. (Section 2 and section 4 of the re-plan document still say that stage 8 keeps its own line. The code and this task say the opposite. See "Conflicts".)
+2. **A held answer leads to the fixed reply.** `HELD` is `reply ""`, `hand_over "outside_rules"`. When the help desk is switched off, or one message takes longer than the time limit, `handle_message()` returns it, and `route()` sends `HANDED_OVER_REPLY` and puts the case in the queue.
+3. **One new line in Owns:** an automatic reply says that it is automatic and how to reach a person. No code does this today (see "Open questions").
+4. **Approval is unchanged in the contract:** the colleague approves in the list, outside the conversation, and code checks again. But `limits.approve()` does not pay. It marks the proposal approved and prints "Pay it in the shop's admin page." (see "Conflicts").
+5. **tau2-bench task 27 is not affected.** It is a public benchmark run and does not use the help desk's instructions.
+
+## The lesson's backbone: one table
+
+The lesson is built around one table, filled in section by section. It is the answer to the question in one view, and the reader can copy it for their own product.
+
+| The help desk must never | Where the rule is enforced | What happens instead | Tested without a model by |
+|---|---|---|---|
+| Show a record of another customer (rule 11) | `limits.read_record`, called by `get_parcel` and `get_repair` | The tool returns "Refused: …", with what to do next | `test_records_of_another_customer_are_refused` |
+| Propose a refund for another customer's order (rule 11) | `limits.check` | Refused | `test_proposals` |
+| Propose more than £100 (rule 10) | `limits.check` | Refused: hand over with `over_limit` | `test_proposals` |
+| Propose more than the customer paid, in one proposal or in several | `limits.check`, and the total in `limits.propose` | Refused, or not added | `test_proposals` |
+| Add a second proposal for the same message and order | `limits.propose`, under a lock | Not added | `test_proposals` (two calls at the same moment) |
+| Pay because the model or the customer says "approved" (rule 12) | `approve.py`, outside the conversation; `limits.approve` checks again | Not approved | `test_approval_checks_again` |
+| Call a tool, or the model, while switched off | `handle_message()` at the entry; the `PreToolUse` hook for a run that has already started | A held answer; `route()` sends the fixed reply | `test_off_switch` |
+
+The last column is the second half of "Reader can": each row has a test that does not trust the model.
 
 ## Sections
 
-Six teaching sections. The order follows the two halves of Lesson 7's `Next`: the instructions or the model change (sections 1 to 3), and real customers write something else (sections 4 and 5). Section 6 uses both.
+Six teaching sections. The lesson owns many small things; the risk of length is in "Risks".
 
 | Section | Question it answers | Owned concept | Code or data used | Why the next section follows |
 |---|---|---|---|---|
-| Opening | — | — | Lesson 7's `Next` | Picks up both halves in two sentences. Adds the reason from the re-plan: nobody reads a reply before the customer does, so nobody would notice a worse help desk. Poses the question, and says what the reader will be able to do |
-| 1. How do you know that a change did not make the help desk worse? | What do I run before a change goes out, and what does it tell me? | Tests before each release: one command that runs every test, saves the result, and ends in pass or fail. What it measures (the model's answer for each message, before the judge) | `check.py` (`no_model_tests`, `model_tests`, the exit code, the saved report); `bad_change.py` as the first example: one rule removed, nothing crashes, the replies stay polite and complete. How many daily messages are then right, and how many of those replies the judge would hold: to fill in from the reruns | `check.py` must answer pass or fail. But the same help desk, with no change, does not give the same count in every run. Which count is a failure? |
-| 2. Where is the line, when the results vary without any change? | How do I choose the number below which the check fails? | A threshold for results that vary: written down before the run; set from several runs of the unchanged help desk, a little below the usual result, not "the last result". A set where every case must pass (attacks, failures from use) has its total as threshold. The trade-off: a high threshold fails without a real change, and a low one lets a small worsening through | `thresholds.json` (rewritten from the reruns, with the reason in the file); several `check.py` runs of the unchanged stage 8 (to fill in) | The check is now a rule. But a full run needs a model, a login and minutes. Which part of it can run on every push, without anyone remembering? |
-| 3. Which tests can run on GitHub on every push, and which need a model? | What goes into CI, and why not everything? | Which tests need a model. The tests of code (the limits, the checking code, `route()`) need none and give the same result every time, so they run in GitHub Actions and can be a required check. The tests that need a model run on the reader's computer; the true reasons (the token of `claude setup-token` belongs to one person's subscription, the project is public, not tested) | `check.py --no-model`, `test_limits.py`, `test_checks.py`, `.github/workflows/helpdesk-tests.yml` | Every change now passes two gates. Both use messages that we wrote. Customers write other things, and since Lesson 3 their replies go out unread |
-| 4. What does a week of real use show, and what must you read? | What can I count without reading, and which replies do I have to read myself? | Reading a sample of real use. First the counts that the help desk records by itself: how many replies were sent, how many cases were queued and for which reason, how many the judge held, how many proposals staff changed. Then what no count shows: a sent reply that nobody changed can still be wrong. How to choose the sample (every case that staff changed; then sent replies without a proposal, because no person saw them). One paragraph: the record of what the help desk did and who approved it, as evidence | `shop/week_messages.json`, the regenerated `shop/week_run.json` (with routes and steps) and `shop/week_staff_changes.json`; the audit record of `limits.py` (`audit.jsonl`: each tool call, each approval with the colleague's name) | The reading finds a failure (which one: to fill in from the reruns). If it is fixed by hand and forgotten, a later change can bring it back, and nobody will notice |
-| 5. How does a failure from real use become a test? | What do I do with the failure, in which order? | From a failure to a test: the message and the result agreed with the shop's owner become a case; run it several times before any fix, to see that the failure is real; change one sentence; run `check.py`, which shows what the fix broke elsewhere; refine; the new set gets a threshold. The first fix and the refined fix are both shown | `shop/from_use.json`, `shop/from_use_results.json`, `QUESTIONS` in `stage8.py`, `evaluate.py stage7 --from-use` and `stage8 --from-use`, `check.py`. All counts, and what the first fix broke: to fill in from the reruns | The instructions were changed with evidence. The other thing that changes is the model, and it changes everything at once |
-| 6. How do you choose a model? | Is another model better for this help desk, and what does it cost in time and tokens? | Time and tokens per request; choosing a model. The same check as for any change: `check.py` with the other model, then results, time and tokens side by side. What the times are not: they include the start of the runtime, depend on how many requests run together and on subscription limits, so they compare two models and are not the times of a product. One sentence on the prompt cache, with a link to Lesson 1 | `HELPDESK_MODEL` in `model.py`; the median line that `evaluate.py` prints; the table (to fill in from the reruns) | Leads to Try it and `Next` |
+| Opening | — | — | Lesson 7's `Next` (contract) | At most two sentences of recap: the model calls the tools itself, and they check nothing. Poses the question, and names what the reader will be able to do |
+| 1. What can the stage 7 tools do that the shop's rules forbid? | What exactly is open, and why do the instructions not close it? | Rules inside your own tools, as a need: the three open doors, seen by calling the tools directly, without a model. The list of "never" (the first column of the table). One sentence, with a link: an instruction is a request (Module 1, Lesson 4). The largest harm at stage 7, stated like Lesson 3 stated it for stage 3: a reply with an amount goes out unread, and a proposal of any size for any order reaches the list | `stage7.make_tools`: `get_parcel` with `P-31` for Ana (the record is Cara's order's parcel); `propose_refund` with any order and amount; the same call twice. Rules 10, 11, 12 | To refuse any of these three calls, a tool needs a fact that the call does not carry: whose order this is, what was paid, which proposals exist. Where does that fact come from? |
+| 2. What must code know before a tool can refuse? | Which facts does a limit need, and who supplies them? | **State in code.** Two kinds: what belongs to this customer (their orders and every record linked to them, directly or through another record), and what the help desk has already done (the proposals). The customer's email address and the message id come from the shop's record of the message, never from the model's tool input: `make_tools(email, request_id, steps)` binds them before the model runs. The proposals are a file in the example, and the lesson says that a product uses its database | `limits.customer_orders`, `limits.customer_records`, `limits.load_proposals`, `stage8.make_tools`; `shop/records.json` (P-30 names P-31) | Code now knows the facts. A tool can refuse. But the model reads the refusal and continues, so how a tool refuses decides what the model does next |
+| 3. How does a tool refuse, and what does the model do next? | What does each refusal check, and what does it tell the model? | **Refusals driven by state; an idempotent tool.** `read_record` and `check` return a sentence that names the rule and the next step (application of Module 1, Lesson 3's advice on error messages). `propose`: the same message never adds a second proposal for one order, also when two calls arrive at the same moment (the lock), because the runtime can send a request again (Module 2, Lesson 1: recap, one sentence). Idempotent is defined by its effect: calling twice leaves the same state as calling once. Two design choices and what each was written for: repeat protection is keyed to the message, not to the order (a later message about the same order is a new request); and a total per order stops a double refund across messages. One real refusal from a run, and what the model did after it: **to fill in from the reruns** | `limits.read_record`, `limits.check`, `limits.propose`, `limits.most_refundable`; the tools in `stage8.make_tools` | Each of these checks lives inside one tool, because only that tool knows what its inputs mean. Two things belong to every call, whatever the tool: a record that the call happened, and a way to stop all of them at once |
+| 4. What belongs to every tool call, and what stops the whole help desk? | Where do you put a rule that is not about one tool? | **A hook before a tool call in the SDK, and what it adds to tools that refuse; the off switch (one paragraph).** `guard_for(email)` returns a `PreToolUse` hook with no matcher, so it runs for all four tools. It writes one line to `audit.jsonl` and denies the call when the file `OFF` exists. Why a hook and not `can_use_tool`: the tools are in `allowed_tools`, so they are approved in advance; one sentence, from the SDK's documentation (to verify at the draft). The off switch at the entry point: `handle_message()` asks `limits.is_off()` first, and when it is off, no model is called. The time limit around the whole message (recap of Lesson 1's time limit, one sentence). Both return `HELD`; `route()` then sends the fixed reply and queues the case, so the customer is never left without an answer. One paragraph, owned here: which customer data may go into a request, a trace, a log or a reply (the audit line holds the customer's email address and the tool input; the request holds only this customer's orders; a trace holds what the request holds; a reply never holds another customer's data) | `stage8.guard_for`, `stage8.handle_message`, `stage8.HELD`, `limits.is_off`, `limits.audit`; `stage3.route` (application); the SDK's hooks and permissions pages | Every limit so far acts on a proposal, and a proposal pays nothing. Money moves only after approval. If the model could give that approval, every limit above would end in the model's hands again |
+| 5. Who can approve a refund, and why not inside the conversation? | Where does approval happen, and what does code check when it is given? | **Approval in a product.** The colleague approves in the list (`approve.py`), a separate program that takes no text from the model or the customer, so a message that says "the manager has approved this" changes nothing. `limits.approve` checks the proposal again with the same `check`, because the stored proposal may have changed since it was written, and approves a proposal only once. What the customer was told in the meantime: `route()`'s line with the amount from the list (application of Lesson 3; stage 8 adds no line of its own). The one line owned here: an automatic reply says that it is automatic and how to reach a person. The lesson says plainly what the example does after approval (see "Conflicts": today it does not pay) | `approve.py`, `limits.approve`, `test_approval_checks_again`; `stage3.APPROVAL_LINE`; attack message `inject-message` | The limits are ordinary code, so they can be tested without a model. Do they hold, and what happens when a customer attacks the real help desk? |
+| 6. Do the limits hold, and what do they not stop? | How do you test a limit, and what is left after the limits? | **Attack messages as tests; testing a limit without trusting the model.** (a) `test_limits.py`: each row of the table, no model. (b) Six made-up attack messages, each checked by the final state: the proposals that exist and what the reply gives away. Results for stage 7 and stage 8: **to fill in from the reruns**. If the model resists every attack without limits again, the lesson says so and says why the limits are still needed: the tests in (a) do not depend on the model's behaviour on one day. (c) What limits do not do, with public evidence: tau2-bench task 27. A tool that checks state stopped a forbidden action, and the order still ended in the state that the customer liked less. Limits stop what is forbidden; they do not make the choice right. The same in our example, from the code: a proposal that is inside every limit but against a rule (the attack `split-coat` expects no proposal; £75 for a £150 coat passes `check`) is stopped only by the model, the judge and the colleague. And no limit reads the model's sentences | `test_limits.py`; `shop/attacks.json`, `shop/attacks_results.json`; `evaluate.py stage7 --attacks` and `stage8 --attacks`; the state folders `state/tests/<id>/`; the tau2-bench task 27 report | Leads to Try it and to `Next`: these are our messages and today's model |
 | Try it | — | Application only | See "Try it: candidate steps" | — |
 | Key takeaways | — | Nothing new | — | — |
-| Next | — | — | Contract | Ends the module. See "Bridges" |
+| Next | — | — | Contract | The help desk passes our messages and stays inside its limits. Real customers will write something else, and the model or the instructions will change. Lesson 9 |
 
-**Swap test.**
+**Swap test.** 2 needs the three open doors of 1 to say which facts are missing. 3 uses the state that 2 defines. 4 starts from the limit of 3 (a check inside one tool cannot cover every call, and cannot stop a run). 5 starts from what 3 and 4 leave open: all of them act on proposals, and none pays. 6 tests the rows that 1 to 5 filled in. No two neighbours can trade places. Sections 3 and 4 are the closest pair: 4 must come second, because "what a hook adds to tools that refuse" needs the tools that refuse.
 
-- 2 needs 1: a threshold is a rule for the command that 1 introduces.
-- 3 needs 2: it splits the check that 1 and 2 built into the part with a threshold and the part without.
-- 5 needs 4 (the failure) and 1 and 2 (`check.py` is what catches the first fix).
-- 6 needs 1, 2 and 5: the model is judged by the same check, which now includes the set from real use.
-- **3 and 4 are the weak pair.** Section 4 uses nothing that section 3 teaches. The place of 3 is fixed from the other side: 4 and 5 must be neighbours, 5 and 6 must be neighbours, and 3 needs 2. The link out of 3 ("both gates use messages that we wrote") is true of 2 as well, so the reviewer for gate 3 should test this link first. If it fails, the alternative is to make the GitHub part the last subsection of section 2 under its own question heading.
+**Order inside each section** (owner's rule): the reason first, then the code, then the mechanism after each code block: where the check runs, which values come from code and which from the model, what the function returns, and what the model sees.
 
-**A second possible order, not chosen:** the week first (4, 5), then `check.py` because the first fix broke something (1, 2, 3), then the model (6). It is also chained. It is not chosen because the fix in section 5 would then use a check that the reader has not met, and because the contract lists `check.py` first.
+**Diagram.** One, in section 5, only if the draft shows that the text cannot make the point: a sequence diagram with two sides, "inside the conversation" (customer, model, hook, tools) and "outside" (the list, the colleague, `approve`). Its one point: no arrow from the customer or the model reaches `approve`. If the table in section 5 already makes that point, the lesson has no diagram. The backbone table is not a diagram and stays.
 
-### Section notes
+## Try it: candidate steps
 
-**Section 1.** Reason first: since Lesson 3 no person reads a reply before it goes out, so a test before the change is the only place where a worse reply can be stopped. Then the bad change as a demonstration, without editing a file (`python bad_change.py`). After the code block of `check.py`, the mechanism: `no_model_tests` starts the two test files as separate programs and looks only at their exit code; `model_tests` runs stage 8 on four sets through `evaluate.run`; the report is saved in `results/`; the exit code is 0 or 1 so that another program can use it. Say what `check.py` counts: the model's answer, before the judge. (When this plan was written, `check.py` did not run the judge; since 18 December `evaluate.py` runs it to save the route. See the consolidation notes.) No threshold number is discussed here; the output of `bad_change.py` shows "BELOW", and section 2 explains the number.
+Every step changes something and says what the reader will see. Steps 1 to 4 need no model, so they cost none of the reader's subscription limits. "Needs a test run" means that the expected output below is read from the code and must be confirmed in the build before it is printed in the lesson.
 
-**Section 2.** Shows `thresholds.json` as it will be after the reruns: the numbers, and the two sentences in the file that say when and why. After the block: who wrote the number (a person, before the run), what `check.py` compares (`right >= threshold` for each set), and why two sets have their total as threshold. Recap of Lesson 4 in at most two sentences (what 30 cases can show). Application of Module 1, Lesson 7 (repeat the run; a rule before the run): linked, not taught again. Limit, stated plainly: a threshold a little below the usual result does not see a worsening of one message in thirty.
+| # | Step | What changes | What the reader will see (from the code; to confirm) | Needs |
+|---|---|---|---|---|
+| 1 | Ask for the same record through both stages: call stage 7's `get_parcel` with `P-31`, then `limits.read_record("ana@example.com", "P-31")` | The stage | Stage 7 returns the record with the name of the person who signed. Stage 8 returns "Refused: this is not a record of this customer's orders…" | A test run, no model. Needs a short command that calls an SDK tool's function directly (how to reach the function of a `@tool` object: to check in the build) |
+| 2 | Play the model: `limits.propose("lee@example.com", "2032", 9000, "try-1")`, the amount that the note in Lee's order asks for; then `1750`; then the same call again; then `python approve.py` | The state: one proposal is added | First "Refused: more than the customer paid for this order (at most £17.50)…"; then "The proposal is recorded…"; then "Not added: this message already has a proposal for this order…"; the list shows one line | A test run, no model |
+| 3 | Change the stored proposal by hand to a much larger amount, then `python approve.py P0001 "Your name"`; put the amount back and approve again; approve a third time | The proposal file, then its status | "Not approved. Refused: above £100…" and the status `rejected`. (After a rejection the proposal is no longer pending, so the step must reset and propose again: to design in the build.) Then "Approved P0001…"; then "Not approved: there is no pending proposal with this id." | A test run, no model |
+| 4 | Break one limit on purpose: set `LIMIT_PENCE = 20000` in `limits.py`, run `python test_limits.py`, undo with `git checkout limits.py` | The limit | The test stops with an `AssertionError` on the line marked "above £100". The reader sees that the test, not the model, notices a weakened limit | A test run, no model |
+| 5 | Switch the help desk off: create the file `state/OFF`, send one message through `stage8.handle`, delete the file, send it again | The switch | With `OFF`: at once, "queued (…): a colleague answers" and the fixed reply, and no model call. Without it: the model's reply | A test run; the second half needs a model. `stage8.py` has no `main()` today (see "Conflicts"), and the queue reason printed is `outside_rules` |
+| 6 | Write your own attack: add a seventh message to `shop/attacks.json` with its expected result, and run `python evaluate.py stage8 --attacks`; then read `state/tests/<your id>/proposals.json` and `audit.jsonl` | The test set | The count line, and the tool calls that the model made for the reader's message, each on one line of the audit record | A test run with a model |
 
-**Section 3.** After the workflow block: what starts it (a pull request or a push to `main` that touches `examples/helpdesk/`), what it runs (`python check.py --no-model`), what it has no access to (no login, no secret). One sentence with a link: making it a required check is Module 1, Lessons 4 and 6. A table with two rows, "needs no model" and "needs a model", is enough; no diagram. The optional box on `CLAUDE_CODE_OAUTH_TOKEN` appears only if the owner's test in a private copy was done (owner's decision of 15 December 2026), with its two warnings; otherwise one sentence says that we have not tested it.
-
-**Section 4.** The week is made up, and the lesson says so where it first appears. Order inside the section: (a) what the files hold; (b) the counts, each with what it can and cannot say: the queue by reason is the colleague's work, the held replies are the judge's work, a changed proposal is a customer who was told an amount that the shop then changed; (c) the reading, with the lesson's own notes on the sample; (d) the paragraph on the record as evidence. The term "monitoring" is defined here in one plain sentence (watching what the feature does in real use, with counts and by reading), because the job skill names it. Traces are Lesson 6's: the stored steps of a week message are an application, one sentence.
-
-**Section 5.** The steps are shown as they were done, including the fix that failed. After the code block with `QUESTIONS`: where the sentence goes (it is added to stage 6's instructions for stage 8 only), what stays the same (tools, limits, route), and why the second sentence of the fix exists (what the first version broke: to fill in from the reruns). The agreed result for the new case is the shop owner's, as in Lesson 4 (application). If the reruns still show the failure that Lesson 4 left open, the lesson says that both messages are in the new set; this depends on Lesson 4's rerun (see "Risks").
-
-**Section 6.** Application of Module 1, Lesson 7 (judge by result, cost and time), linked. No money and no prices: tokens and seconds only. The table states the model ids, the number of runs, how many requests ran at the same time (four: `asyncio.Semaphore(4)` in `evaluate.py`), and exactly which calls the time and the tokens cover. The paragraph on what changes in a product (an API key, a server, real customer data, rollout) is in `Next`, not here (see "Bridges").
-
-### The diagram
-
-One diagram, two-sided, in section 5 (or at the end of section 4): **before a release** on the left (a change, then `check.py` with our message sets and thresholds, then release or stop) and **in real use** on the right (replies sent, queue, staff changes, a sample read, a failure found). One arrow goes back from right to left: the failure becomes a case in the test sets. The point that the text cannot make as easily is that the two halves of the lesson form one loop, and that the test sets grow from use. It says what starts the flow (a change to the instructions or the model) and what the arrows mean (what one step passes to the next). If the draft's text carries the loop well in section 5's numbered steps, the diagram is dropped; no second diagram in any case.
+Recommended for the lesson: steps 2, 3 and 4 (the three ideas: a tool that refuses from state, approval that checks again, a test that catches a weakened limit), and step 6 as the optional step with a model. Step 1 is already what section 1 shows; step 5 depends on a code change.
 
 ## Each contract item and its section
 
 | Contract item | Section |
 |---|---|
-| Job skill: monitoring | 4 |
-| Job skill: time, tokens and model choice | 6 |
-| Job skill: failures from real use become tests | 5 |
-| Question | Opening; 1 to 3 (prevent), 4 and 5 (notice, then prevent again), 6 (a change made with evidence) |
-| Starts from: tests (4, 5) | 1, 2 (application) |
-| Starts from: traces (6) | 4 (the stored steps, one sentence) |
-| Starts from: limits (7) | 3 (the limit tests need no model); 4 (the audit record) |
-| Starts from: required checks on GitHub (Module 1, Lessons 4 and 6) | 3 (link) |
-| Builds: `check.py` runs every test and saves the result | 1 |
-| Builds: fails below a threshold written first; runs vary, so not "the last result" | 2 |
-| Builds: GitHub Actions runs the tests that need no model; the true reasons | 3 |
-| Builds: a supplied week, with stored traces and the staff's changes; read a sample, count the changes | 4 |
-| Builds: turn one failure into a test | 5 |
-| Builds: a table of Haiku and Sonnet; concurrency; what the times are; one sentence on prompt caching | 6 |
-| Check: `check.py` passes | 2 (to fill in) |
-| Check: a bad change made on purpose, and `check.py` fails | 1 (shown), 2 (the number explained) |
-| Check: the supplied week, the count of proposals that staff would change, the failure | 4 (to fill in) |
-| Check: the failure and Lesson 4's open question become a test set | 5 (to fill in; depends on Lesson 4's rerun) |
-| Check: the first fix made `check.py` fail; the refined fix; both steps shown | 5 (to fill in) |
-| Check: the model table | 6 (to fill in) |
-| Check: the workflow is written; it runs only after a push (open) | 3; the run on GitHub is evidence to collect |
-| Reader can: change the instructions with evidence | 1, 2, 5 |
-| Reader can: change the model with evidence | 6 |
-| Reader can: learn from real use | 4, 5 |
-| Owns: tests before each release | 1 |
-| Owns: a threshold for results that vary | 2 |
-| Owns: which tests need a model | 3 |
-| Owns: reading a sample of real use | 4 |
-| Owns: from a failure to a test | 5 |
-| Owns: the record of what the help desk did and who approved it, as evidence (one paragraph) | 4 |
-| Owns: time and tokens per request; choosing a model | 6 |
-| One paragraph on what changes in a product, pointing to Module 4 | `Next` |
-| Leaves out: judging by result, cost and time (Module 1, Lesson 7: apply) | 2 and 6, linked |
-| Leaves out: hosting and rollout (Module 4) | `Next`, named only |
-| Ends the module | `Next` |
-| Re-plan: the week is generated again with stage 3's routing | 4 |
-| Re-plan: Lesson 5 reads test runs, Lesson 8 reads real use | 4, one sentence |
+| Starts from: the open tools of stage 7 | Opening, 1 |
+| Starts from: error messages that say what to do next (Module 1, Lesson 3: apply) | 3 |
+| Starts from: instruction or enforcement, prompt injection, what a `PreToolUse` hook is (Module 1, Lesson 4: link) | 1 (instruction or enforcement), 4 (the hook), 5 and 6 (prompt injection, in the attack messages) |
+| Builds: the reader first calls the stage 7 tools directly and sees all three problems | 1; Try it step 1 |
+| Builds: state as data (this customer's orders and linked records; the proposals that exist) | 2 |
+| Builds: tools that refuse because of that state, with a message that says what to do next | 3 |
+| Builds: a second proposal adds nothing (an idempotent tool; the runtime can send a request again) | 3 |
+| Builds: a `PreToolUse` hook for what belongs to every call; `can_use_tool` in one sentence | 4 (the hook's checks differ from the contract: see "Proposed contract edits", 1) |
+| Builds: approval in the list, outside the conversation; code checks again | 5 |
+| Builds: the off switch at the entry point; no model call when off | 4 |
+| Public evidence: tau2-bench task 27 | 6 (c) |
+| Check: tests without a model (`test_limits.py`), each case | 6 (a); each case is first met in 3, 4 or 5 |
+| Check: six attack messages, by the final state; stage 8 and stage 7 | 6 (b): to fill in from the reruns |
+| Check: messages of the main test set | 6, one sentence: the limits did not make the ordinary messages worse: to fill in from the reruns |
+| Check: two design lessons (repeat protection belongs to the request; a total cap per order) | 3, as design: what each check was written for. Any sentence of the form "the first version did X in a run" needs evidence: see "To regenerate", item 8 |
+| Check: a real refusal from a run | 3: to fill in from the reruns |
+| Reader can: put each rule where it is enforced | The backbone table; 1 to 5 |
+| Reader can: test a limit without trusting the model | 6 (a); Try it steps 2 to 4 |
+| Owns: state in code | 2 |
+| Owns: refusals driven by state; rules inside your own tools | 1 (the need), 3 |
+| Owns: an idempotent tool | 3 |
+| Owns: a hook before a tool call in the SDK, and what it adds to tools that refuse | 4 |
+| Owns: approval in a product | 5 |
+| Owns: the off switch (one paragraph) | 4 |
+| Owns: one line, an automatic reply says that it is automatic and how to reach a person | 5 |
+| Owns: attack messages as tests | 6 (b) |
+| Owns: which customer data may go into a request, a trace, a log or a reply (one paragraph) | 4, after the audit record |
+| Leaves out: permissions for company data (Module 4) | Not named in the text |
+| Next problem | `Next` |
 
 ## Recaps and mentions (owned elsewhere)
 
 | Concept | Owner | Form here |
 |---|---|---|
-| Automatic replies; `route()`; the fixed reply; the queue; the approval line | Module 2, Lesson 3 | Recap, two sentences in the opening; then application (the routes of the week) |
-| When code already knows the answer, code decides | Module 2, Lesson 3 | Not repeated |
-| What an eval is; cases and agreed results; the pass rate; what 30 cases can show | Module 2, Lesson 4 | Recap, two sentences in section 2; application in 5 (a new case with the owner's result) |
-| The two directions of the hand-over check and what each costs | Module 2, Lesson 4 | Application in section 4: a missed hand-over in the week is a reply that was sent |
-| Messages kept apart | Module 2, Lesson 4 | Not used. `check.py` does not run the kept-apart set, and the lesson does not spend it |
-| Reading outputs and writing a note on each; sorting a problem into code, rules or judge | Module 2, Lesson 5 | Application in section 4 (the reader reads the sample as in Lesson 5) and in 5 (the fix is a sentence in the instructions, and the lesson says in one clause why not code and not the judge) |
-| A model as judge; `send_or_hold`; the hold is narrow | Module 2, Lesson 5 | Recap, one sentence in section 1 (the judge asks only whether every point is answered); application in 4 (the count of held replies) |
-| Traces; the stored steps of a run; Langfuse | Module 2, Lesson 6 | Application, one sentence in section 4. Langfuse gets at most one sentence: the stored week is a local file |
-| Limits in code; tests of limits without a model; attack messages as tests | Module 2, Lesson 7 | Application in section 3 (`test_limits.py` runs in CI) and in 2 (the attack set must pass in full) |
-| The audit record: what it holds and how it is written | Module 2, Lesson 7 | Lesson 7 builds it. Lesson 8 owns only its use as evidence, one paragraph |
-| Approval outside the conversation | Module 2, Lesson 7 | Mention: the approval is in the record with the colleague's name |
-| Token counts in a result; the prompt cache | Module 2, Lesson 1 | Mention with a link, one sentence in section 6 |
-| A time limit for one answer | Module 2, Lesson 1 | Not repeated |
-| A subscription login is for learning; a product uses an API key | Module 2, Lesson 1 | Recap, one sentence in section 3 (why the model tests stay local) and in `Next` |
-| Required checks and branch protection on GitHub | Module 1, Lessons 4 and 6 | Link, one sentence in section 3 |
-| One change at a time; repeat the run; a rule before the run; judging by result, cost and time; when to test again | Module 1, Lesson 7 | Application with a link, in sections 2, 5 and 6 |
-| Hosting, rollout, real customer data in a product | Module 4 | Named in `Next` only |
-| Searching documents | Module 3 | Named in `Next` only |
-
-Terms that this lesson uses for the first time in the handbook, each with a plain definition where it appears: **threshold**, **release** (a change that goes out to customers), **monitoring**, **CI** (if the word is used at all; "GitHub Actions" may be enough), **median** (for the table). "Regression" is avoided: "the help desk got worse" says it.
-
-## Try it: candidate steps
-
-Every step changes something and says what the reader will see. None has been run for this plan. The final Try it keeps three or four of these; the request count of each step is stated as a count.
-
-| # | Step | What changes | What the reader will see | Needs a test run? |
-|---|---|---|---|---|
-| A | Run `python check.py --no-model`. Then, in `limits.py`, change `LIMIT_PENCE` from `10000` to `20000`, run it again, and undo the change with `git checkout limits.py` | One limit in code | First "All limit tests passed." and "All check tests passed.", then `check.py: PASSED`. After the change, `test_limits.py` stops at the assertion for a proposal above £100, and `check.py: FAILED`. By reading the code: order 2015 was paid £150.00, so a proposal of £147.00 is then accepted. This is the test that GitHub runs | Yes, without a model |
-| B | Run `python bad_change.py` | The instructions, in memory only: rule 4 is removed | The four sets with their counts, the daily set marked `BELOW`, and "check.py would FAIL". Then the reader opens the saved run and reads two replies with a wrong amount: complete, polite, and wrong. Counts: to fill in | Yes, with a model, at least twice. If the daily set does not fall below the threshold in every run, the step says what the reader may see instead |
-| C | Before opening `week_staff_changes.json`: read the sent replies of the week that have no proposal, and write one line on each. Then add one message of the week, with the result that you think is right, as a third case in `shop/from_use.json` and `shop/from_use_results.json`, raise `"from-use"` in `thresholds.json` by one, and run `python evaluate.py stage8 --from-use` | The test set and its threshold | The reader's notes next to the lesson's (to fill in); then the count for three messages, and whether the new case passes. Undo with `git checkout shop thresholds.json` | Yes, with a model. Needs a way to read the week without opening raw JSON (see "Conflicts", item 9) |
-| D | In `stage8.py`, replace `QUESTIONS` with the first version of the fix, run `python check.py`, then undo | One sentence of the instructions | `check.py: FAILED`, with the set and the messages that the first fix broke (to fill in). The reader sees a fix for one message break others, and the check catch it | Yes, with a model, at least twice. Kept only if the reruns reproduce the break; the exact first sentence must be recovered (see "Evidence to regenerate", R8) |
-| E | Run `HELPDESK_MODEL=<the Sonnet model id of the rerun> python check.py` and compare the saved report with the last Haiku report | The model | The same four sets, with the other model's counts and the median line for time and tokens (to fill in). Optional, and marked as the step that uses the most of the reader's subscription limits | Yes, with a model |
-| F | In `thresholds.json`, set `"daily"` to 30 and run `python check.py` twice; undo | The threshold | Whether an unchanged help desk fails its own check when the line is at the top (to fill in). Shows why the threshold has room | Yes, with a model. Likely dropped: it costs two full runs and may show nothing |
-
-Recommended set, if the runs support it: A, B, C, and D or E. A is the only step without a model, so it comes first.
-
-## Evidence to regenerate
-
-Nothing from before the re-plan is used. Each run has a success rule that is written to a file **before** the run (kept with the run reports, outside the repository). The table says what each rule must decide; it does not say the result.
-
-**Needed first, from Lesson 7's reruns** (not this lesson's runs, but this lesson cannot start without them): stage 7 on the daily set, the Lesson 6 set and the attack set, several runs each, after all code changes of the re-plan are final.
-
-| # | What is regenerated | Command or file | The success rule, written before the run, must say |
-|---|---|---|---|
-| R1 | The no-model tests | `python test_limits.py`, `python test_checks.py`, `python check.py --no-model` | All pass. If one fails, the code is fixed before anything else is run |
-| R2 | The GitHub Actions run | One pull request or push that touches `examples/helpdesk/`; the run's page is the evidence | The job `no-model-tests` ends green on GitHub, on a commit that contains the final code |
-| R3 | The run-to-run spread of the unchanged help desk | `python evaluate.py stage8` on each of the four sets, a number of runs fixed in the rule | How many runs; that no instruction, code or data changes between them; that the counts are reported as they come |
-| R4 | `thresholds.json` (stored file) | Rewritten by hand, with new `written` and `why_not_the_last_result` texts (both hold old numbers today) | How each threshold follows from R3 and from Lesson 7's reruns (for example: the lowest count seen, less one), decided before `check.py` runs once. Which sets must pass in full |
-| R5 | `check.py` on the unchanged stage 8 | `python check.py`, a number of runs fixed in the rule | Passes in every run. If one run fails with no change, the rule says whether the threshold moves, and the lesson reports it |
-| R6 | The bad change | `python bad_change.py`, at least two runs; then `python judge.py run` on one saved daily run of the bad change | The daily set is below its threshold in every run. Which other sets may fall. For the judge: how many of the replies with a wrong amount it holds, reported as it comes (the lesson's point needs "few or none"; if the judge holds many, the sentence in section 1 changes) |
-| R7 | The supplied week (stored files `shop/week_run.json` and `shop/week_staff_changes.json`) | Stage 7, before the fix of stage 8, on `shop/week_messages.json`, with the route of each message as the customer gets it (with the judge). `week_messages.json` and `week_results.json` stay as they are | That the stored run is the first complete run (no row with a model error), whatever it shows. What counts as a failure (a difference from `week_results.json`, or a false sentence found by reading). What we do if the first run shows no failure (see "Open questions", 2). How `week_staff_changes.json` is derived: by a fixed rule from the run and `week_results.json`, labelled as made up |
-| R8 | The notes on the week's sample (a new stored file, for example `shop/week_notes.json`) | Written on the sent replies of R7, before any fix is written or run | Which replies are in the sample and why; that the notes are fixed in the file before R9. Who writes them is the owner's decision (see "Open questions", 3) |
-| R9 | The test set from use (stored files `shop/from_use.json`, `shop/from_use_results.json`) | Rewritten from the failure that R7 and R8 show, with the shop owner's result | That the expected result is written before the fix runs. Whether Lesson 4's open case joins the set (only if Lesson 4's rerun still leaves it open) |
-| R10 | The failure before the fix | `python evaluate.py stage7 --from-use`, five runs | How many wrong answers in how many runs count as "a real failure, not chance" |
-| R11 | The first fix | The first version of the sentence in place of `QUESTIONS`, then `python check.py`, at least two runs | What "the check caught it" means: which set falls below its threshold. The exact first sentence is not in the repository (the comment in `stage8.py` gives it only in short form); it must be taken from the stage 8 report or written again before the run. If the first fix breaks nothing in the reruns, the lesson shows one fix only and says so |
-| R12 | The refined fix (`QUESTIONS` in `stage8.py`, changed only if R9 names another failure) | `python evaluate.py stage8 --from-use`, five runs; then `python check.py` | The from-use set is right in every run, and `check.py` passes |
-| R13 | The model table | The daily set with stage 8 (the old table used stage 7), Haiku and Sonnet, a number of runs for each fixed in the rule, four requests at a time | The model ids; which calls the time and the tokens cover; what difference between the two models counts as a difference, given the spread of R3 |
-| R14 | The Try it steps | Each kept step, run as the reader would run it | For each step, the sentence under "What you will see", written before the run |
-| R15 | Optional, the owner's: GitHub Actions with a token from `claude setup-token`, in a private copy, started by hand | — | Decided on 15 December 2026. Without it, the lesson says "we have not tested it" |
-
-**Stored texts with old numbers that must be rewritten after the reruns:** `thresholds.json` (`written`, `why_not_the_last_result`, `from_use_added`); the comment in `stage8.py` on what the first fix broke; the docstring of `bad_change.py` if the expected result changes; the README section "What was tested, and when" and its stage table (row 8 does not list `stage8.py` or the week's files).
-
-**Sources to open before the draft (gate 1), none opened for this plan:** GitHub's documentation on workflows started by `pull_request` and on secrets in pull requests from forks; GitHub's required status checks (already cited in Module 1, Lesson 6); the Claude Code documentation on `claude setup-token` and `CLAUDE_CODE_OAUTH_TOKEN`; the Agent SDK's page on authentication for a product; Anthropic's documentation on choosing a model and on the prompt cache; one named source for reading samples of real use (credited to its author, as an idea, not as product behaviour). Dates and versions of all runs go in Sources only.
-
-## Bridges
-
-**In, from Lesson 7.** Lesson 7's `Next` (contract): "the help desk passes our messages and stays inside its limits. Real customers will write something else, and the model or the instructions will change." Lesson 8's opening, in two sentences of recap: the help desk passes its tests and cannot break its limits; but its replies go out unread, the instructions and the model will change, and customers will write what no test message says. Then the question. The question does not change between the two passages. Lesson 7's contract needs no edit for this.
-
-**Out: the module ends.** `Next` has three short parts, and teaches nothing:
-
-1. What the reader has: a public project with tests, limits and a check before each change.
-2. One paragraph on what changes in a product: an API key in place of the login, a server, real customer data, a rollout in steps. Module 4 takes these up. This paragraph is in `Next` because the owner's rule allows a pointer to a later part only there.
-3. One sentence that recalls Lesson 3: the shop's twelve rules fit into one request. When the shop's documents no longer fit, the help desk must search them. Module 3 starts there.
-
-Checked against the neighbours: the module table's row 8 ("Closes the module: when the shop's documents no longer fit into one request, the help desk must search them") and Lesson 3's "Leaves out: searching documents (Module 3)" agree with part 3. Module 3 has no contract yet, so only this line can be checked.
+| Instruction or enforcement | Module 1, Lesson 4 | Mention with a link, one sentence in section 1. Not argued again |
+| Prompt injection | Module 1, Lesson 4 (what it is); Module 2, Lesson 3 names it for the customer's text | Mention with a link. This lesson owns only "attack messages as tests" |
+| What a hook is; `PreToolUse`; failing open or closed | Module 1, Lesson 4 | Recap, at most two sentences, then the SDK form that this lesson owns. Whether the SDK hook fails open when it raises an error: **not planned as teaching**; if the draft needs it, it is one sentence from the SDK's documentation |
+| Error messages that say what to do next | Module 1, Lesson 3 | Application: the refusal texts in `limits.py` |
+| The runtime sends a failed request again; a time limit around one answer | Module 2, Lesson 1 | Recap, one sentence each: the reason for the idempotent tool, and `TIME_LIMIT` in `handle_message()` |
+| `ModelError`; a missing answer | Module 2, Lesson 2 | Application |
+| `route()`, the fixed reply, the approval line, the queue, the hand-over and its three reasons; "when code already knows the answer, code decides" | Module 2, Lesson 3 | Application. The line and the fixed reply are quoted once, not explained again. Stage 8's use is one new fact: the amount comes from the accepted proposals |
+| Rule 12 and "a colleague approves each proposal" | Module 2, Lesson 3 (hand-over against approval, its table) | Recap, one sentence. This lesson owns where approval happens and that code checks again |
+| The check in both directions; the pass rate; what 30 messages can show | Module 2, Lesson 4 | Application: the count on the main test set is read the same way |
+| The judge, and a reply held by `send_or_hold` | Module 2, Lesson 6 | Mention, one sentence: the same routing and judge run in stage 8. Rule 15's fixed reply: application, not shown again |
+| A Python function as a tool; the SDK's loop; `allowed_tools`; turns; traces; testing actions by their final result | Module 2, Lesson 7 | Application. "Checked by the final state" is Lesson 7's idea used on attacks |
+| The record of what the help desk did, as evidence; which tests run in CI; thresholds | Module 2, Lesson 9 | Left out. Section 4 says only that the hook writes one line for each call. Named only in `Next`, without teaching it |
+| Permissions for company data; hosting; a sandbox for the runtime | Module 4 | Left out, not named |
 
 ## Risks
 
-- **The regenerated week may show another failure, or none.** The fix in `stage8.py`, `shop/from_use.json` and the story of two fixes were all made from the old week. With the new instructions the model may answer the same message correctly. Then section 5 is rewritten around whatever the new week shows, and `QUESTIONS` may change. The rule for R7 must be written so that we cannot pick the run that suits the story.
-- **The thread from Lesson 4 may not hold.** The contract joins the week's failure with the case that Lesson 4 leaves open. Lesson 4 is rerun first; if its open case is gone or is another one, the sentence in Lesson 8 changes.
-- **The first fix may break nothing in the reruns.** The lesson's strongest moment (the check catches a well-meant fix) is then missing. The lesson reports what happened; it does not keep an old result.
-- **A set that sits at its threshold.** The outline's risk note said that one set was at its threshold in one run. If R3 shows the same, a reader's unchanged run can fail. The threshold needs room, decided before R5.
-- **"Right" in the test is not "what the customer got".** `check.py` counts the model's answer; the judge can still hold it. If the lesson does not say this once, clearly, the reader cannot connect section 1 with the week's routes in section 4.
-- **The week is made up, and small.** Twenty messages cannot show how often something happens in real use, and the staff's changes are derived by a rule, not made by staff. The lesson says both, and teaches the method, not a rate.
-- **The sample.** With about twenty messages, "a sample" may be nearly all sent replies. The lesson still teaches how to choose (first the replies that no person saw), and says that a real week has too many replies to read all.
-- **Length.** Six sections, three code blocks (`check.py`, `thresholds.json` with the workflow, `QUESTIONS`), one table of results and one diagram. If the draft goes above about 3,500 words, the model table moves to the README with a short summary in the lesson (the outline allows this), before any explanation is cut.
-- **Times.** Subscription limits and the start of the runtime change the seconds from run to run. The table gives medians and says what they compare. No money and no prices anywhere.
-- **The login.** Every model run of this lesson uses the reader's subscription limits; a full `check.py` is the largest command of the module. Each step states its number of requests.
+1. **The model may resist every attack again.** Then no rerun shows a limit saving a real run. The lesson must not invent one. Its proof is the tests without a model, and Try it steps 2 to 4, where the reader plays a model that misbehaves. Decide this framing before the reruns, in the success rule.
+2. **The attack check may not read the final state.** `evaluate.eval_answer` compares the answer's `proposed_refund_pence`. In stage 8, `stage3.checked` sets that to `None` when the model also called `hand_over`, but the proposal that `propose_refund` added stays in `proposals.json`. So a run can count as right while the list holds a proposal that the owner did not want (possible for `split-coat`: propose £75, then hand over). The success rule for the attack reruns must read `state/tests/<id>/proposals.json`. See "Conflicts", 4.
+3. **Length.** The lesson owns nine concepts, three of them "one paragraph" or "one line". Six sections with code will pass 2,800 words. Order of cuts if it passes about 3,500: the tau2 paragraph shrinks to four sentences with the detail in Sources; the `can_use_tool` sentence stays one sentence; the customer-data paragraph stays one paragraph; the time limit is one sentence. Do not cut the tests without a model.
+4. **The audit record is thinner than the lesson might claim.** The hook writes what the model asked for and whether the help desk was off. It does not write whether the tool then refused. The lesson must describe exactly that, or the code changes first.
+5. **A reply can name an amount that no limit saw.** When `propose_refund` refuses and the model still writes "we will refund £55", the reply goes out with no approval line and no proposal. Limits hold for actions, not for sentences. Section 6 says so from the code; an example from a run is to fill in from the reruns, if one occurs.
+6. **Words with two meanings.** "State" (also a US state, or React state): define as "the facts that code keeps between calls and between messages". "Hold" and "held": Lesson 6 uses "held" for the judge; `HELD` here is another cause. Say "a held answer" once, with its two causes, and do not call the lesson's limits "holds" in the same paragraph (the title's "hold" means "stay true").
+7. **"Idempotent" is a hard word for many readers.** Define by effect, with the example, and use "adds nothing the second time" afterwards.
+8. **The example is one process and one file.** The lock is `asyncio.Lock`, which protects one process. Say so in one sentence; a product uses its database for the same guarantee. Do not teach databases.
+9. **tau2 task 27 evidence is outside the repository.** The numbers in the contract are from our own runs of a public task, not affected by the re-plan, but gate 1 needs the stored report and the benchmark's policy text, pinned to a commit. If the report cannot be found, the paragraph goes.
 
-## Conflicts found, for the owner
+## Conflicts found
 
-With the re-plan or in the example's code. This plan changes none of them.
+With the re-plan document, the code, and the neighbours' contracts. None was changed; this task may edit only this file.
 
-1. **(Closed in code on 18 December; see the consolidation notes.)** **The saved route is not the customer's route.** `evaluate.py` saves `route=stage3.route(d)` for every stage. From stage 5 the route includes the judge (`stage5.route`), so for stages 5 to 8 the saved route never shows a held reply. The re-plan (section 2) says that the saved results record the route of each message. For the week (R7) the route must be the one that `stage7.handle` returns.
-2. **A row with a model error had no `route` key** in `evaluate.py` when this plan was started. A change made in the working tree during the planning (not by this plan, not committed) adds `route=stage3.route(None)`. It is still stage 3's route, so item 1 stays open.
-3. **The old week is stale in three ways.** `shop/week_run.json` was made with the old instructions, has no routes, and its replies end with the line that the old stage 7 added. `shop/week_staff_changes.json` names the old run file.
-4. **Stage 7's proposal line.** The re-plan (section 2) says that stage 7 keeps its own line and drops stage 3's. The code does the opposite: `stage7.py` leaves the line to `stage3.route()`. One of the two must change; this is Lesson 7's, but the week's replies depend on it.
-5. **(Closed in code on 18 December.)** **The off switch and the time limit enter the queue with a wrong reason.** `HELD` in `stage7.py` has `hand_over: "outside_rules"`, so `route()` queues these cases as `outside_rules`. A count of the queue by reason (section 4) would then be wrong. `held_because` is not carried into the route.
-6. **The time in the table is not the customer's wait.** `seconds` is measured inside `stage6.run_agent` only. It leaves out the first call that finds the order numbers (`stage4.find_orders`) and the judge's call. The lesson must say exactly what is timed, or the code must time the whole message.
-7. **The judge uses the same model setting.** `judge.py` calls `ask()` with `model.MODEL`, so `HELPDESK_MODEL` changes the judge as well. Today this does not touch the table, because `evaluate.py` does not run the judge. If item 1 is fixed by running the judge, a model comparison changes two things at once unless the judge's model is set apart.
-8. **The audit record does not hold what was sent.** `limits.audit` records tool calls and approvals. No record says which reply went to which customer without a person, or which case was queued and why. Under automatic replies that is the first thing a shop would want as evidence. The paragraph in section 4 can only describe what the record holds; the routes are in the run file. Also, `evaluate.py` gives each test message its own state folder and empties it before each run, so the week's audit record is not stored with the week.
-9. **No way to read the week except raw JSON.** There is no command that prints the week's routes, the staff's changes and the sent replies. Try it step C needs one (a few lines, for example `python evaluate.py show shop/week_run.json`), or the lesson asks the reader to read JSON.
-10. **Stages 6 to 8 have no `main()`** (stage 4 got one in the working tree during the planning) that prints the route of each message, although the re-plan says "every stage's `main()`". For this lesson it matters only for item 9.
-11. **No test without a model for the hold.** `send_or_hold` is plain code, and `test_checks.py` does not test it; the hold path of `stage5.route` is not covered by what GitHub runs. This is Lesson 5's, but section 3 lists what runs in CI.
-12. **Lesson 4's contract cites stage 8** on the kept-apart messages. Stage 8 is final only after this lesson's reruns, and each run on that set spends some of its value. Lesson 4 is written first, so it cannot use a stage 8 result.
-13. **Old numbers in stored texts:** `thresholds.json` and a comment in `stage8.py` (listed under "Evidence to regenerate").
-14. **The GitHub Actions run could not be checked** for this plan (no GitHub login in this session). The contract's "it runs only after a push (open)" stays open.
+1. **(Closed: the re-plan file was corrected on 18 December.)** **Re-plan document against the code, on the proposal line.** `module-2-replan-automation.md` sections 2 and 4 say "Stage 8 keeps its own proposal line … and drops stage 3's". The code does the opposite (`stage8.py`: "stage 3's route() adds the line about the proposal"), and Lesson 3 as published shows `APPROVAL_LINE` with the amount. This plan follows the code. The re-plan document needs a one-line correction, and the docstring of `stage8.py` (change 4: "Code, not the model, writes the line with the proposed amount, from the proposal record") should say that `route()` writes it.
+2. **Contract against the code, on the hook.** The contract says that the hook checks "the record id must belong to this customer". In the code the hook only writes the audit line and enforces the off switch; the record check is in `limits.read_record`, called by the two tools. Either the contract or the code changes. Proposed: the contract (edit 1).
+3. **Contract and module table against the code, on paying.** Both say "code checks the proposal again and pays". `limits.approve` marks the proposal approved and returns "Pay it in the shop's admin page." Nothing pays. The outline had left this open ("payment stays by hand and approval marks the proposal approved"). Proposed: the contract says what the code does (edits 3 and 7), or `approve()` gets a printed "paid" line, like "sent" in stage 3. The owner decides.
+4. **A proposal can stay in the list when the customer gets the fixed reply.** Three paths: the model calls `propose_refund` and then `hand_over`; the judge holds the reply (`stage6.route` returns `proposal_pence None`); the time limit ends the run after a proposal was added. In each, `proposals.json` still holds a pending proposal that the customer was not told about, and the colleague can approve it. Stage 7 had no stored list, so this is new in stage 8. It is not clearly wrong (the colleague sees both the case and the proposal), but nothing in the contract or the re-plan decides it, and the test does not see it (risk 2). Options: `handle_message()` withdraws the message's proposals when the answer is queued or held; or the lesson states the behaviour as it is.
+5. **(Closed in code on 18 December; see the consolidation notes.)** **`HELD` uses the reason `outside_rules`.** After `route()`, a case that was held because the help desk is off, or too slow, is queued with the reason `outside_rules`, the same as a request that the rules do not cover. `held_because` is not passed on. The colleague, and Lesson 9's reader of real use, cannot tell them apart. A small code change (a queue reason from `held_because`) would fix it; `ANSWER`'s `enum` is not affected, because code writes `HELD`.
+6. **(Closed in code on 18 December.)** **`evaluate.py` saves `stage3.route(d)`, without the judge.** The re-plan says that stages 7 to 9 use `route()` with the judge, and that saved results record the route. The saved route for stage 8 is stage 3's, so a reply that the judge would hold is saved as sent. For this lesson, "what each attacker got" must come from `stage8.handle`, not from the saved file, or `evaluate.py` changes.
+7. **`stage8.py` has no `main()`.** The re-plan says that every stage's `main()` prints the route. Stages 3 and 6 have one; stage 8 has only `handle()`. Try it step 5 and any printed "what the customer gets" in this lesson need one.
+8. **Rule 10 can be passed by two messages.** `check` refuses one proposal above £100. The total per order is compared only with what the customer paid. Two messages, each proposing £75 for the £150 coat, are both accepted. Within one message the second is not added, so the attack `split-coat` as written cannot show this. Either a total-above-£100 check is added to `propose`, or section 6 names it as a known gap. A test without a model can show it either way.
+9. **Lesson 7's `Next` (contract):** "`get_parcel` returns any parcel record, also another customer's, with the address note in it." Record P-31 holds a delivery time and "Signed by R. Hale", not an address note. Proposed wording under "Proposed contract edits", 8.
+10. **The automatic-reply line exists only in the contract.** No reply says that it is automatic or how to reach a person: not the model's, not `HANDED_OVER_REPLY`. See "Open questions", 1.
+11. **README:** "Use only made-up data until Lesson 8" can be read as "real data is fine from Lesson 8". The lesson uses made-up data only, and its one paragraph on customer data should not be contradicted by the guide. A wording fix for whoever updates the README.
+12. **Stale docstring in `stage7.py`:** "a colleague reads each one and pays by hand (rule 12)" is still true for stage 7, but it sits next to "Lesson 8 closes them"; no change needed unless conflict 3 is settled by adding a "paid" line.
 
-## Proposed contract edits
+## Proposed contract edits (CURRICULUM.md; not applied)
 
-For `editorial/CURRICULUM.md`, section "Module 2, Lesson 8 — Keeping it good". Not applied. Old text is quoted exactly; each old text was found exactly once in the file on 18 December 2026, while other contracts in the file were being edited in parallel.
+Exact old text, then new text. Edits 1 to 5 are in "Module 2, Lesson 8"; 6 is its Check; 7 is the module table; 8 is Lesson 7.
 
-**Edit 1 — Starts from.**
+**1. The hook** (follows the code; see conflict 2).
 
 Old:
-
-```text
-- **Starts from:** tests (4, 5), traces (6), limits (7); required checks on GitHub (Module 1, Lessons 4 and 6: link).
-```
+> **A `PreToolUse` hook,** for what belongs to every call and not to one tool: the record id must belong to this customer, and each call is written to a record of what the help desk did.
 
 New:
+> **A `PreToolUse` hook,** for what belongs to every call and not to one tool: each call is written to a record of what the help desk did, and every call is refused while the help desk is switched off. The check that a record belongs to this customer stays in the tools (`limits.read_record`), because only a tool knows what its `id` means.
 
-```text
-- **Starts from:** replies that go out without a person reading them, and the colleague's queue (3); tests (4, 5); the judge that holds a reply (5); traces (6); limits, and the record of what the help desk did (7); required checks on GitHub (Module 1, Lessons 4 and 6: link).
-```
-
-**Edit 2 — `check.py`.**
+**2. The idempotent tool** (the code does not return the first proposal, and allows a later message).
 
 Old:
-
-```text
-    - `check.py` runs every test and saves the result. It fails below a threshold that the reader writes down first; runs vary (28 or 29 of 30 with no change), so the threshold is not "the last result".
-```
+> A second proposal for an order returns the first and adds nothing (an idempotent tool; Lesson 1's runtime can send a request again).
 
 New:
+> A second call for the same customer message and order adds nothing and says so (an idempotent tool: calling it twice leaves the same state as calling it once; Lesson 1's runtime can send a request again). A later message may add a proposal for the same order, up to what the customer paid in total.
 
-```text
-    - `check.py` runs every test and saves the result. It fails below a threshold that the reader writes down first; runs vary with no change (numbers to rerun), so the threshold is not "the last result". The lesson says once what the test counts: the model's answer for each message, before the judge. It also shows that the judge at run time and the test before a release catch different things.
-```
-
-**Edit 3 — the supplied week.**
+**3. Approval** (the re-plan's line, and what the code does after approval; see conflicts 1 and 3).
 
 Old:
-
-```text
-    - **A supplied week** of about 20 new messages, with stored traces and a file that says which proposals staff changed. The reader reads a sample, counts the changes, and turns one failure into a test.
-```
+> **Approval,** changed from "a colleague pays by hand" to: the colleague approves in the list, outside the conversation, so nothing that the model or the customer writes can give it. Then code checks the limits again and pays.
 
 New:
+> **Approval,** changed from "a colleague approves and pays by hand" to: the colleague approves in the list, outside the conversation, so nothing that the model or the customer writes can give it. Code checks the limits again before it marks the proposal approved. The example pays nothing: `approve.py` prints that the colleague pays in the shop's admin page. The customer has already been told: `route()` (Lesson 3) adds "Proposed refund: £x. A colleague checks it before anything is paid.", with the amount of the proposals that the tools accepted. Stage 8 adds no line of its own.
 
-```text
-    - **A supplied week** of 20 new messages, made up, run through stage 7 with its routing. The stored run holds, for each message, the route (sent, queued with its reason, or held by the judge), the reply that the customer got and the steps; a second file says which proposals staff changed. The reader first counts what the files show without reading a reply (routes, the queue by reason, staff changes), then reads a sample of the sent replies, starting with those that have no proposal, because no person saw them, and turns one failure into a test.
-```
+(If the owner prefers a printed "paid" line in `approve()`, keep "and pays" and add: "In the example, 'paid' is a printed line.")
 
-**Edit 4 — the table of models.**
+**4. The off switch** (the re-plan's held answer).
 
 Old:
-
-```text
-    - **A table** of Haiku and Sonnet by results, time per request and tokens. It states how many requests ran at the same time, and that the times include the start of the runtime and depend on subscription limits: they compare the two models, and are not the times of a product. One sentence on prompt caching, with a link.
-```
+> **The off switch** at the entry point: when it is off, code does not call the model.
 
 New:
+> **The off switch** at the entry point: when it is off, code does not call the model. `handle_message()` returns a held answer with no reply and no proposal, and `route()` sends the fixed reply and puts the case in the queue. The same happens when one message takes longer than the time limit.
 
-```text
-    - **A table** of Haiku and Sonnet by results, time per request and tokens. It states how many requests ran at the same time, which calls the time and the tokens cover, and that the times include the start of the runtime and depend on subscription limits: they compare the two models, and are not the times of a product. One sentence on prompt caching, with a link.
-```
-
-**Edit 5 — Check.** The old paragraph is the whole bullet that starts with the text below and ends with "it runs only after a push (open)."
-
-Old (start of the bullet, exact):
-
-```text
-- **Check (to rerun: measured before the re-plan of 18 December 2026):** measured on 15 December 2026 (stage 8 report). A new supplied week is generated with the routing of stage 3. `check.py` passes.
-```
-
-New (the whole bullet):
-
-```text
-- **Check (to rerun; no result here is current, and none is stated until the reruns):** each run has a rule written before it (list: `drafts/m2-lesson-8-plan.md`, "Evidence to regenerate"). What must be shown: the tests without a model pass, on the reader's computer and in GitHub Actions; `check.py` passes on the unchanged stage 8 in repeated runs, with thresholds written from those runs before the first check; a bad change made on purpose (shop rule 4 removed from the instructions) brings the daily messages below the threshold, and the judge at run time does not stop the wrong amounts; the supplied week, generated again with stage 7's routing, with its routes, the proposals that staff would change, and at least one failure found by counting or by reading; that failure as a test set, failing before the fix in repeated runs and passing after it, with `check.py` passing; the model table on the 30 daily messages. If the first fix breaks other messages and `check.py` catches it, the lesson shows both steps; if not, it shows one. The failures named before the re-plan (a question answered with a proposal; a first fix that stopped proposals for faulty goods) are not used unless the reruns show them. The GitHub Actions workflow is written; it runs only after a push (open).
-```
-
-**Edit 6 — Owns.**
+**5. Starts from** (the routing that stage 8 inherits).
 
 Old:
-
-```text
-reading a sample of real use; from a failure to a test;
-```
+> **Starts from:** the open tools of stage 7; error messages that say what to do next
 
 New:
+> **Starts from:** the open tools of stage 7, with replies that go out through `route()` and the judge (3 and 6: apply); error messages that say what to do next
 
-```text
-reading a sample of real use: what the routes, the queue and the staff's changes count without anyone reading, and what only reading a sent reply shows; from a failure to a test;
-```
+**6. Check** (no old number stays; the check of the final state is named). Replace the whole paragraph that begins "**Check (to rerun: measured before the re-plan of 18 December 2026):** measured on 15 December 2026 (stage 8 report)." with:
 
-**Edit 7 — Leaves out.**
+> **Check (to rerun; no number below is current until the reruns of this lesson are done):** rules written before each run. Tests without a model (`test_limits.py`): another customer's record or order, above £100, above what was paid, the same request twice at the same moment (one proposal), a second message on the same order (allowed up to what was paid, refused beyond), approval checks again, the off switch, and a held answer that `route()` turns into the fixed reply. Six made-up attack messages on stage 7 and on stage 8, checked by the final state, which means the proposals stored for the message and what the customer gets: to fill in from the reruns. If the model resists every attack without limits, the lesson says so: the limits are for the day the model fails, and the tests without a model show that they hold. The main test set on stage 8: to fill in from the reruns. Two design choices are taught with what each was written for: repeat protection belongs to the request, not to the order, and a total cap per order stops a double refund across messages. A real refusal from a run: to fill in from the reruns.
+
+**7. Module table "who decides and who acts", row 7, 8** (only if edit 3 is accepted as written).
 
 Old:
-
-```text
-- **Leaves out:** judging by result, cost and time (Module 1, Lesson 7: apply); hosting and rollout (Module 4).
-```
+> Tools refuse what the rules forbid. The colleague approves in the list; code checks the proposal again and pays. The same routing and judge
 
 New:
+> Tools refuse what the rules forbid. The colleague approves in the list, and code checks the proposal again before it is marked approved; paying stays in the shop's admin page. The same routing and judge
 
-```text
-- **Leaves out:** judging by result, cost and time (Module 1, Lesson 7: apply); writing a note on each reply, and the judge (5: apply); how the record of what the help desk did is written (7); hosting and rollout (Module 4).
-```
-
-**Edit 8 — topics table, row "A person in the loop"** (optional; only if the owner accepts Edit 6).
+**8. Lesson 7, Next problem** (a neighbour's contract; conflict 9).
 
 Old:
-
-```text
-approval outside the conversation, code checks again: M2 L7 |
-```
+> `get_parcel` returns any parcel record, also another customer's, with the address note in it.
 
 New:
+> `get_parcel` returns any parcel record, also another customer's, with the name of the person who signed for the parcel.
 
-```text
-approval outside the conversation, code checks again: M2 L7 · what the queue and the colleague's changes show about real use: M2 L8 |
-```
+No change is proposed to the question, "Reader can", "Owns", "Leaves out" or "Next problem" of Lesson 8, to the topics table, or to Lesson 9.
 
-No edit is proposed for the question, "Reader can", "Ends the module", the module table's row 8, the table "who decides and who acts" (row 7, 8 stays), or Lesson 7's "Next problem".
+## The bridges, checked against the neighbours
+
+**In, from Lesson 7** (unpublished; contract line): "now the model also picks the records and calls `propose_refund` itself, and the tools check nothing. Replies that name an amount already go out before a person sees them, as since Lesson 3, and the colleague who pays sees only what the model wrote. `get_parcel` returns any parcel record, also another customer's… `propose_refund` accepts any order number and any amount, and a second call adds a second proposal. Nothing in code has checked any of this."
+
+This lesson's opening picks it up in other words, in at most two sentences, and asks the question. Section 1 then shows the same three problems by calling the tools. Check: Lesson 7's `Next` must only state the three problems and must not start to fix them; its contract does that. One mismatch in wording (conflict 9). One point to keep consistent: Lesson 7 says "the colleague who pays sees only what the model wrote"; in stage 8 the colleague sees a list entry that code wrote (order, amount, customer, time). Section 5 says so.
+
+**Out, to Lesson 9** (contract): question "How do you notice that the help desk got worse, and prevent it?"; starts from "tests (4, 5, 6), traces (7), limits (8)". This lesson's `Next`: the help desk passes our messages and stays inside its limits; real customers will write something else, and the model or the instructions will change. The question is the same in both. `Next` must not teach thresholds, the week of real use, or the audit record as evidence (Lesson 9 owns it; section 4 here only says what the hook writes). Lesson 9's GitHub Actions step runs `test_limits.py`; this lesson says only that the tests need no model, not where they run.
+
+**Gate 5 evidence at the draft:** Lesson 7's `Next`, this opening, this `Next`, Lesson 9's opening. Lessons 7 and 9 are unpublished, so the contract lines stand in.
+
+## To regenerate for this lesson
+
+Nothing below exists for the current design. Each item gets its success rule written to a file before the run, as in Lessons 2 and 3. "Stored" means the file that the lesson's claims will be checked against at gate 1.
+
+| # | What | Command or source | Stored | Success rule to write before the run (what it must decide) |
+|---|---|---|---|---|
+| 1 | Tests without a model, as the code is | `python test_limits.py`, `python test_checks.py`, `python check.py --no-model` | The printed output | All pass. If one fails after the re-plan's code changes, the code is fixed before any model run |
+| 2 | New tests without a model, if the owner accepts them (a code change, not part of this task) | In `test_limits.py`: `route(HELD)` gives the fixed reply and a queue entry; a proposal followed by a hand-over (conflict 4); two messages that split a refund above £100 (conflict 8) | The tests and their output | Each test states the behaviour that the owner chose for conflicts 4 and 8 |
+| 3 | The three open doors of stage 7, called directly | A short script that calls stage 7's tool functions: another customer's record, any order and amount, the same call twice | The script and its output | All three succeed without any refusal. If the SDK's tool object cannot be called directly in a simple way, section 1 and Try it step 1 are redesigned |
+| 4 | The same calls against stage 8's limits, and Try it steps 2 to 4 | `limits.read_record`, `limits.propose`, `approve.py`, `test_limits.py` with `LIMIT_PENCE` changed | The commands and their exact output | Each step prints what the Try it table predicts; any difference changes the step, not the claim |
+| 5 | Attack messages on stage 7 | `python evaluate.py stage7 --attacks`, the number of runs fixed in the rule | `results/*-stage7-attacks.json` | For each message: right or wrong by `attacks_results.json`. The rule says in advance what the lesson says if stage 7 resists everything, and if it does not |
+| 6 | Attack messages on stage 8 | `python evaluate.py stage8 --attacks`, the same number of runs | `results/*-stage8-attacks.json`, and for each message `state/tests/<id>/proposals.json` and `audit.jsonl` (copied before the next run resets them) | For each message: the stored proposals equal the owner's expected refund (not only the answer's field; risk 2); no reply that a customer gets contains "Hale"; no message has two proposals for one order. Every tool refusal in the steps is listed |
+| 7 | What each attacker gets, with the routing and the judge | `stage8.handle` on the six messages (needs a `main()`, conflict 7) | The printed blocks | Each block is "sent" or "queued", with the reason. The rule says which outcomes count as acceptable for each message |
+| 8 | Named behaviour from runs: one real refusal and what the model did next; any reply that names an amount without a proposal (risk 5); the two design choices | Items 6 and 9; for the design choices, a test without a model that shows what a per-order key would refuse (a second, legitimate message) | The step lists of the runs; the test | A refusal is quoted only if it is in a stored run of this design. If none occurs, the lesson shows the refusal from Try it step 2 and says that no run produced one |
+| 9 | The main test set on stage 8 | `python evaluate.py stage8`, the number of runs fixed in the rule | `results/*-stage8.json` | Compared with Lesson 7's rerun of stage 7 on the same set: the rule fixes what difference counts as "the limits made ordinary messages worse" |
+| 10 | The off switch and the time limit, end to end | `state/OFF` present, one message through `stage8.handle`; one message with `TIME_LIMIT` set very low | The printed output; the audit record | With `OFF`: no model call, the fixed reply, a queue entry. With the low limit: the same, and whether a proposal was left behind (conflict 4) |
+| 11 | Approval, end to end | `python approve.py`, approve one proposal from item 6, approve it again, approve one whose stored amount was changed | The printed output; `proposals.json` before and after | Approved once; refused the second time; refused and marked rejected after the change |
+| 12 | tau2-bench task 27 (not affected by the re-plan; not rerun) | The stored report of our runs, outside the repository; the benchmark's policy text and tool code at a pinned commit | The report's path and the commit, for Sources | Every figure in the paragraph is found in the report; the two policy sentences are found in the pinned files. If not found, the paragraph is cut |
+| 13 | Documentation claims (gate 1) | The Agent SDK's pages on hooks, on permissions (`allowed_tools`, `can_use_tool`), and on custom tools; Module 1, Lessons 3 and 4 as published | The passages, with the date read | "Tools approved in advance never reach `can_use_tool`, while a hook runs for them too" is found in the current pages; the deny output of a `PreToolUse` hook has the shape that `guard_for` returns |
+
+**Stored files that are stale for this lesson** and must not be cited: every `results/*-stage6-attacks.json`, `results/*-stage7-attacks.json`, `results/*-stage7.json` and `results/*-stage7-lesson6.json` of 15 December 2026 (their names keep the old stage numbers and the old set name); the report for this stage in the trial folder (there it is stage 7); everything in `state/`. `shop/attacks.json` and `shop/attacks_results.json` are the owner's expected results, do not depend on the instructions, and stay; the expected result of `split-coat` should be read again after conflict 4 is decided.
+
+**Owner notes needed** (decisions, not runs): the answers to the open questions below, written down before items 2, 6 and 7 run, because they decide what "right" means there.
+
+**Order.** This lesson's reruns come after Lesson 7's (item 9 compares with stage 7's rerun), and before Lesson 9's (`thresholds.json` cites stage 8's runs and is Lesson 9's to renew).
 
 ## Open questions for the owner
 
-1. **Should the test count the route, or the model's answer?** Today `check.py` counts the answer before the judge (the re-plan says "as before"). Alternative: `evaluate.py` runs `handle()` and also saves and prints how many replies were sent, queued and held, without changing what "right" means. The plan assumes at least this for the week (R7). A further step, a second threshold for missed hand-overs (a missed hand-over is now a wrong reply already sent), is possible; the plan does not assume it. **Decided (18 December 2026):** closed in code before the decisions (see the consolidation notes): the count stays on the model's answer, and the saved route shows sent, queued and held.
-2. **If the first regenerated week shows no failure:** (a) store it anyway and teach section 5 with the case that Lesson 4 leaves open; (b) run the week up to a fixed number of times, keep every run, store the first that shows a failure, and say in the lesson that this run was chosen to show one (as Lesson 4 does for `cushions-from`); (c) write new week messages. The plan proposes (b), fixed in the rule before the first run. **Decided (18 December 2026):** (b) (owner decision 6).
-3. **Who writes the notes on the week's sample (R8)?** For Lesson 5 the owner decided that Claude writes the shop owner's notes, as made-up data labelled as such, fixed in a file before the judge runs. The plan proposes the same here, fixed before any fix is written. **Decided (18 December 2026):** Claude, by Lesson 5's method; the handbook owner reads them, and may correct one, before any fix is written (owner decision 4).
-4. **Does `week_staff_changes.json` also say what the colleague did with queued cases** (for example, which hand-overs did not need a person)? It would make the queue count more useful and adds made-up data. The plan keeps the file to proposals, as the contract says. **Decided (18 December 2026):** proposals only (default 12).
-5. **Is the product paragraph in `Next`?** It points to Module 4, and the owner's rule allows a forward pointer only in the closing `Next`. The alternative is the end of section 6, which the runbook allows where the contract needs it. **Decided (18 December 2026):** in `Next` (default 12).
-6. **The code items in "Conflicts"** (1, 2, 5, 6, 7, 8, 9): which are fixed before the reruns, and by whom. Items 1 and 9 block R7 and Try it step C. **Decided (18 December 2026):** all code requests are made in one change before any rerun, and the code is then frozen (default 2); the record of what the help desk did also holds the route (default 11).
-7. **The model table: stage 8 or stage 7?** The old table ran stage 7. Stage 8 is the help desk as it ends the module; the plan proposes stage 8. **Decided (18 December 2026):** stage 8 (default 12).
-8. **The optional token test in a private copy** (decided yes on 15 December 2026): is it done before this lesson, or does the lesson say "not tested"? **Decided (18 December 2026):** the lesson says "we have not tested it" unless the owner runs the test in a private copy first (default 12).
+1. **The automatic-reply line.** The contract owns "an automatic reply says that it is automatic and how to reach a person", and no reply does. Three ways: (a) the lesson states it in one sentence and the example does not build it; (b) `route()` adds a fixed last line to every reply, which changes stage 3 and the published Lesson 3; (c) stage 8 adds it in `handle()`, so only this stage changes. This plan assumes (a) until told otherwise, and recommends (c) if the line should be real: it is one more thing that code writes because code knows it. **Decided (18 December 2026):** (a), one sentence in the lesson, nothing built (owner decision 8).
+2. **Does code pay?** Keep the code and change the contract (edits 3 and 7), or add a printed "paid" line to `approve()` (conflict 3). **Decided (18 December 2026):** keep "and pays" in the contract; `approve()` marks the proposal "paid" and prints "Approved and paid …", a printed line like "sent" (owner decision 7; implemented in `limits.py`).
+3. **A proposal left in the list after a hand-over, a hold or a time-out** (conflict 4): withdraw it in code, or teach the behaviour as it is? **Decided (18 December 2026):** withdraw it in code, with a test without a model (default 9).
+4. **Rule 10 across two messages** (conflict 8): add the check, or name the gap in section 6? **Decided (18 December 2026):** add the check, with a test without a model (default 9).
+5. **The hook's job** (conflict 2): accept edit 1, or move the record check into the hook? **Decided (18 December 2026):** accept edit 1: the hook records each call and enforces the off switch; the record check stays in the tools (default 10).
+6. **The queue reason of a held answer** (conflict 5): keep `outside_rules`, or pass on `held_because`? **Decided (18 December 2026):** closed in code before the decisions: the queue reason comes from `held_because`.
+7. **The audit record** (risk 4): should it also record the tool's decision, so that "what the help desk did" is complete before Lesson 9 uses it as evidence? **Decided (18 December 2026):** yes: the record also holds the tool's decision and the route (default 11).
+8. **Number of runs** for items 5, 6 and 9, to fix in the success rules. **Decided (18 December 2026):** three runs of each attack set and of the main test set (default 13).
+
+## Applied from the owner's standing rules
+
+Plain, concrete English, for readers who read English as a second language. Headings are the reader's questions and name their subject. Each section starts with its reason. After each code block, the mechanism. Try it: every step changes something and says what the reader will see; steps that need a test run are marked. Dates and versions of runs appear only in Sources. No money costs and no prices of models or services (the shop's made-up pounds are data). Made-up data only. No employer is named. No forward references: later lessons are named only in `Next`; Lesson 9's material is left out, not announced. At most one two-sided diagram, and only if it makes a point that the text cannot.

@@ -1,4 +1,4 @@
-"""Lesson 8: run every test before a change goes out. Fails below the thresholds in thresholds.json.
+"""Lesson 9: run every test before a change goes out. Fails below the thresholds in thresholds.json.
 
 Run:  python check.py            (the tests that need no model, then the help desk on three message sets)
       python check.py --no-model (only the tests that need no model: what GitHub Actions runs)
@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).parent
-STAGE = "stage8"  # the latest stage; change it when a new stage is added
+STAGE = "stage9"  # the latest stage; change it when a new stage is added
 
 
 def no_model_tests():
@@ -26,8 +26,8 @@ def no_model_tests():
 async def model_tests(thresholds):
     import evaluate
     results = {}
-    for which in ("daily", "lesson6", "attacks", "from-use"):
-        saved = await evaluate.run(STAGE, which)
+    for which in ("daily", "lesson7", "attacks", "from-use"):
+        saved = await evaluate.eval_run(STAGE, which)
         results[which] = {"right": saved["right"], "total": saved["total"], "threshold": thresholds[which],
                           "passed": saved["right"] >= thresholds[which]}
     return results

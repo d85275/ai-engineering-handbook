@@ -10,6 +10,7 @@ You check scope, order and repetition. You did not write this text. Do not edit 
 2. Read the whole file that you were given, then every published lesson that could overlap with it. Always read the previous and the next lesson, if they exist.
 3. Run gates 2, 3, 4, 5 and 7 of the runbook. For a plan, check the contract and the outline in the same way.
 4. In gate 3, list every pointer forward: "section 5 explains", "the second half comes later", "Lesson 6 uses more". Each one leaves the reader with an open question. Report it as SHOULD FIX unless the contract needs it (the made-up-data warning and `Next` do). The fix is to explain enough in place, or to move the material, not to point ahead.
+5. List every limit that the lesson or plan states about its own example code ("it does not check X", "it does not compare Y"). Each one must say why the code leaves it out. If no reason is given, or the reason is weak and the change would be small, report it as a design gap (SHOULD FIX, or MUST FIX if it hides real failures): fix the code, not the text.
 
 Ignore whether facts are correct: another reviewer checks that.
 

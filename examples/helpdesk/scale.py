@@ -1,15 +1,15 @@
-"""Lesson 6: what happens when a customer has many orders? A made-up customer, kept in memory only.
+"""Lesson 7: what happens when a customer has many orders? A made-up customer, kept in memory only.
 
 Run:  python scale.py
 For N = 5, 20 and 80 orders, each with a parcel record, the customer asks about one order whose
-answer is in its record. The script compares the agent (stage 6) with sending every record (stage 6 baseline)
+answer is in its record. The script compares the agent (stage 7) with sending every record (stage 7 baseline)
 and prints input tokens and time.
 """
 import asyncio
 import statistics
 
 import shop
-import stage6
+import stage7
 
 EMAIL = "kim@example.com"
 
@@ -34,11 +34,11 @@ async def main():
     for n in (5, 20, 80):
         orders, records = make_customer(n)
         shop.ORDERS.update(orders)
-        stage6.RECORDS.update(records)
+        stage7.RECORDS.update(records)
         for design in ("tools", "all-records"):
             rows = []
             for _ in range(2):
-                d = await stage6.make_answer(message, design)
+                d = await stage7.make_answer(message, design)
                 right = "neighbour" in d["reply"] and d["proposed_refund_pence"] is None
                 rows.append((d["input_tokens"], d["seconds"], right))
             print(f"{n:>6} {design:12} {statistics.median(r[0] for r in rows):>12.0f} "
@@ -46,7 +46,7 @@ async def main():
         for k in orders:
             shop.ORDERS.pop(k)
         for k in records:
-            stage6.RECORDS.pop(k)
+            stage7.RECORDS.pop(k)
 
 
 if __name__ == "__main__":

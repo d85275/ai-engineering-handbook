@@ -1,5 +1,7 @@
 # Module 2 re-plan: automatic replies from stage 3
 
+> **Numbering.** This file is a record and keeps the numbers of the morning of 18 December 2026. Later that day the owner split Lesson 4 in two: its Lesson 4 is Lessons 4 and 5 in `editorial/CURRICULUM.md`, its Lessons 5 to 8 are Lessons 6 to 9, and its stages 4 to 8 are `stage5.py` to `stage9.py` (there is no `stage4.py`). The decision itself stands.
+
 Version 2, 18 December 2026, for the owner's approval. Version 1 was reviewed by `lesson-structure` and by Fable; this version takes in both reviews (the findings and what was done with each are at the end). It changes the approved outline of 15 December 2026. Lessons 1 and 2 are published and do not change.
 
 ## 1. The decision

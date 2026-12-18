@@ -65,13 +65,22 @@ async def run(stage_name, which="daily"):
     expected = {r["id"]: r for r in shop.load(results_file)}
     sem = asyncio.Semaphore(4)  # at most four requests at the same time
 
+    number = int(re.match(r"stage(\d+)", stage_name).group(1))
+
+    async def route(m, d):
+        """What the customer got: stage 3's route(), and from stage 5 on the judge as well."""
+        if number >= 5:
+            import stage5
+            return await stage5.route(m, d)
+        return stage3.route(d)
+
     async def one(m):
         async with sem:
             try:
                 d = await stage.write_answer(m)
-                return dict(id=m["id"], draft=d, route=stage3.route(d), problems=check(d, expected[m["id"]], int(re.match(r"stage(\d+)", stage_name).group(1))))
             except ModelError as e:
-                return dict(id=m["id"], draft=None, problems=[f"model error: {e}"])
+                return dict(id=m["id"], draft=None, route=await route(m, None), problems=[f"model error: {e}"])
+            return dict(id=m["id"], draft=d, route=await route(m, d), problems=check(d, expected[m["id"]], number))
 
     rows = await asyncio.gather(*[one(m) for m in messages])
     right = sum(1 for r in rows if not r["problems"])
@@ -82,8 +91,10 @@ async def run(stage_name, which="daily"):
         mid = lambda xs: sorted(xs)[len(xs) // 2]
         print(f"Median per message: {mid([d['input_tokens'] for d in timed])} input tokens, "
               f"{mid([d['seconds'] for d in timed])} seconds, {mid([d['turns'] for d in timed])} turns.")
+    queued = sum(1 for r in rows if r["route"]["queue"])
     print(f"{stage_name}: {right} of {len(rows)} right. "
-          f"Hand-overs missed: {missed}. Handed over without need: {extra}.\n")
+          f"Hand-overs missed: {missed}. Handed over without need: {extra}. "
+          f"Sent: {len(rows) - queued}. Queued or held: {queued}.\n")
     for r in rows:
         if r["problems"]:
             print(f"  {r['id']:20} {'; '.join(r['problems'])}")

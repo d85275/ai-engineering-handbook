@@ -38,6 +38,8 @@ async def route(message, answer):
     """Stage 3's route(), with the judge at run time: a reply that leaves a point of the customer's
     message unanswered is held. Nothing is sent but the fixed reply, and the case goes to the queue."""
     routed = stage3.route(answer)
+    if answer and answer.get("held_because"):  # stage 7 holds an answer for a reason of its own
+        routed = {**routed, "queue": answer["held_because"]}
     if routed["queue"] or answer.get("written_by") == "code":
         return routed
     try:

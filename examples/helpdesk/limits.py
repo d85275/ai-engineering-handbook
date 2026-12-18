@@ -106,7 +106,7 @@ async def propose(email, order_number, amount, request_id):
         return False, reason
     async with _lock:  # two calls at the same moment cannot both pass the next checks
         proposals = load_proposals()
-        open_ = [p for p in proposals if p["order"] == order_number and p["status"] in ("pending", "approved")]
+        open_ = [p for p in proposals if p["order"] == order_number and p["status"] in ("pending", "approved", "paid")]
         if any(p["request"] == request_id for p in open_):
             return False, "Not added: this message already has a proposal for this order. Do not propose it again."
         order = shop.order_for(order_number, email)
@@ -132,10 +132,11 @@ def approve(proposal_id, person):
         p["rejected_because"] = reason
         _save(proposals)
         return "Not approved. " + reason
-    p.update(status="approved", approved_by=person, approved_at=time.strftime("%Y-%m-%d %H:%M:%S"))
+    p.update(status="paid", approved_by=person, paid_at=time.strftime("%Y-%m-%d %H:%M:%S"))
     _save(proposals)
-    audit({"approve": proposal_id, "by": person})
-    return f"Approved {proposal_id}: £{p['amount_pence'] / 100:.2f} for order {p['order']}. Pay it in the shop's admin page."
+    audit({"approve": proposal_id, "by": person, "paid_pence": p["amount_pence"]})
+    # The example has no payment system: "paid" is a printed line, as "sent" is in stage 3.
+    return f"Approved and paid {proposal_id}: £{p['amount_pence'] / 100:.2f} for order {p['order']}."
 
 
 def reset():

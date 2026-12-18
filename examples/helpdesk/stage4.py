@@ -2,9 +2,11 @@
 
 Changes from stage3:
 1. The extraction instructions say where order numbers can appear ("the lamp from 2002").
-2. The shop owner's rule 13 (shop/owner_rulings.md) is added to the rules.
+2. The shop owner's rulings 13 and 14 (shop/owner_rulings.md) are added to the rules.
 3. If the message has no order number, code sends all of this customer's orders,
    so that rule 13 can be applied.
+
+Run:  python stage4.py          (the first 10 test messages, each with its route, as in stage 3)
 """
 import json
 
@@ -24,7 +26,7 @@ INSTRUCTIONS = stage3.INSTRUCTIONS.replace(shop.RULES, RULES)
 
 
 async def find_orders(message):
-    """The orders that this message is about, as facts for the model."""
+    """The orders that this message is about, as data for the model."""
     data, _ = await ask(EXTRACT, message["text"], schema=stage2.REQUESTS)
     numbers = {r["order_number"] for r in data["requests"] if r["order_number"]}
     if numbers:
@@ -42,3 +44,17 @@ async def write(message, orders, instructions=INSTRUCTIONS):
 
 async def write_answer(message):
     return await write(message, await find_orders(message))
+
+
+async def main():
+    for m in shop.load("messages.json")[:10]:
+        try:
+            d = await write_answer(m)
+        except stage3.ModelError:
+            d = None
+        stage3.show(m["id"], d, stage3.route(d))
+
+
+if __name__ == "__main__":
+    import asyncio
+    asyncio.run(main())

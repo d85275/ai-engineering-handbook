@@ -12,7 +12,7 @@ The owner's reason: lessons should be close to the real-world use case.
 
 ## 2. The design from stage 3
 
-**Words.** "Draft" stays the code's name for the model's answer before code routes it (`DRAFT`, `draft()`). The text says "reply" for what the customer gets. Lesson 3 defines both once.
+**Words** (updated 18 December 2026). The model's output is the **answer** (`write_answer()`, `ANSWER`); the text says "reply" for what the customer gets. Lesson 3 defines both once. "Draft" is used only for the model's text that goes to a colleague with a handed-over case.
 
 **Routing, in code.** A new function in `stage3.py`, `route(message, draft)`, decides what happens and returns one of:
 
@@ -34,7 +34,7 @@ Why code writes these parts: code already knows the answer (Lesson 3's own rule)
 
 - **Stage 5** extends `route()` with the judge at run time: a reply that the judge finds incomplete is held, goes to the queue, and the customer gets the fixed reply. `send_or_hold` in `judge.py` becomes the function that `route()` calls; it is no longer used only on saved runs.
 - **Stages 6 to 8** use the same `route()`, with the judge. The module table says so.
-- **Stage 7** already adds a line about the proposal in code (`stage7.py:88`). It keeps its own line, which takes the amount from the proposal record, and drops stage 3's line, so that no reply says it twice.
+- **Stage 7** writes no proposal line of its own. Stage 3's `route()` adds the line ("Proposed refund: £x. A colleague checks it before anything is paid."), as in every stage. In stage 7 the amount that `route()` gets is the sum of the proposals that the tools accepted, so the line names what is in the approval list, and no reply says it twice. (Corrected on 18 December 2026 to match the code; the earlier text said that stage 7 keeps its own line.)
 
 ## 3. What a responsible Lesson 3 must say (the safety minimum)
 
@@ -79,7 +79,7 @@ Without teaching what Lessons 4, 5 and 7 own:
 
 ### Lessons 7 and 8
 
-Unchanged in substance. Stage 7 keeps its own proposal line (section 2). One line is noted for Lesson 7: an automatic reply should say that it is automatic and how to reach a person.
+Unchanged in substance. Stage 7 writes no proposal line of its own: stage 3's `route()` adds it (section 2). One line is noted for Lesson 7: an automatic reply should say that it is automatic and how to reach a person.
 
 ## 5. The module table "who decides and who acts"
 
@@ -113,7 +113,7 @@ Unchanged in substance. Stage 7 keeps its own proposal line (section 2). One lin
 | `stage3.py` | New first lines of the instructions; `route()`; `main()` prints the route and the proposal; the docstring |
 | `stage4.py` | Uses `route()`; its prompt label "facts" becomes "data", like stage 3 |
 | `stage5.py` | `route()` with the judge at run time; a `main()`; the docstring |
-| `stage6.py`, `stage7.py`, `stage8.py` | Use `route()` with the judge; stage 6's label "facts" becomes "data"; stage 7 keeps its own proposal line and drops stage 3's |
+| `stage6.py`, `stage7.py`, `stage8.py` | Use `route()` with the judge; stage 6's label "facts" becomes "data"; stage 7 writes no proposal line of its own (stage 3's `route()` adds it) |
 | `judge.py` | `send_or_hold` called by `route()`; its docstring |
 | `evaluate.py` | Saves the route of each message; checks the model's draft as before, so `reply_must_contain` still works |
 | `test_limits.py`, `test_checks.py` | Updated where `HELD` or the reply text changes; new tests without a model for `route()`: a hand-over, an error, a proposal |

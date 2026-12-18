@@ -38,7 +38,7 @@ async def main():
         for design in ("tools", "all-records"):
             rows = []
             for _ in range(2):
-                d = await stage6.make_draft(message, design)
+                d = await stage6.make_answer(message, design)
                 right = "neighbour" in d["reply"] and d["proposed_refund_pence"] is None
                 rows.append((d["input_tokens"], d["seconds"], right))
             print(f"{n:>6} {design:12} {statistics.median(r[0] for r in rows):>12.0f} "

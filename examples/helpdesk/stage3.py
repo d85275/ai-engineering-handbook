@@ -1,4 +1,5 @@
-"""Lesson 3: a draft from the shop's own facts. A colleague checks every draft.
+"""Lesson 3: a reply from the shop's own data, which code fetches. Replies go out automatically;
+a case goes to a colleague only when it is handed over, with a reason.
 
 Run:  python stage3.py          (the first 10 test messages)
 """
@@ -9,8 +10,9 @@ import shop
 from model import ModelError, ask
 from stage2 import read_message
 
-INSTRUCTIONS = f"""You write drafts for the help desk of a small online shop. Today is {shop.TODAY}.
-A colleague checks each draft before it is sent.
+INSTRUCTIONS = f"""You write the reply to a customer of a small online shop. Today is {shop.TODAY}.
+Your reply is sent to the customer without a person reading it. When you hand a case over,
+a colleague answers instead.
 
 Follow these rules:
 {shop.RULES}
@@ -27,7 +29,7 @@ that a colleague will reply.
 Return the reply to the customer, the refund that you propose in pence (null if none),
 and hand_over. In the reply, write pounds, for example £12.50."""
 
-DRAFT = {
+ANSWER = {
     "type": "object",
     "properties": {
         "reply": {"type": "string"},
@@ -38,35 +40,71 @@ DRAFT = {
 }
 
 
-def checked(draft):
+def checked(answer):
     """Code enforces what the instructions ask: a case that is handed over has no proposed refund."""
-    if draft["hand_over"]:
-        draft["proposed_refund_pence"] = None
-    return draft
+    if answer["hand_over"]:
+        answer["proposed_refund_pence"] = None
+    return answer
 
 
-async def draft(message):
+async def build_prompt(message):
+    """The prompt for one customer message: the part of the request that changes every time."""
     found = await read_message(message)
     orders = {number: shop.order_for(number, message["email"]) or "not found for this customer"
               for _, number, _ in found if number}
-    prompt = (f"Customer email: {message['email']}\n"
-              f"Message:\n{message['text']}\n\n"
-              f"Orders (facts from the shop's database):\n{json.dumps(orders, indent=1)}")
-    answer, _ = await ask(INSTRUCTIONS, prompt, schema=DRAFT)
+    return (f"Customer email: {message['email']}\n"
+            f"Message:\n{message['text']}\n\n"
+            f"Orders (data from the shop's database):\n{json.dumps(orders, indent=1)}")
+
+
+async def write_answer(message):
+    """The model's answer for one message: the prompt, with the instructions and the form, then code's check."""
+    prompt = await build_prompt(message)
+    answer, _ = await ask(INSTRUCTIONS, prompt, schema=ANSWER)
     return checked(answer)
+
+
+HANDED_OVER_REPLY = ("Hello,\n\nThank you for your message. A colleague will look at it and reply to you.\n\n"
+                     "Kind regards,\nThe Help Desk")
+APPROVAL_LINE = "Proposed refund: £{:.2f}. A colleague checks it before anything is paid."
+
+
+def route(answer):
+    """What the customer gets for one answer. Code decides the parts that code already knows:
+    a hand-over or a failed call (answer None) gets a fixed reply, and the case goes to a colleague's queue;
+    a proposed refund goes to the approval list, and the reply says that a colleague checks it."""
+    if answer is None:
+        return {"reply": HANDED_OVER_REPLY, "queue": "error", "proposal_pence": None}
+    if answer["hand_over"]:
+        return {"reply": HANDED_OVER_REPLY, "queue": answer["hand_over"], "proposal_pence": None}
+    reply, amount = answer["reply"], answer["proposed_refund_pence"]
+    if amount is not None:
+        reply += "\n\n" + APPROVAL_LINE.format(amount / 100)
+    return {"reply": reply, "queue": None, "proposal_pence": amount}
+
+
+def show(message_id, answer, routed):
+    """Print what the customer gets and what a colleague gets. The example has no mail and no queue."""
+    if routed["queue"]:
+        print(f"--- {message_id}  queued ({routed['queue']}): a colleague answers")
+        if answer and answer.get("reply"):
+            print("Draft for the colleague:", answer["reply"])
+    else:
+        print(f"--- {message_id}  sent to the customer")
+        if routed["proposal_pence"] is not None:
+            print(f"Proposal £{routed['proposal_pence'] / 100:.2f} -> approval list")
+    print("Reply:", routed["reply"])
+    print()
 
 
 async def main():
     for m in shop.load("messages.json")[:10]:
         try:
-            d = await draft(m)
+            d = await write_answer(m)
         except ModelError as e:
-            print(m["id"], "model error:", e)
-            continue
-        refund = d["proposed_refund_pence"]
-        print(f"--- {m['id']}  refund: {refund}  hand over: {d['hand_over']}")
-        print(d["reply"])
-        print()
+            print(f"(model error: {e})")
+            d = None
+        show(m["id"], d, route(d))
 
 
 if __name__ == "__main__":

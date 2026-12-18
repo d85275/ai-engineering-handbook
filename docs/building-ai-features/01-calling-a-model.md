@@ -1,6 +1,6 @@
 # Lesson 1 — Calling a model
 
-**Module 2 · Building AI features · Version 1.1.1 · Last revised 17 December 2026**
+**Module 2 · Building AI features · Version 1.2.0 · Last revised 17 December 2026**
 
 About 20 minutes. Read Module 1 first, especially [Lesson 1](../harness-engineering/01-agent-architecture.md) and [Lesson 2](../harness-engineering/02-context-engineering.md).
 
@@ -102,7 +102,9 @@ async def main():
     async with ClaudeSDKClient(options=OPTIONS) as client:
         for text in CUSTOMER_MESSAGES:
             print("Customer:", text)
-            await answer_safely(client, text)
+            if not await answer_safely(client, text):
+                print("  The conversation stops here. Start a new session for the next message.")
+                break
             print()
 ```
 
@@ -144,7 +146,7 @@ The three input columns, added together, are all the input tokens of the request
 
 The cache is not memory. It is used only when the request already contains the same text, and the model reads the same request with or without it. Only the cost and the speed change.
 
-Which column a token lands in depends on what was already stored, so the split can look surprising. In the run above, an earlier run of the script within the hour had probably stored the runtime's text and our instructions, so even the first answer read 629 tokens from the cache. In a run hours later, the first answer read nothing from the cache and wrote 629 tokens to it. Why the second answer above read nothing from the cache, we did not find out: in another run, the second answer read 629 tokens from the cache and wrote 160. So a read of 0 in your own run does not mean that your code is wrong. The full `usage` field of that other run, which has more detail than our script prints, showed that its cache writes were kept for one hour, not 5 minutes.
+Which column a token lands in depends on what was already stored, so the split can look surprising. In the run above, an earlier run of the script within the hour had probably stored the runtime's text and our instructions, so even the first answer read 629 tokens from the cache. The second answer read nothing from the cache; in another run, it read 629 tokens and wrote 160. So a read of 0 in your own run does not mean that your code is wrong. The full `usage` field of that other run, which has more detail than our script prints, showed that its cache writes were kept for one hour, not 5 minutes.
 
 Every one of these tokens is counted on somebody's account. So far, the script has not said whose account.
 
@@ -186,7 +188,7 @@ async def answer_safely(client, text, time_limit=TIME_LIMIT):
     return False
 ```
 
-`TIME_LIMIT` is 60 seconds in stage 1. The 60 seconds include all of the runtime's retries. After that time, `asyncio.wait_for` stops waiting for an answer.
+`TIME_LIMIT` is 60 seconds in stage 1. The 60 seconds include all of the runtime's retries. After that time, `asyncio.wait_for` stops waiting for an answer. But the runtime may still be working on that message, and its late answer stays in the session. In our test, after a time-out, the next message received the late answer to the earlier message, and the answer after that was again one message behind. So after any failure, `main()` stops the conversation: the next message needs a new session.
 
 The guard covers the answer only. Starting the runtime, in the line `async with ClaudeSDKClient`, is outside it. So `answer_safely` can catch an SDK error such as `ProcessError`, when the Claude Code process fails. It cannot catch `CLINotFoundError` (CLI: command-line interface, here Claude Code), which the SDK raises when it cannot find a Claude Code program to start ([Python reference](https://code.claude.com/docs/en/agent-sdk/python)): then the program stops with that error before any message is sent.
 
@@ -248,7 +250,7 @@ Here is stage 1's second message written as such a request. We wrote this body o
 |---|---|---|
 | Earlier messages | The session keeps them, and the runtime sends them again | Your code sends the whole `messages` list every time. The documentation says that the API "is stateless" by default |
 | Instructions | `system_prompt` | The `system` field |
-| Length of the answer | Not set in stage 1, so the runtime's own setting applied. We did not look at its value | `max_tokens`: the most tokens that the model may generate. Every request in the documentation sets it |
+| Length of the answer | Not set in stage 1, so the runtime's own setting applied. We did not look at its value | `max_tokens`: the most tokens that the model may generate. It is required in every request ([Messages API reference](https://platform.claude.com/docs/en/api/messages)) |
 | Why the answer ended | `ResultMessage`: `is_error` and `subtype` | `stop_reason`, for example `end_turn`, or `max_tokens` when the limit cut the answer short ([Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons)) |
 | Token counts | `ResultMessage.usage` | `usage` |
 | Too many requests, or busy servers | The runtime tries again | An HTTP error instead of an answer: 429 `rate_limit_error` or 529 `overloaded_error` ([Errors](https://platform.claude.com/docs/en/api/errors)). Your code decides whether to wait and try again |
@@ -308,5 +310,5 @@ The help desk can now answer, and continue a conversation. But each answer is a 
 
 - Claude Agent SDK: [Overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) · [Quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart) · [Python reference](https://code.claude.com/docs/en/agent-sdk/python) · [Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) · [Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features) · [Modifying system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) · [Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop) · [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
 - Claude Code: [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching) · [Error reference](https://code.claude.com/docs/en/errors) · [Environment variables](https://code.claude.com/docs/en/env-vars) · [Model configuration](https://code.claude.com/docs/en/model-config)
-- Claude API: [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) · [Errors](https://platform.claude.com/docs/en/api/errors) · [Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming) · [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
-- Our own runs of [`stage1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/stage1.py) and `stage1.py --fail`, 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. Two more runs of `stage1.py` on the same day, with the same versions: the check run with a third message, and the cache run hours later. All documentation pages were read on the same day
+- Claude API: [Messages API reference](https://platform.claude.com/docs/en/api/messages) · [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) · [Errors](https://platform.claude.com/docs/en/api/errors) · [Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming) · [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+- Our own runs of [`stage1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/stage1.py) and `stage1.py --fail`, 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. Two more runs of `stage1.py` on the same day, with the same versions: the check run with a third message, and the cache run hours later. The test of a session after a time-out: two runs on 17 December 2026, with the same versions. All documentation pages were read between 15 and 17 December 2026

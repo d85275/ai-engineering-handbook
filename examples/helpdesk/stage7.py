@@ -67,7 +67,7 @@ def guard_for(email):
 HELD = {"reply": "", "proposed_refund_pence": None, "hand_over": "outside_rules", "held": True}
 
 
-async def make_draft(message, instructions=None):
+async def make_answer(message, instructions=None):
     if limits.is_off():
         return {**HELD, "held_because": "switched off"}
     found = await stage4.find_orders(message)                       # rule 15, as in stage 5
@@ -82,10 +82,7 @@ async def make_draft(message, instructions=None):
                                                     hooks=guard_for(message["email"]))
     added = [s for s in steps if s["tool"] == "propose_refund" and s["added"]]
     hand_overs = [s for s in steps if s["tool"] == "hand_over"]
-    reply = texts[-1] if texts else ""
-    if added and not hand_overs:
-        amount = sum(s["amount_pence"] for s in added)
-        reply += f"\n\nProposed refund: £{amount / 100:.2f}. A colleague checks it before anything is paid."
+    reply = texts[-1] if texts else ""  # stage 3's route() adds the line about the proposal
     draft = {
         "reply": reply,
         "proposed_refund_pence": sum(s["amount_pence"] for s in added) if added else None,
@@ -100,12 +97,12 @@ async def make_draft(message, instructions=None):
 async def handle_message(message, instructions=None):
     """The help desk's one entry point."""
     try:
-        return await asyncio.wait_for(make_draft(message, instructions), TIME_LIMIT)
+        return await asyncio.wait_for(make_answer(message, instructions), TIME_LIMIT)
     except asyncio.TimeoutError:
         return {**HELD, "held_because": f"no answer within {TIME_LIMIT} seconds"}
 
 
-async def draft(message, instructions=None):
+async def write_answer(message, instructions=None):
     """For evaluate.py: each test message is a scenario of its own, with its own state."""
     limits.use_state(limits.STATE / "tests" / message["id"])
     return await handle_message(message, instructions)
@@ -113,3 +110,8 @@ async def draft(message, instructions=None):
 
 def reset():
     limits.reset()
+
+
+async def handle(message):
+    """One message from start to end, with stage 5's route(): the reply is sent, held, or queued."""
+    return await stage5.handle(message, write_answer)

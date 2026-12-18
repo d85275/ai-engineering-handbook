@@ -18,6 +18,7 @@ The module builds a help desk for a made-up online shop, step by step, in an [ex
 
 - [Lesson 1: Calling a model](docs/building-ai-features/01-calling-a-model.md)
 - [Lesson 2: Output that code can use](docs/building-ai-features/02-output-that-code-can-use.md)
+- [Lesson 3: Answers from your own data](docs/building-ai-features/03-answers-from-your-own-data.md)
 
 Each lesson includes practical examples, exercises, trade-offs and primary sources. Examples are illustrative rather than measured performance claims.
 

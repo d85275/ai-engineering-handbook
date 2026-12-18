@@ -2,8 +2,8 @@
 
 Run:  python evaluate.py stage6_all --lesson6
 """
-from stage6 import make_draft
+from stage6 import make_answer
 
 
-async def draft(message):
-    return await make_draft(message, "all-records")
+async def write_answer(message):
+    return await make_answer(message, "all-records")

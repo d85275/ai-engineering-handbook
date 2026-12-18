@@ -1,6 +1,6 @@
 # Lesson 2 — Output that code can use
 
-**Module 2 · Building AI features · Version 1.1.0 · Last revised 17 December 2026**
+**Module 2 · Building AI features · Version 1.1.1 · Last revised 17 December 2026**
 
 About 20 minutes. Read [Lesson 1](01-calling-a-model.md) first.
 
@@ -41,7 +41,7 @@ sequenceDiagram
  Note over Code: Checks the answer, then looks up<br/>the order in the shop's orders, with<br/>the customer's email address
 ```
 
-The left side is your code and the right side is the model. Each arrow shows what one side passes to the other. The form is the list of fields that the answer must have, with their names and types. The model only reads the message and fills in the form. Your code does everything else: it sends the message, checks the answer, and decides whether an order exists and whether it belongs to this customer.
+The left side is your code and the right side is the model. Each arrow shows what one side passes to the other. The model only reads the message and fills in the form; your code does everything else.
 
 For that, the model and your code must agree on the form exactly. So the first job is to describe the form.
 
@@ -125,9 +125,9 @@ async def ask(instructions, prompt, schema=None, model=MODEL):
 
 `ModelError` is an exception class that `model.py` defines for any failed call. Three things are different from stage 1.
 
-**The option `output_format` carries the schema.** The other options are the ones that Lesson 1 explained, except `max_turns`, which `ask()` does not set. `output_format` is a dictionary with two keys: `type`, which is `"json_schema"`, and `schema`, which is your form. Stage 2 calls `ask(INSTRUCTIONS, message["text"], schema=REQUESTS)`, so the instructions go into `system_prompt`, the customer's text is the prompt, and `REQUESTS` goes into `output_format`. `ask()` builds the options again for every customer message.
+**The option `output_format` carries the schema.** The other options are the ones that Lesson 1 explained, except `max_turns`. `output_format` is a dictionary with two keys: `type`, which is `"json_schema"`, and `schema`, which is your form. Stage 2 calls `ask(INSTRUCTIONS, message["text"], schema=REQUESTS)`, so the instructions go into `system_prompt`, the customer's text is the prompt, and `REQUESTS` goes into `output_format`. The **prompt** is the user message of one request: the input that changes with every call. In Lesson 1 it was the customer's message. `ask()` builds the options again for every customer message.
 
-**`ask()` uses `query()`, not `ClaudeSDKClient`.** Lesson 1 kept a conversation in one session with `ClaudeSDKClient`. The function `query()` is the other way to ask: each call "starts fresh with no memory of previous interactions" unless you tell it to continue a session ([Python reference](https://code.claude.com/docs/en/agent-sdk/python)). Stage 2 wants exactly that. Each customer message is handled alone, and the order comes from the shop's data, not from an earlier chat. A new session for each message also means that the model does not get one customer's text while it reads another customer's message.
+**`ask()` uses `query()`, not `ClaudeSDKClient`.** `query()` starts a new session with each call ([Lesson 1](01-calling-a-model.md)), and stage 2 wants exactly that. Each customer message is handled alone, and the order comes from the shop's data, not from an earlier chat. A new session for each message also means that the model does not get one customer's text while it reads another customer's message.
 
 **The runtime gets the form filled in through a tool.** Claude Code adds a tool named `StructuredOutput` to the session, "and the agent calls it to return its answer" ([Structured outputs](https://code.claude.com/docs/en/agent-sdk/structured-outputs)). A tool call is a structured request from the model that other software handles ([Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md)). Here the runtime handles it: it compares the answer with your schema. When the answer does not fit, the runtime tells the model, and the model calls the tool again. In the documentation's words, "the SDK validates the output against it, re-prompting on mismatch". Your code passes only the schema. The runtime adds the tool, does the comparing and asks again.
 
@@ -159,11 +159,9 @@ There are three ways to get no answer, and `ask()` turns each of them into the s
 - **`is_error` is true.** This is the check from Lesson 1, kept as a backstop: a failed call can look like an ordinary answer. The documentation adds for this case: "Don't use a `structured_output` value on such a result."
 - **`structured_output` is `None` although the result says success.** The SDK's troubleshooting page names this case and says: "Treat this result as a failure in application code."
 
-The model can also refuse the whole call: the result then has `is_error` set and a `stop_reason` of `"refusal"`, and `ask()` reports it as a `ModelError`, through one of the first two paths.
+The documentation also describes a refusal of the whole call: the result has a `stop_reason` of `"refusal"`, and either `is_error` set or no `structured_output`. `ask()` reports it as a `ModelError` either way. We did not see a refusal in our runs.
 
-Your code decides what the customer gets after a `ModelError`, because the model gave nothing that code could use. The model cannot write to the customer itself: it has no tool for that. Stage 2 only prints the error and goes on with the next message. A help desk could pass the customer's message to a member of staff, or send a fixed reply that your code wrote, such as a reply that asks the customer to write again and include the order number.
-
-`ask()` sets no `max_turns`, because the runtime's own retry limit already ends the attempts. In our test, a run with `max_turns=1` gave the same answer.
+Your code decides what the customer gets after a `ModelError`, because the model gave nothing that code could use. The model cannot write to the customer itself: it has no tool for that. Stage 2 only prints the error and goes on with the next message. A help desk could pass the customer's message to a colleague, or send a fixed reply that your code wrote, such as a reply that asks the customer to write again and include the order number.
 
 Without the SDK, nothing asks again for you, and the limit is the same: the API's documentation says that "there are scenarios where the output might not match your schema", for example when the answer is cut off at the token limit ([Structured outputs, Claude API](https://platform.claude.com/docs/en/build-with-claude/structured-outputs#invalid-outputs)).
 
@@ -211,7 +209,7 @@ The function then goes from the outside of the form to the inside:
 
 The function checks what code will use: the list and the order numbers. It does not check `kind` again, because stage 2 only prints it.
 
-You can test all of this without a model, because `check_requests` is ordinary code. The test `test_form_is_checked_in_code` in [`test_checks.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/test_checks.py) calls it with answers that we wrote by hand. `"ORD-2002"` must get `not an order number`. Order 2006, which is Ana's, must get `not found for this customer` for Ben's address. And four answers with the wrong shape must each raise `ModelError`: a dictionary without `requests`, a plain string, a `requests` field that is a string and not a list, and a list whose request is a string and not an object.
+You can test all of this without a model, because `check_requests` is ordinary code. The test `test_form_is_checked_in_code` in [`test_checks.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/test_checks.py) calls it with answers that we wrote by hand. `"ORD-2002"` must get `not an order number`. Order 2006, which is Ana's, must get `not found for this customer` for Ben's address. And four answers with the wrong shape, such as a plain string instead of a dictionary, must each raise `ModelError`.
 
 Such a test needs no model, so it gives the same result every time. But we wrote these answers ourselves. The open question is what a real model returns.
 
@@ -240,7 +238,7 @@ Please refund the lamp from 2002, I changed my mind. My old card has expired, so
 
 The model found both requests, a return and a question. Both have a kind from the list and an `order_number` of `null`, so the answer fits the schema, and the runtime accepted it. But the order number is in the text: "the lamp from 2002". The model left it out in both runs, although it found "order #2002" in the first message. The log does not show why. One possible reason is that "from 2002" also reads like a year; we did not test that.
 
-This is the central point of the lesson: **a valid form is not a correct answer.** The schema, the runtime's check and `check_requests` can all pass while the content is wrong. A form guarantees that code can read the answer. It guarantees nothing about whether the answer is true.
+This is the central point of the lesson: **a valid form is not a correct answer.** A form guarantees that code can read the answer, not that the answer is true.
 
 What code can do is fail safely. The missing number became the status `no order number`. Code looked up no order and did not guess one. The worst result is a slower answer: the help desk can ask the customer for the order number. It does not answer about the wrong order.
 
@@ -299,4 +297,4 @@ Where the model read the order number, code now has the right order, or refuses 
 
 - Claude Agent SDK: [Structured outputs](https://code.claude.com/docs/en/agent-sdk/structured-outputs) · [Python reference](https://code.claude.com/docs/en/agent-sdk/python) · [Troubleshooting](https://code.claude.com/docs/en/agent-sdk/troubleshooting#structured_output-is-none-but-the-result-says-success)
 - Claude API: [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs)
-- Our own runs of [`stage2.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/stage2.py), two runs on 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. The success rule was written before the runs. [`test_checks.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/test_checks.py) was run on 16 December 2026 without a model. The test with `max_turns=1` was one run on 16 December 2026, with the same versions. On 17 December 2026, with the same versions: one run that printed the `StructuredOutput` tool call, and `stage2.py no-number phone-number` three times with `null` in the form and three times without it. All documentation pages were read on 16 December 2026
+- Our own runs of [`stage2.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/stage2.py), two runs on 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. The success rule was written before the runs. [`test_checks.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/test_checks.py) was run on 16 December 2026 without a model. On 17 December 2026, with the same versions: one run that printed the `StructuredOutput` tool call, and `stage2.py no-number phone-number` three times with `null` in the form and three times without it. All documentation pages were read on 16 December 2026

@@ -73,7 +73,8 @@ async def agree():
 
 
 def send_or_hold(draft, grade):
-    """A reply goes out unless the case is handed over or the judge found a point that is not answered."""
+    """A reply goes out unless the case is handed over or the judge found a point that is not answered.
+    stage5.route() calls this at run time; judge.py run applies it to a saved run."""
     if draft["hand_over"]:
         return "hold: handed over"
     if draft.get("written_by") == "code":

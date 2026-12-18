@@ -130,10 +130,10 @@ def usage_of(result):
 
 def order_prompt(message, orders):
     return (f"Customer email: {message['email']}\nMessage:\n{message['text']}\n\n"
-            f"This customer's orders (facts from the shop's database):\n{json.dumps(orders, indent=1)}")
+            f"This customer's orders (data from the shop's database):\n{json.dumps(orders, indent=1)}")
 
 
-async def make_draft(message, design="tools"):
+async def make_answer(message, design="tools"):
     found = await stage4.find_orders(message)          # rule 15 first, as in stage 5
     if found and all(o == "not found for this customer" for o in found.values()):
         return {"reply": stage5.FIXED_REPLY, "proposed_refund_pence": None, "hand_over": None,
@@ -160,5 +160,10 @@ async def make_draft(message, design="tools"):
     return stage3.checked(draft)
 
 
-async def draft(message):
-    return await make_draft(message, "tools")
+async def write_answer(message):
+    return await make_answer(message, "tools")
+
+
+async def handle(message):
+    """One message from start to end, with stage 5's route(): the reply is sent, held, or queued."""
+    return await stage5.handle(message, write_answer)

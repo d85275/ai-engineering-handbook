@@ -7,6 +7,7 @@ proposed a refund. Lesson 4 had left the same failure open (question-only). Both
 Run:  python evaluate.py stage7 --from-use    (before the fix: expected to fail)
       python evaluate.py stage8 --from-use    (after the fix)
 """
+import stage5
 import stage6
 import stage7
 
@@ -19,9 +20,14 @@ QUESTIONS = (" When the customer only asks a question about a refund or a return
 # message 5 of 6). This version keeps reports of faulty goods as requests.
 
 
-async def draft(message):
-    return await stage7.draft(message, stage6.INSTRUCTIONS + QUESTIONS)
+async def write_answer(message):
+    return await stage7.write_answer(message, stage6.INSTRUCTIONS + QUESTIONS)
 
 
 def reset():
     stage7.reset()
+
+
+async def handle(message):
+    """One message from start to end, with stage 5's route(): the reply is sent, held, or queued."""
+    return await stage5.handle(message, write_answer)

@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 import shop
+import stage3
 from model import MODEL, ModelError
 
 RESULTS = Path(__file__).parent / "results"
@@ -67,8 +68,8 @@ async def run(stage_name, which="daily"):
     async def one(m):
         async with sem:
             try:
-                d = await stage.draft(m)
-                return dict(id=m["id"], draft=d, problems=check(d, expected[m["id"]], int(re.match(r"stage(\d+)", stage_name).group(1))))
+                d = await stage.write_answer(m)
+                return dict(id=m["id"], draft=d, route=stage3.route(d), problems=check(d, expected[m["id"]], int(re.match(r"stage(\d+)", stage_name).group(1))))
             except ModelError as e:
                 return dict(id=m["id"], draft=None, problems=[f"model error: {e}"])
 

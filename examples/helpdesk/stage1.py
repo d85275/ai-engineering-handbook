@@ -83,7 +83,9 @@ async def main():
     async with ClaudeSDKClient(options=OPTIONS) as client:
         for text in CUSTOMER_MESSAGES:
             print("Customer:", text)
-            await answer_safely(client, text)
+            if not await answer_safely(client, text):
+                print("  The conversation stops here. Start a new session for the next message.")
+                break
             print()
 
 

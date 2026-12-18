@@ -46,9 +46,9 @@ env $(env | grep '^CLAUDE' | cut -d= -f1 | sed 's/^/-u /') python evaluate.py st
 |---|---|---|
 | 1 | `stage1.py` | Ask the model from code; a conversation as a session; token counts |
 | 2 | `stage2.py`, `model.py` | Output in a fixed form; code finds the order and checks the customer |
-| 3 | `stage3.py` | A draft from the shop's own data, which code fetches; a hand-over to a person, with a reason |
+| 3 | `stage3.py` | A reply from the shop's own data, which code fetches. Replies are sent automatically; `route()` sends a fixed reply and puts the case in a colleague's queue on a hand-over or an error. In the example, "sent" and "queued" are printed lines |
 | 4 | `stage4.py`, `evaluate.py`, `langfuse_eval.py` | Tests with the owner's results; the change that the tests asked for |
-| 5 | `stage5.py`, `judge.py` | The owner's reading; a fixed reply written by code (rule 15); a model as judge |
+| 5 | `stage5.py`, `judge.py` | The owner's reading; a fixed reply written by code (rule 15); a model as judge that holds a reply with an unanswered point, at run time |
 | 6 | `stage6.py`, `stage6_all.py`, `scale.py` | An agent with tools; the same task with every record sent by code |
 | 7 | `stage7.py`, `limits.py`, `approve.py`, `test_limits.py` | Limits in code, a hook, approval, the off switch |
 | 8 | `check.py`, `thresholds.json`, `test_checks.py`, `bad_change.py` | Tests before each change; GitHub Actions |
@@ -107,7 +107,7 @@ steps of stage 6 are sent after the run and carry no times of their own, so they
 
 ## What was tested, and when
 
-All runs: 15 December 2026, Claude Haiku 5.5 (`claude-haiku-5-5`) through `claude-agent-sdk` 0.2.194 on a
+On 18 December 2026 the design changed: replies are sent automatically from stage 3 (`route()`). Every stage inherits stage 3's instructions, so the results below for stages 3 to 8 were measured before that change and are rerun lesson by lesson. All runs: 15 December 2026, except the runs for the current text of Lessons 1 to 3 (the time-out test of stage 1, and stages 2 and 3), which are from 17 December 2026 with the same versions. Claude Haiku 5.5 (`claude-haiku-5-5`) through `claude-agent-sdk` 0.2.194 on a
 Claude Code login (the SDK's bundled Claude Code 2.1.347), Python 3.12, Langfuse SDK 5.3.0 on Langfuse Cloud.
 The setting `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` was added to every stage after these runs, so that Claude Code's
 memory notes on a reader's computer cannot change the results. No such notes existed on the test computer, and

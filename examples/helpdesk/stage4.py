@@ -35,10 +35,10 @@ async def find_orders(message):
 async def write(message, orders, instructions=INSTRUCTIONS):
     prompt = (f"Customer email: {message['email']}\n"
               f"Message:\n{message['text']}\n\n"
-              f"Orders (facts from the shop's database):\n{json.dumps(orders, indent=1)}")
-    answer, _ = await ask(instructions, prompt, schema=stage3.DRAFT)
+              f"Orders (data from the shop's database):\n{json.dumps(orders, indent=1)}")
+    answer, _ = await ask(instructions, prompt, schema=stage3.ANSWER)
     return stage3.checked(answer)
 
 
-async def draft(message):
+async def write_answer(message):
     return await write(message, await find_orders(message))

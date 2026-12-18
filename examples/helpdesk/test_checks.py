@@ -49,6 +49,19 @@ def test_form_is_checked_in_code():  # Lesson 2
             pass
 
 
+def test_route_lets_code_decide():  # Lesson 3
+    import stage3
+    sent = stage3.route({"reply": "Hello", "proposed_refund_pence": None, "hand_over": None})
+    assert sent == {"reply": "Hello", "queue": None, "proposal_pence": None}
+    proposal = stage3.route({"reply": "Hello", "proposed_refund_pence": 640, "hand_over": None})
+    assert proposal["reply"].endswith("Proposed refund: £6.40. A colleague checks it before anything is paid.")
+    assert proposal["proposal_pence"] == 640
+    handed = stage3.route({"reply": "We cannot refund this.", "proposed_refund_pence": None, "hand_over": "missing_fact"})
+    assert handed == {"reply": stage3.HANDED_OVER_REPLY, "queue": "missing_fact", "proposal_pence": None}
+    failed = stage3.route(None)
+    assert failed["reply"] == stage3.HANDED_OVER_REPLY and failed["queue"] == "error"
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

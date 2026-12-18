@@ -37,7 +37,7 @@ def run(lf, stage_name):
     number = int(re.match(r"stage(\d+)", stage_name).group(1))
 
     async def task(*, item, **kwargs):
-        return await stage.draft(item.input)
+        return await stage.write_answer(item.input)
 
     def right(*, input, output, expected_output, **kwargs):
         problems = evaluate.check(output, expected_output, number)
@@ -57,7 +57,7 @@ async def traces(lf, stage_name, which):
     stage = importlib.import_module(stage_name)
     messages, _ = evaluate.SETS[which]
     for m in shop.load(messages):
-        draft = await stage.draft(m)
+        draft = await stage.write_answer(m)
         with lf.start_as_current_observation(name=f"{stage_name} {m['id']}", as_type="agent", input=m) as root:
             for number, step in enumerate(draft.get("steps", []), 1):  # numbered: the steps carry no times
                 with lf.start_as_current_observation(name=f"{number}. {step['tool']}", as_type="tool",

@@ -1,5 +1,7 @@
 # Module 2 outline — Building AI features (fresh version)
 
+> **Superseded for Lessons 3 to 8** by `editorial/CURRICULUM.md` and `module-2-replan-automation.md` (approved by the owner on 18 December 2026): the help desk sends its replies automatically from stage 3. This file is kept as the record of the outline approved on 15 December 2026.
+
 Status: written new on 15 December 2026 and revised three times the same day, after the owner's decisions, new runs and two rounds of review (`lesson-structure` and one independent reviewer; both rounds said "not ready"). This version answers the round-2 findings; the reviews have not been run on it. It replaces [module-2-outline.md](module-2-outline.md) if approved; that file stays as the record of the trials. Section 4 lists what changed against the previous outline's contracts.
 
 ## 1. What the reader can do after Module 2

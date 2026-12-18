@@ -1,6 +1,8 @@
 # AI Engineering for Software Engineers
 
-A practical handbook for engineers who use AI agents in everyday software development.
+A practical handbook for software engineers who use AI agents, and who build AI features into their own products.
+
+**Read it online: [d85275.github.io/ai-engineering-handbook](https://d85275.github.io/ai-engineering-handbook/)**
 
 ## Module 1 — Harness engineering
 

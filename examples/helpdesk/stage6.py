@@ -21,10 +21,11 @@ FIXED_REPLY = ("Hello,\n\nThank you for your message. For data protection reason
                "an order with the email address the order was placed with. Please write to us from "
                "that address.\n\nKind regards,\nThe Help Desk")
 
-ANSWER_ALL = (" Before you finish, read the customer's message again. Answer every question and every "
+ANSWER_ALL = ("Before you finish, read the customer's message again. Answer every question and every "
               "complaint in it. If the rules do not let you answer one of them, hand the case over (rule 14).")
 
-INSTRUCTIONS = stage5.INSTRUCTIONS.replace(stage5.RULES, stage5.RULES + "\n" + RULE_15) + ANSWER_ALL
+# Stage 5's instructions end with rules 13 and 14: rule 15 follows them, and then the new sentences.
+INSTRUCTIONS = stage5.REPLY_INSTRUCTIONS + "\n" + RULE_15 + "\n\n" + ANSWER_ALL
 
 
 async def write_answer(message):

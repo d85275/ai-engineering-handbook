@@ -117,8 +117,8 @@ each lesson, so you can skip Langfuse.
 
 The dataset in Langfuse (`helpdesk-daily`) is a copy of `shop/messages.json` and `shop/owner_results.json`.
 When the agreed results change, run `upload` again before the next experiment. If you do not, the experiment
-tests against the old results and still reports a score: our first stage 5 experiment of 18 December 2026
-scored 0.800 against a stale copy, and 0.900 after the upload. An experiment stores two scores, `right` for
+tests against the old results and still reports a score: our first stage 5 experiment, on 18 December 2026 with
+the stage 5 of that day, scored 0.800 against a stale copy, and 0.900 after the upload. An experiment stores two scores, `right` for
 each item and `pass_rate` for the run.
 
 Notes for Langfuse's Python SDK 5.3.0 (pinned in `requirements.txt`): older documentation shows a different
@@ -136,17 +136,18 @@ runs and reports from before that day carry the old numbers.
 | Lessons | What was run | When |
 |---|---|---|
 | 1 to 3 | Stages 1 to 3, for the current text of the lessons | 15 to 18 December 2026; each lesson's Sources gives the date of its runs |
-| 4 and 5 | `evaluate.py` with stage 3 and stage 5, two runs each, on the main test set and on the messages kept apart; stage 5 with one change removed, two runs each; Langfuse experiments: one for stage 3, two for stage 5 (before and after the dataset was uploaded again) | 18 December 2026 (the third set of runs that day; it replaces the two earlier ones) |
+| 4 and 5 | `evaluate.py` with stage 3 and stage 5, two runs each, on the main test set and on the messages kept apart; stage 5 with one change removed, two runs each; Langfuse experiments: one for stage 3, one for stage 5 | Stage 3: 18 December 2026 (the third set of runs that day; it replaces the two earlier ones). Stage 5, the runs with one change removed and the stage 5 experiment: 19 December 2026, after the two new rules moved to the end of the reply's instructions; they replace the stage 5 runs of 18 December |
 | 6 to 9 | Stages 6 to 9, the judge, the limits, `check.py` and the week | 15 December 2026, before the design changed and under the old stage numbers. They are rerun lesson by lesson, and until then no result of these stages is current |
 
-Results of 18 December 2026 for Lessons 4 and 5, with the success rules written before the runs:
+Results of 18 December 2026 (stage 3) and 19 December 2026 (stage 5) for Lessons 4 and 5, with the success
+rules written before the runs:
 
 - Main test set: stage 3 right on 20 and 22 of 30; stage 5 on 27 and 27.
 - Kept apart: stage 3 right on 7 and 8 of 10; stage 5 on 10 and 10.
-- Stage 5 with one change removed, on the main test set: without the first step's new sentence 26 and 27;
-  without the code that sends all of a customer's orders 27 and 27.
-- Langfuse `pass_rate`: 0.800 for stage 3 and 0.900 for stage 5 (after the dataset was uploaded again; see
-  "Langfuse" above).
+- Stage 5 with one change removed, on the main test set: without the first step's new sentence 27 and 27;
+  without the code that sends all of a customer's orders 27 and 27; without rule 14 23 and 24.
+- Langfuse `pass_rate`: 0.800 for stage 3 and 0.900 for stage 5. The experiment against a stale
+  copy was an earlier one, of 18 December (see "Langfuse" above).
 
 All runs: Claude Haiku 5.5 (`claude-haiku-5-5`) through `claude-agent-sdk` 0.2.194 on a Claude Code login (the
 SDK's bundled Claude Code 2.1.347), Python 3.12, Langfuse SDK 5.3.0 on Langfuse Cloud.

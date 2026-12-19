@@ -81,6 +81,20 @@ def test_first_step_is_recorded():  # Lesson 4: the eval keeps what the first st
     assert evaluate.eval_first_step([], {"order_numbers": ["2024"]}) is None
 
 
+def test_rulings_are_chosen_by_number():  # Lesson 5: stage 5 adds rules 13 and 14 to the reply's instructions
+    import shop
+    import stage2
+    import stage3
+    import stage5
+    chosen = shop.rulings(13, 14).splitlines()
+    assert len(chosen) == 2 and chosen[0].startswith("13. ") and chosen[1].startswith("14. ")
+    assert shop.rulings(15).startswith("15. ") and "\n" not in shop.rulings(15)
+    assert shop.rulings() == "" and shop.rulings(99) == ""
+    assert stage5.REPLY_INSTRUCTIONS.startswith(stage3.INSTRUCTIONS)
+    assert stage5.REPLY_INSTRUCTIONS.endswith("More rules from the shop's owner:\n" + shop.rulings(13, 14))
+    assert stage5.FIRST_STEP_INSTRUCTIONS.startswith(stage2.INSTRUCTIONS)
+
+
 if __name__ == "__main__":
     for name, test in list(globals().items()):
         if name.startswith("test_"):

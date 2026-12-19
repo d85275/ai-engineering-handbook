@@ -28,5 +28,6 @@ Select a module to open or close it.
     2. [Output that code can use](building-ai-features/02-output-that-code-can-use.md)
     3. [Answers from your own data](building-ai-features/03-answers-from-your-own-data.md)
     4. [Testing a feature that varies](building-ai-features/04-testing-a-feature-that-varies.md)
+    5. [Showing that a change helped](building-ai-features/05-showing-that-a-change-helped.md)
 
     More lessons follow, one at a time. The module builds a help desk for a made-up online shop, step by step, in a public [example project](https://github.com/d85275/ai-engineering-handbook/tree/main/examples/helpdesk).

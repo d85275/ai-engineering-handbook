@@ -20,3 +20,9 @@ def order_for(order_number, email):
     if order is None or order["email"] != email:
         return None
     return order
+
+
+def rulings(*numbers):
+    """The shop owner's rulings with these numbers, as text: one ruling on each line, like the rules."""
+    lines = (DATA / "owner_rulings.md").read_text().splitlines()
+    return "\n".join(line for line in lines if line.startswith(tuple(f"{n}." for n in numbers)))

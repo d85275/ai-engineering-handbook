@@ -150,7 +150,8 @@ async def eval_run(stage_name, which="daily"):
 
 def eval_compare(a, b):
     A, B = (json.loads(Path(x).read_text()) for x in (a, b))
-    print(f"{'message':20} {A['stage']:>12} {B['stage']:>12}")
+    print(f"before: {A['stage']}, after: {B['stage']}")
+    print(f"{'message':20} {'before':>12} {'after':>12}")
     rb = {r["id"]: r for r in B["rows"]}
     same_wrong = []
     for r in A["rows"]:
@@ -159,11 +160,12 @@ def eval_compare(a, b):
         x, y = not r["problems"], not rb[r["id"]]["problems"]
         if x != y:
             print(f"{r['id']:20} {'right' if x else 'wrong':>12} {'right' if y else 'wrong':>12}")
-        elif not x and r["problems"] != rb[r["id"]]["problems"]:
-            same_wrong.append(r["id"])
+        elif not x:
+            same = r["problems"] == rb[r["id"]]["problems"]
+            same_wrong.append((r["id"], "the same problems" if same else "different problems"))
     print(f"{'total right':20} {A['right']:>12} {B['right']:>12}")
-    for message_id in same_wrong:  # wrong in both runs, but for another reason: the count does not show it
-        print(f"{message_id}: wrong in both, with different problems")
+    for message_id, how in same_wrong:  # wrong in both runs: the score does not show these
+        print(f"{message_id}: wrong in both, with {how}")
 
 
 if __name__ == "__main__":

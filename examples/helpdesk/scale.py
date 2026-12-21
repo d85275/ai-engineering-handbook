@@ -2,19 +2,19 @@
 
 Run:  python scale.py
 For N = 5, 20 and 80 orders, each with a parcel record, the customer asks about one order whose
-answer is in its record. The script compares the agent (stage 7) with sending every record (stage 7 baseline)
-and prints input tokens and time.
+answer is in its record. The script compares the tools design (lesson7.py) with the code design, which sends every record (lesson7_code.py),
+and prints input tokens and time. It is part of the eval: the help desk never calls it.
 """
 import asyncio
 import statistics
 
 import shop
-import stage7
+import lesson7
 
 EMAIL = "kim@example.com"
 
 
-def make_customer(n):
+def eval_make_customer(n):
     """n orders for one customer; order 3001 is the one the customer asks about."""
     orders, records = {}, {}
     for i in range(n):
@@ -28,17 +28,17 @@ def make_customer(n):
     return orders, records
 
 
-async def main():
+async def eval_scale():
     message = {"id": "scale", "email": EMAIL, "text": "My order 3001 never came. Where is it?"}
     print(f"{'orders':>6} {'design':12} {'input tokens':>12} {'seconds':>8}  right")
     for n in (5, 20, 80):
-        orders, records = make_customer(n)
+        orders, records = eval_make_customer(n)
         shop.ORDERS.update(orders)
-        stage7.RECORDS.update(records)
+        lesson7.RECORDS.update(records)
         for design in ("tools", "all-records"):
             rows = []
             for _ in range(2):
-                d = await stage7.make_answer(message, design)
+                d = await lesson7.make_answer(message, design)
                 right = "neighbour" in d["reply"] and d["proposed_refund_pence"] is None
                 rows.append((d["input_tokens"], d["seconds"], right))
             print(f"{n:>6} {design:12} {statistics.median(r[0] for r in rows):>12.0f} "
@@ -46,8 +46,8 @@ async def main():
         for k in orders:
             shop.ORDERS.pop(k)
         for k in records:
-            stage7.RECORDS.pop(k)
+            lesson7.RECORDS.pop(k)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(eval_scale())

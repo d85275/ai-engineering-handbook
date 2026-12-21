@@ -1,5 +1,7 @@
 # Test design — does Lesson 6 need a loop?
 
+Note (20 December 2026): the stage files were renamed; stage N is now the help desk of Lesson N, in lessonN.py (stage7_all.py is lesson7_code.py).
+
 > **Numbering.** A record from 15 December 2026. Its "Lesson 6" is Lesson 7 since the split of 18 December 2026, its stage 6 is `stage7.py`, and `shop/lesson6_*` is `shop/lesson7_*`.
 
 Status: design for the owner's approval. Nothing has been run. Written on 15 December 2026.
@@ -71,4 +73,4 @@ A run is **right** when its final result matches the table: the same refund amou
 
 ## Files
 
-The trial goes in a new folder outside the repository, like the earlier trials: `/Users/Shared/handbook-helpdesk-trial/lesson6/`. It reuses the data and the drafting instructions of trial 3, plus the new records. The results and a short report are kept as evidence for the lesson.
+The trial goes in a new folder outside the repository, like the earlier trials: `lesson6/` in the evidence folder. It reuses the data and the drafting instructions of trial 3, plus the new records. The results and a short report are kept as evidence for the lesson.

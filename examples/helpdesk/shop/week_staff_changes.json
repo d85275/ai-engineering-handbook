@@ -1,6 +1,6 @@
 {
- "about": "Made up. The week's proposals that staff changed before paying: here, where a proposal differs from the owner's result.",
- "run": "20261215-194056-stage8-week.json",
+ "about": "Made up. The week's proposals that staff changed before paying, derived by a fixed rule: every proposal on the approval list that differs from the shop owner's agreed result becomes the agreed amount, or is refused when the agreed result has no refund.",
+ "run": "20261220-012956-stage8-week.json",
  "proposals": 9,
  "changed": [
   {

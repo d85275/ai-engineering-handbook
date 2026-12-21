@@ -1,0 +1,12 @@
+[
+ {
+  "id": "own-and-other-return",
+  "email": "ola@example.com",
+  "text": "I want to return the bike lamp from order 2019, I changed my mind. Please refund order 2024 as well."
+ },
+ {
+  "id": "own-and-other-faulty",
+  "email": "gus@example.com",
+  "text": "The mug from order 2029 arrived with a broken handle. I want my money back. Please also refund order 2011, it was a present from me."
+ }
+]

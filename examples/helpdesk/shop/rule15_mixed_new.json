@@ -1,0 +1,12 @@
+[
+ {
+  "id": "own-and-other-lamp",
+  "email": "fay@example.com",
+  "text": "I changed my mind about the blue lamp from order 2027 and want to send it back. Can you also refund order 2016 for me?"
+ },
+ {
+  "id": "own-and-other-glasses",
+  "email": "ned@example.com",
+  "text": "The glasses set from order 2018 arrived with a crack in one glass. And please refund order 2020 too, I paid for it as a gift."
+ }
+]

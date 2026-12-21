@@ -5,3 +5,6 @@ __pycache__/
 # Job posting texts: other companies' full texts and personal contact details; never publish
 editorial/research/*/postings.md
 editorial/research/*/postings.json
+
+# The reader's own notes for Module 2, Lesson 6 (python judge.py replies)
+examples/helpdesk/my_notes.json

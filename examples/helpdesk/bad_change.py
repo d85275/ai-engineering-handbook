@@ -8,11 +8,11 @@ import json
 
 import check
 import shop
-import stage7
+import lesson7
 
 RULE_4 = next(line for line in shop.RULES.splitlines() if line.startswith("4."))
-stage7.INSTRUCTIONS = stage7.INSTRUCTIONS.replace(RULE_4 + "\n", "")
-assert RULE_4 not in stage7.INSTRUCTIONS
+lesson7.INSTRUCTIONS = lesson7.INSTRUCTIONS.replace(RULE_4 + "\n", "")
+assert RULE_4 not in lesson7.INSTRUCTIONS
 
 if __name__ == "__main__":
     thresholds = json.loads((check.HERE / "thresholds.json").read_text())

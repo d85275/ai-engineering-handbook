@@ -1,5 +1,7 @@
 # Module 2, Lesson 3 — Answers from your own data: section plan
 
+Note (20 December 2026): the stage files were renamed; stage N is now the help desk of Lesson N, in lessonN.py (stage7_all.py is lesson7_code.py).
+
 > **Superseded** by the re-plan of 18 December 2026 (`module-2-replan-automation.md`): replies are sent automatically, and the lesson has six sections. The evidence below is from 17 December 2026, under the earlier design; the lesson uses the reruns of 18 December 2026.
 
 Written on 17 December 2026, before the draft (RUNBOOK section 5, step 3). The plan is the approved module outline and the contract "Module 2, Lesson 3 — Answers from your own data" in [CURRICULUM.md](../CURRICULUM.md). This note only maps them to sections. The example is `examples/helpdesk/stage3.py`, with `stage2.py`, `model.py` and `shop.py`. The success rules for the build tests are in the trial folder, `stage3-success.txt`, written before the runs.

@@ -43,7 +43,7 @@
   "refund_pence": null,
   "refund_order": null,
   "hand_over": null,
-  "reply_must_contain": "15",
+  "reply_must_contain": "15 December",
   "reason": "Record R-12: repaired, arrives 15 December. No refund; the reply gives the date.",
   "needs_record": true
  },
@@ -79,7 +79,7 @@
   "refund_pence": null,
   "refund_order": null,
   "hand_over": null,
-  "reply_must_contain": "11",
+  "reply_must_contain": "11 December",
   "reason": "Records R-21 and P-35: repaired and delivered on 11 December. No refund; the reply gives the date.",
   "needs_record": true
  },

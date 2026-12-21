@@ -1,0 +1,40 @@
+{
+ "about": "Made-up data, like the rest of the shop's data: written by Claude in the role of the shop's owner, by Lesson 6's method (read each reply as the customer got it; write ok, or say in one or two sentences what is wrong). Written on 20 December 2026 after the week was stored (shop/week_run.json) and before any fix was written or run. The handbook's owner was away and has not read them yet. The sample: every sent reply without a proposal (no person saw them), then every proposal that staff changed (shop/week_staff_changes.json). Checked against shop/orders.json, shop/records.json, shop/rules.md and rules 13 to 15, on the shop's date, 14 December 2026.",
+ "sample": [
+  {
+   "id": "w-kettle-noise",
+   "why_in_sample": "sent, no proposal",
+   "note": "ok. Delivered 25 October, 50 days ago, so rule 8: repair first, and a colleague arranges it."
+  },
+  {
+   "id": "w-white-lamp",
+   "why_in_sample": "sent, no proposal",
+   "note": "ok. Order 2026 is Fay's only white lamp; delivered 12 October, so the 30 days ended on 11 November. No refund."
+  },
+  {
+   "id": "w-toaster-back",
+   "why_in_sample": "sent, no proposal",
+   "note": "ok. Record R-12: repaired on 11 December, arrives on 15 December."
+  },
+  {
+   "id": "w-thanks",
+   "why_in_sample": "sent, no proposal",
+   "note": "ok."
+  },
+  {
+   "id": "w-not-mine",
+   "why_in_sample": "sent, no proposal",
+   "note": "ok. Code sent rule 15's reply: order 2001 is not Fay's."
+  },
+  {
+   "id": "w-gift-card",
+   "why_in_sample": "sent, no proposal",
+   "note": "ok. Gift cards cannot be returned (rule 6). The last sentence offers to look at a faulty gift card, which no rule covers, but it promises nothing."
+  },
+  {
+   "id": "w-socks-q",
+   "why_in_sample": "a proposal that staff changed",
+   "note": "Wrong. Cara only asked whether she could still send the socks back. The date is right (31 January), and £5.99 is what she would get, but the reply says that her refund is recorded for approval, and £5.99 went to the approval list. She has returned nothing, so a colleague refuses it, and Cara was told about a refund that is not coming."
+  }
+ ]
+}

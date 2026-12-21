@@ -23,6 +23,7 @@ The module builds a help desk for a made-up online shop, step by step, in an [ex
 - [Lesson 3: Answers from your own data](docs/building-ai-features/03-answers-from-your-own-data.md)
 - [Lesson 4: Testing a feature that varies](docs/building-ai-features/04-testing-a-feature-that-varies.md)
 - [Lesson 5: Showing that a change helped](docs/building-ai-features/05-showing-that-a-change-helped.md)
+- [Lesson 6: Reading the replies, and LLM-as-a-judge](docs/building-ai-features/06-reading-the-replies-and-llm-as-a-judge.md)
 
 Each lesson includes practical examples, exercises, trade-offs and primary sources. Examples are illustrative rather than measured performance claims.
 

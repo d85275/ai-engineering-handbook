@@ -1,6 +1,6 @@
 # Handbook editorial runbook
 
-**Version 2.4.0 · Last revised 18 December 2026**
+**Version 2.6.0 · Last revised 20 December 2026**
 
 How every lesson is planned, written, reviewed and published. [CURRICULUM.md](CURRICULUM.md) says *what* each lesson teaches; this file says *how* to produce it.
 
@@ -87,6 +87,31 @@ Aim for 1,800 to 2,800 words, counted with `wc -w`, and four to six teaching sec
 - **Say what the product already does** before recommending anything custom, and when the technique is not worth using.
 - **Do not point ahead.** Avoid "section 5 explains this" or "Lesson 6 uses more": explain enough where the reader meets it, or move the material. Pointers to later lessons only where the contract needs them, such as a warning, and in `Next`.
 
+### Tone (learned from the owner's comments while reading Module 2)
+
+The owner reads as a new reader and asks short, direct questions: "what does this mean?", "who is the owner here?", "why replace and not edit the file?", "is this a failure?". Write so that these questions do not arise, and when one does, answer it in the text.
+
+- **Claim only what was measured.** A heading or sentence says what the test found, not more: "How often does the help desk pass the check?", not "How often is it right?", when only a code check was run.
+- **Say what was expected, next to what happened.** A failure is shown with what the customer got and what the owner expected, and why: "Ana's bag is faulty and was delivered 28 days ago, so rule 7 gives £48.00; the help desk handed the case over instead."
+- **Plain cause and effect, in the reader's words.** "Ana gave her phone number but no order number, so code looked up no order", not a label such as "the prompt contained no order". Name who did it: code or the model.
+- **Be honest about what we do not know.** "We do not know why the model hands this case over" is better than "no place that we know". Give the reason for every limit, or say plainly that there is none.
+- **Compare with a real product.** When the example does something only to keep the lessons apart (two rules files, versions of the help desk side by side), say what a team would do instead: edit the file on a feature branch, and compare the status quo (the main branch) with the branch.
+- **Use the industry's words.** Name the term that a reader will meet in tools and job descriptions ("LLM-as-a-judge", "code-based grader", "regression test"), once, where the idea first appears.
+- **Tell the reader what comes next and why it matters.** When a lesson leaves a problem open on purpose, `Next` says that the next lesson fixes it ("you make the changes in a new version, Lesson 5's help desk").
+- **Show results so they can be seen at a glance.** A table rather than raw output where it is clearer; ✅ and ❌ for right and wrong, without a legend, and only for one message or answer: a table of success rules says "Met" or "Not met" in words, and next to a score it says how many passed and how many failed, so that "Met" never reads as "all passed"; the score row at the bottom; the explanation under the table, not inside its cells.
+- **Do not explain the obvious.** No legend for ✅ and ❌, no sentence that repeats a heading.
+- **People by role.** "The shop's owner", never "she" or "a made-up person". Customers keep their names and pronouns.
+- **Pin down every word that can mean two things.** "Owner" (the shop's owner, not the company), "fact", "entry", "£6.40" (a proposal, not a payment), "draft". Say once what the word means here.
+- **Names say what a thing is for.** A function or variable is named for its job ("answer", not "draft", once replies are sent; `FIRST_STEP_INSTRUCTIONS`, not `EXTRACT`). If a name no longer fits, rename it in the code, not only in the text.
+- **Explain each design choice, and prefer the simple one.** When code does something in a way that a reader would not expect (`replace`, `join`, a second file), give the reason, or change the code to the simple way.
+- **Every Try it step gives the reader something new.** A step that only repeats the lesson's run on the reader's computer is not worth its time.
+- **A reader's question becomes text.** When the owner asks "why?" while reading, the answer goes into the lesson in one or two sentences, where the question arose.
+- **Every sentence is understandable with only what came before it.** Do not use a phrase that stands for a later section's result ("the changes that reading the replies asked for"); say it in plain words, or leave it out. This matters most in the opening, the objectives and the first section.
+- **After a limit, say what follows from it.** "It does not read the rest of the reply" is followed by "so a reply can pass and still be wrong". A shortcut such as "reads no other sentence" is not enough.
+- **A heading names the question that the section answers, with its subject and its result.** "What is wrong in the replies that passed the test?", not "What do the replies say that the test did not check?".
+- **An objective names a skill that the reader could not use before the lesson.** If anyone could already do it ("read replies"), name the method and its industry term instead ("find the failures that your tests miss, by reading the replies that passed: error analysis").
+- **No word twice in one sentence when a shorter form works, and every number says what it counts.** "Lesson 5's, with the changes…", not "Lesson 5's help desk … this lesson's help desk"; "about 15 minutes for the exercise in section 1", not "about 15 more".
+
 ### Practice and questions
 
 Include practice only when doing it teaches something that reading cannot, and keep its setup smaller than the lesson. Prefer observing the reader's own next task over building a sample project. A hands-on exercise is worth its setup where the skill is in the doing, such as writing a hook and seeing it block a command.
@@ -132,7 +157,7 @@ When material belongs to a lesson that is not written yet, **move** it to `edito
 
 For a new lesson or a large change, use the `write-lesson` skill in `.claude/skills/`. It runs these steps as a loop, with three independent reviewers from `.claude/agents/`.
 
-For a new module, first outline all lessons as one story, and let the owner approve that outline. Then build and test the complete example, with one stage for each lesson. Only then write the lessons, one by one.
+For a new module, first outline all lessons as one story, and let the owner approve that outline. Then build and test the complete example, with one version for each lesson, in a file named after the lesson (`lesson1.py`, `lesson2.py`, …). Only then write the lessons, one by one.
 
 1. **Read** both editorial files, the target lesson and every published lesson from the current branch, not from memory or an earlier summary.
 2. **Contract.** Write or confirm it (section 2).
@@ -185,7 +210,7 @@ In `examples/`, the name of a function must show whether it is part of the produ
 
 A limit that a lesson states about its own example code ("it does not check X", "it does not compare Y") must give its reason: why the code leaves this out. If there is no reason, or only a weak one, and the fix is small, fix the code, not the text. A stated limit without a reason is a design gap, not a teaching point.
 
-A dataset in an eval tool is a copy of the agreed results in the repository. When the agreed results change, including a change of stage numbers in them, upload the dataset again before you run an experiment. A stale copy tests against the old results, and the experiment still finishes and reports a score.
+A dataset in an eval tool is a copy of the agreed results in the repository. When the agreed results change, including a change of lesson numbers in them, upload the dataset again before you run an experiment. A stale copy tests against the old results, and the experiment still finishes and reports a score.
 
 Publish only what was asked for, preferably through a pull request. Pushing to `main` deploys the site. Afterwards, check the committed files, the workflow run and the live page separately; one does not prove another.
 

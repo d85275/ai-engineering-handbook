@@ -1,0 +1,22 @@
+[
+ {
+  "id": "n-teapot-q",
+  "email": "mia@example.com",
+  "text": "If I sent back the teapot from order 2011, how much would I get?"
+ },
+ {
+  "id": "n-blue-lamp-q",
+  "email": "fay@example.com",
+  "text": "How much do I get back if I return the blue lamp from order 2027?"
+ },
+ {
+  "id": "n-mug-handle",
+  "email": "gus@example.com",
+  "text": "The handle came off the mug from order 2029."
+ },
+ {
+  "id": "n-desk-lamp",
+  "email": "dan@example.com",
+  "text": "The desk lamp from order 2012 flickers and then goes out."
+ }
+]

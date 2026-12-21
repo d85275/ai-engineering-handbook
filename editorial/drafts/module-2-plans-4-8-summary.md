@@ -1,5 +1,7 @@
 # Module 2, Lessons 4 to 8: the plans in one place
 
+Note (20 December 2026): the stage files were renamed; stage N is now the help desk of Lesson N, in lessonN.py (stage7_all.py is lesson7_code.py).
+
 ## These notes are newer than the text below (18 December 2026, after the split)
 
 - **Lesson 4 was split, and the lessons after it were renumbered.** Lesson 4 keeps the eval and the measurement of stage 3; the new Lesson 5, "Showing that a change helped", has stage 5 against stage 3, the runs with one change removed, the messages kept apart, and Langfuse datasets and experiments. "Lessons 5 to 8" below are Lessons 6 to 9, and the five plans are now `m2-lesson-4-plan.md` (both halves of the old Lesson 4) and `m2-lesson-6-plan.md` to `m2-lesson-9-plan.md`.

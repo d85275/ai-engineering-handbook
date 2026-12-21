@@ -1,5 +1,7 @@
 # Module 2, Lesson 2 — Output that code can use: section plan
 
+Note (20 December 2026): the stage files were renamed; stage N is now the help desk of Lesson N, in lessonN.py (stage7_all.py is lesson7_code.py).
+
 Written on 16 December 2026, before the draft (RUNBOOK section 5, step 3). The contract is "Module 2, Lesson 2 — Output that code can use" in [CURRICULUM.md](../CURRICULUM.md). The example is `examples/helpdesk/stage2.py` with `model.py` and `shop.py`. The measured output is in the trial log `stage2.log`, with its success rule `stage2-success.txt` (both kept outside the repository).
 
 ## Does the outline still fit the contract?

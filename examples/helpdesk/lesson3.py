@@ -1,14 +1,14 @@
 """Lesson 3: a reply from the shop's own data, which code fetches. Replies go out automatically;
 a case goes to a colleague only when it is handed over, with a reason.
 
-Run:  python stage3.py          (the first 10 test messages)
+Run:  python lesson3.py          (the first 10 test messages)
 """
 import asyncio
 import json
 
 import shop
 from model import ModelError, ask
-from stage2 import read_message
+from lesson2 import read_message
 
 INSTRUCTIONS = f"""You write the reply to a customer of a small online shop. Today is {shop.TODAY}.
 Your reply is sent to the customer without a person reading it. When you hand a case over,
@@ -89,6 +89,8 @@ def show(message_id, answer, routed):
         print(f"--- {message_id}  queued ({routed['queue']}): a colleague answers")
         if answer and answer.get("reply"):
             print("Draft for the colleague:", answer["reply"])
+        if answer and answer.get("hand_over_summary"):  # only an answer that was made from tool calls has one
+            print("Summary for the colleague:", answer["hand_over_summary"])
     else:
         print(f"--- {message_id}  sent to the customer")
         if routed["proposal_pence"] is not None:

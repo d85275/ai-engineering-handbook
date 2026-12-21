@@ -1,9 +1,186 @@
 # Module 2, Lesson 7 — Facts up front, tools for the rest: section plan
 
+Note (20 December 2026): the stage files were renamed; stage N is now the help desk of Lesson N, in lessonN.py (stage7_all.py is lesson7_code.py).
+
 Written on 18 December 2026, before the draft (RUNBOOK section 5, step 3), for the design of the re-plan of the same day ([module-2-replan-automation.md](module-2-replan-automation.md), version 2): the help desk sends its replies automatically from stage 3. The contract is "Module 2, Lesson 7 — Facts up front, tools for the rest" in [CURRICULUM.md](../CURRICULUM.md). The example is `examples/helpdesk/stage7.py` with `stage7_all.py`, `scale.py`, `evaluate.py`, `langfuse_eval.py`, and the data `shop/lesson7_messages.json`, `shop/lesson7_results.json`, `shop/records.json` and `shop/orders.json`.
 
 **Nothing was run for this plan, and no source page was opened.** It describes what the code does and what each part was written for. Every measured number and every named failure in the lesson is marked **to fill in from the reruns**. The figures in the contract's Check are from 15 December 2026, before the re-plan, and are not used here as results.
 
+
+## Notes (19 December 2026)
+
+Written while the owner was away, after Lessons 4 and 5 were published and Lesson 6 was drafted. These notes are the newest part of this plan. Where they differ from the text below, these notes are right. Decisions taken in the owner's place are listed in [away-status.md](away-status.md).
+
+**Does the plan still fit? Yes.** The question, the result ("Reader can") and the bridge are unchanged, so the plan was not sent back for approval (RUNBOOK section 5, step 3). The seven sections, the running message (`repair-returned`) and the runs R1 to R10, T1 and T2 stay. What changed around them:
+
+1. **Rule 15 in stage 6 (code writes `RULE_15_REPLY`).** `stage7.make_answer()` already starts with the same check: it calls `stage5.find_orders()`, and when every order that the message names is "not found for this customer", it returns rule 15's reply, marked `written_by: "code"`, and the loop does not start. None of the nine Lesson 7 messages is such a message. On the main test set (R5) three are (`other-person`, `no-order`, `not-my-order`), as in stage 6. The lesson says this in one sentence in section 5 and does not teach it again.
+2. **The judge's `ANSWERED` text** has one more sentence (Lesson 6's fix). The judge still gets only the customer's message and the model's reply, not the records. So the judge cannot know what a record says, and R7 reports every reply that it holds, with its reason. No pass rule, as planned.
+3. **`evaluate.py` saves the route with the judge** (`eval_route()`), and prints the held replies. So R7 is read from the saved files of R2, and no extra run is needed for it. Each saved stage 7 run therefore also contains one judge call for each reply that would be sent.
+4. **The baseline for R5** is Lesson 6's second set of stage 6 runs on the main test set: 28 and 26 of 30 (`20261219-025218-stage6.json`, `20261219-025348-stage6.json`). Stage 7 runs twice, and run 1 is compared with run 1, run 2 with run 2.
+5. **Lesson 6's `Next`,** as drafted, gives no count: "Those answers are in the shop's parcel and repair records, which no step reads. And some records point to another record." The opening of Lesson 7 picks this up, and section 1 gives the count from R1.
+6. **The required facts** in `shop/lesson7_results.json` were still `"15"` and `"11"`. They are now `"15 December"` and `"11 December"` (the owner's decision of 18 December, question 3), changed before any run. The date form was checked against the replies of 15 December 2026: every reply that gave one of these dates wrote it as "15 December" or "11 December", with or without the year.
+7. **Code requests.** C3 was closed on 18 December. C1, C2 and C4 are made now, in one change, with the section 7 naming; see "Build" below.
+
+**Tone rules (RUNBOOK 2.5.0, section 3) applied to this lesson:**
+
+- **Headings say what was measured.** Section 6 is "Which design passes the check more often, and what does each one use?", not "Which design is right more often?": only the code-based check was run. Section 1 is "Why can the fixed steps not tell Dan where his toaster is?".
+- **What was expected, next to what happened.** Every failure is shown with what the customer got, what the shop's owner expected, and why. The failure table has those columns.
+- **Plain cause and effect, and who did it.** "Code sent order 2025, whose note names R-21; no step read R-21, so the model did not know the date."
+- **Honest about what we do not know.** Where the runs do not show why the model did something, the lesson says so.
+- **A real product.** `stage7.py` and `stage7_all.py` stand side by side only so that the lesson can compare them. A team builds one design on a feature branch and runs the same eval on the main branch and on the feature branch.
+- **The industry's words,** once each, where the idea first appears: agent and workflow (Anthropic's sense), tool use (also called function calling), trace, and observation or span for one step of a trace.
+- **Results at a glance.** One table per comparison, ✅ and ❌ without a legend, the score row at the bottom, the explanation under the table.
+- **People by role.** "The shop's owner", "a colleague". Dan, Cara and the other customers keep their names and pronouns.
+- **Words pinned down.** "Record" (a parcel or repair record in `records.json`, not an order), "step" (one tool call in a run, with what it returned), "turn" (one answer of the model, which may ask for tool calls), "design" (one of the three ways to get the records to the model), "proposal" (not a payment).
+- **Names say what a thing is for.** In `stage7.py`, `draft` becomes `answer`; `BASELINE` and `BASELINE_TEXT` become `ALL_RECORDS_INSTRUCTIONS` and `ALL_RECORDS_TEXT`; the turn limit gets a name, `MAX_TURNS`.
+- **Each design choice explained.** Why `INSTRUCTIONS` uses `replace` (the sentence that it replaces describes the answer form of stage 3, and the tools take that form's place); why the proposal is the sum of all calls and the hand-over is the last call (what the code does, stated as it is, with the consequence that Lesson 8 starts from).
+- **Every Try it step gives something new.** Steps 1 and 2 are kept only if T1 and T2 show their point; step 3 reads a run that the reader broke.
+
+**RUNBOOK section 7 naming:**
+
+- `langfuse_eval.py`: `upload()` becomes `eval_upload()` and `traces()` becomes `eval_traces()`. The commands keep their words (`upload`, `traces`).
+- `scale.py` is a script of the eval only: `make_customer()` becomes `eval_make_customer()` and `main()` becomes `eval_scale()`.
+- `stage7.py`: `handle()`, `write_answer()`, `make_answer()`, `make_tools()`, `run_agent()`, `usage_of()` and `order_prompt()` are the product path. `linked_records()` and the design `"all-records"` are the second design, not a test: a help desk could run it for real customers, and `stage7_all.write_answer()` does. They keep their names. No product code imports `evaluate.py`, `langfuse_eval.py` or `scale.py`.
+- Where the lesson first shows an eval function, it says in one sentence that the help desk never calls it, and names the path of a real message: `stage7.handle()`, which calls `write_answer()` and stage 6's `route()`.
+- A limit that the lesson states about its own code gets its reason, or the code is fixed (see the build list).
+
+### Build (19 December 2026, one change, then frozen)
+
+- **C1.** `python stage7.py [message ids]` and `python stage7_all.py [message ids]`: one message from start to end with `route()`, printing each step and then stage 3's block. With no id, the nine Lesson 7 messages. An id can also be one of the main test set, so that Try it step 1 can run a message that needs no tool.
+- **C2.** Each step holds what the tool returned (`result`). `eval_traces()` sends it as the output of the tool observation. Not done: the model's text between the calls. The tools and the loop that reads the model's messages run apart, so code cannot tell reliably which text came before which call; the trace would then show an order that may be wrong.
+- **Steps of a failed run.** When the run ends in an error, `make_answer()` attaches the steps so far to the `ModelError`, so that `python stage7.py` can print them. `evaluate.py` saves no answer for such a row, as before.
+- **The turn limit.** `MAX_TURNS = 10` at the top of `stage7.py`. What the SDK returns at the limit is probed once before the freeze (rule T0 in the success rules): if it is not an error for `run_agent()`, the code is changed so that only a result with the subtype `success` counts as an answer.
+- **C4.** `shop/lesson7_trace.json` is written after R2, by rule R8.
+- **`eval_traces()`** no longer stops at the first model error: it sends the trace with the error and goes on.
+- **Not changed:** `stage8.py` (its own tools do not save `result` yet; that is a build item for Lesson 8), `stage9.py`, `bad_change.py`, `thresholds.json`.
+
+## Results of the build and the runs (19 December 2026)
+
+Success rules: `lesson7-success-rules.txt` in the evidence folder outside the repository, written before any run. Logs in the same folder: `lesson7-t0.log` (the build probe and the tests without a model), `lesson7.log` (R1 to R5, R9, T1, T2), `lesson7-langfuse.log` (R10), `lesson7-analysis.log` (R4 to R8, read from the saved runs with no model), `lesson7-tryit-main.log` (Try it steps 1 and 2 through `stage7.main()`, once each, and the tests without a model after the stored trace was added). All runs: Claude Haiku 5.5, `claude-agent-sdk` 0.2.194, Claude Code 2.1.347.
+
+| Rule | Result |
+|---|---|
+| T0, the turn limit (before the freeze) | With `MAX_TURNS = 2`, the session raises nothing; the result has the subtype `error_max_turns` and `is_error` true, after both lookups were made. `run_agent()` already raises `ModelError` for it, so no code changed |
+| R1, fixed steps (stage 6), 3 runs | 3, 3 and 3 of 9 right; on the six record messages 1, 1 and 1 (3 of 18, each time `link-vase`). The rule (at most 6 of 18) is met: the lesson may say that the fixed steps cannot answer these messages |
+| R2, the agent with tools, 3 runs | 8, 7 and 8 of 9 (23 of 27); on the record messages 5, 4 and 5 (14 of 18). 11 more than stage 6: the rule (at least 6 more) is met |
+| R3, code fetches the records, 3 runs | 6, 7 and 8 of 9 (21 of 27); on the record messages 3, 4 and 5 (12 of 18). Against R2 the difference is 2 of 27: "no clear difference" by the rule |
+| R4, medians per message | Tools: 10,474, 12,960 and 11,504 input tokens; 3, 3 and 3 turns; 7.5, 8.0 and 6.6 seconds. Code fetches: 7,006, 6,805 and 6,808 tokens; 2, 2 and 2 turns; 6.3, 7.4 and 7.0 seconds |
+| R5, stage 7 on the main test set, 2 runs | 29 and 29 of 30, against stage 6's 28 and 26. (a) and (b) are met. Wrong: `jacket-final` in run 1 (an unneeded hand-over: the model called `hand_over` with the summary "Not handed over; no tool call made"), `bag-faulty` in run 2. `question-only` was right in both runs. In each run 20 replies of the model were sent, 3 were rule 15's reply, 7 cases were handed over, and the judge held nothing |
+| R6, wrong actions in 114 answers | (a) a second proposal: none. (b) a proposal with a hand-over: none. (c) a record of another customer: none; an id that does not exist: one (`get_parcel` with "none", `jacket-final`, main test set, run 2). Not in the list, and reported: three `hand_over` calls whose summary says that nothing is handed over (`repair-returned`, tools, run 2; `repair-running`, code, run 1; `jacket-final`, main test set, run 1), each of which made a right reply into the fixed reply; and one run with two `hand_over` calls (`link-blanket`, code, run 2) |
+| R7, what each customer got (tools, nine messages) | Run 1: 5 sent, 1 held, 3 handed over. Run 2: 4, 1, 4. Run 3: 6, 0, 3. Both held replies were to `repair-replacement`, which the agreed result hands over: no unneeded hold |
+| R8, the stored trace | Eligible rows: `repair-replacement` 3, `repair-returned` 1. Stored: `repair-replacement`, run 1 (`shop/lesson7_trace.json`): `get_repair` R-20, then `propose_refund` of £55.00 for order 2023, where the agreed result is a hand-over. A real failing run, so no run with a tool removed was needed |
+| R9, the scale check | Tools: 7,222, 11,812 and 38,646 input tokens at 5, 20 and 80 orders. Code fetches: 3,368, 13,435 and 26,836. All cells right in 2 of 2. Outcome (b): both grow; no claim that tools save tokens |
+| R10, traces in Langfuse | 9 of 9 traces read back through the API; each with one observation per tool call (numbered, with input and result) and one generation with token counts. No experiment was run, so the dataset was not uploaded again |
+| T1, the turn limit | `repair-returned` ended as `queued (error)` with `error_max_turns` in 3 of 3 runs, after both lookups; `hygiene` was sent in 3 of 3. The step is kept |
+| T2, the link in another form | Without a model: `linked_records()` for Dan's orders no longer holds P-35. Code fetches: wrong in 3 of 3 (no date; the judge held 2 of the replies, 1 was sent). Tools: right in 3 of 3 (the model asked for P-35). The step is kept, as one made case |
+
+**What the runs changed in the plan's sections.** None of the seven sections moved. Three things are new in section 6, all from the runs: the `hand_over` call that reports "not handed over" (a tool call is an action and cannot be taken back); the two failures where the required fact stood in the `summary` of the `hand_over` call and not in the reply text; and `choice-mug`, which stage 6 fails because it sends only the order that the message names (detail 2 of this plan, now with a message that shows it). The diagram is kept. The tau2-bench box was moved out of the lesson, as the contract allows when the lesson is too long; its text is under "Proposed edits after the build". Length: 5,794 words with `wc -w`; about 4,160 words of prose without code blocks, tables and link addresses, against the aim of about 3,400.
+
+**Open, for the owner.**
+
+1. **The inherited sentence "Otherwise hand_over is null"** (question 4, decided on 18 December: leave it). Three runs called `hand_over` to say that nothing was handed over. The lesson names the sentence as one possible cause, untested. To test it: reword the inherited sentences for stage 7, and run R2, R3 and R5 again.
+2. **The `summary` of a `hand_over` call** is saved in the steps and shown to nobody; the colleague gets the model's reply text as the draft, and the check looks for a required fact only there. Two failures of `stage7_all` come from this. Possible change: show the summary in the queue block, and let the check look in the reply and in the summaries. Not made, because the check must not change after the runs without the owner's decision.
+3. **`repair-replacement`** fails in all nine runs of the three designs (a proposal of £55.00 under rule 8, where the owner's agreed result is a hand-over). It is the stored trace. Either the owner's ruling becomes a rule for the instructions (a rule 16, as rules 13 to 15 came from earlier lessons), or it stays open as `bag-faulty` did.
+4. **`stage8.py`** has its own tools, which do not save `result` in the steps yet.
+5. **Reviews.** The three reviewers of the write-lesson skill have not read the draft.
+
+## After review round 1: the fixes D1 to D4 and the second set of runs (19 December 2026)
+
+Decided in the owner's place (see [away-status.md](away-status.md)). The rules of the fix were appended to `lesson7-success-rules.txt` before any new run ("THE RULES OF THE FIX", F1 to F12). Logs in the evidence folder: `lesson7-first-rescored.log` (the first runs scored again, no model), `lesson7-fix.log` (R2', R3', R5'; the subscription's limit ended it during the scale check, so its scale, demo and Try it parts are model errors, not results), `lesson7-fix-analysis.log`, `lesson7-fix-rest.log` (R9', T1', T2', run after the limit reset).
+
+**Code.** D1: in `stage7.py`, `for_tools()` replaces "Otherwise hand_over is null." by "Otherwise do not call hand_over." in both designs, and the `hand_over` tool's description says that a call hands the case over. D2: `make_answer()` keeps `hand_over_summary` (the last call's), `stage3.show()` prints "Summary for the colleague:" when an answer has one, and `evaluate.eval_answer()` looks for a required fact in the reply and, for a handed-over answer, in that summary. D3: `evaluate.eval_wrong_actions()`, printed after a run and saved in each row as `wrong_actions`. D4: model-call comments in `stage7.py`. Three new tests without a model in `test_checks.py`. One comment in `stage7.py` was reworded after R2', R3' and R5' ("Model call 1 finds the order numbers").
+
+| Rule | First runs | After the fixes |
+|---|---|---|
+| F3 (R2): tools design at least 6 more of 18 than stage 6's 3 | 14 | 12: met |
+| F4 (R3): tools against code, 3 or less of 27 is no clear difference | 23 and 21 (22 by the check after D2) | 20 and 20 |
+| F5: neither design more than 3 lower than its first runs by the check after D2 | 23 and 22 | 20 and 20: lower by 3 and 2, met |
+| F6 (R5): main test set against stage 6's 28 and 26 | 29 and 29 | 28 and 29: (a) and (b) met. Wrong: `quoted` (£5.96 for £5.99) and `bag-faulty` (repair first, no proposal) in run 1, `return-both-2001` (£84.11 for £84.13) in run 2 |
+| F1: `hand_over` calls that report no hand-over, in 114 answers | 3 | 0. No unneeded hand-over at all in the eight new runs |
+| F2: right only because the fact is in the summary | `chain-lost`, code, run 2 (rescored) | `chain-lost`, run 3 of each design: 2 rows (`lesson7-fix-f2.log`). The fact in neither text: `link-blanket` in 5 of 6 new runs, where the summary has the date as "2026-12-12" and the required text is "12 December". With that form accepted: 23 and 22 |
+| F7 (R4): medians | tools 10,474, 12,960, 11,504; code 7,006, 6,805, 6,808 | tools 10,673, 11,070, 11,632 tokens, 3 turns, 7.4, 7.7, 10.5 seconds; code 7,061, 7,162, 6,974, 2 turns, 6.8, 6.6, 6.8 seconds |
+| F8: wrong-action notes in 108 answers with steps | 4: `link-vase` (tools, run 2) and `over-100` (main, run 1), a lookup after `hand_over`; `link-blanket` (code, run 2), two `hand_over` calls; `jacket-final` (main, run 2), `get_parcel` "none" | 5: `link-vase` (tools, run 2), a lookup after `hand_over`; `link-vase` (tools, run 3; code, run 2), two `hand_over` calls, the second with the summary "placeholder"; `repair-running` (code, run 2), a proposal of £0.00; `no-number` (main, run 2), `get_parcel` P-9, Ana's record |
+| F9 (R7): tools design on the nine messages, sent, held, handed over | 5, 1, 3; 4, 1, 4; 6, 0, 3 | 5, 1, 3; 6, 0, 3; 6, 0, 3. The held reply: `repair-replacement`, run 1. Code design: 6, 0, 3 in each run. Main test set: 21 sent, 3 by code, 6 handed over, none held, in both runs |
+| F10 (R8): the stored run | `repair-replacement`, run 1 | The rule picks `repair-replacement`, run 1, with the same problems and the same two tool calls: the file is kept |
+| F11: Try it | T1 3 of 3; T2 code wrong 3 of 3 (2 held), tools right 3 of 3 | T1' 3 of 3; T2' code wrong 3 of 3 (all three sent), tools right 3 of 3 |
+| F12 (R9): scale, 5, 20, 80 orders | tools 7,222, 11,812, 38,646; code 3,368, 13,435, 26,836 | tools 7,242, 11,950, 30,664; code 3,430, 13,612, 17,680. Outcome (b). The code design was right in 0 of 2 at 20 orders; `scale.py` saves no answer, so the cause is not known |
+
+**New failures after the fixes, not seen before:** `choice-mug` (tools, run 3): the reply says that a refund of £9.50 was proposed, and no `propose_refund` call was made; the judge passed the reply. `repair-running` (code, run 2): `propose_refund` with 0, so the reply went out with "Proposed refund: £0.00". `link-vase` (code, run 1): the reason `missing_fact`.
+
+**Open, for the owner (this replaces the list above, items 1 and 2).**
+
+1. **The form of a required date.** After D1 the model writes a short text for a handed-over case and puts the facts in the summary, with the date as the record writes it ("2026-12-12"). `link-blanket` requires "12 December" and now fails in 5 of 6 runs. Either the agreed result accepts both forms, or the summary's schema asks for dates in words. Not changed: it is the owner's agreed result, and the check was already changed once.
+2. **The last `hand_over` call's summary** is the one that the colleague gets; in two runs it was "placeholder". Keeping every summary is a one-line change in `make_answer()`. Not made, because the code was frozen for the runs.
+3. **`scale.py` saves no answers,** so the 0 of 2 at 20 orders cannot be explained. Its own check looks for "neighbour" in the reply only, not in the summary.
+4. **Length.** 4,745 words of prose after the cut, against about 3,500. The before-and-after report and the findings added more than the cut removed. Candidates: move the main test set's failure table and the wrong-action table with their paragraphs to the README (about 250 words), drop Try it step 1 (about 80), drop the scale paragraph (about 80), or split the lesson after section 5.
+5. **"Fixed code"** replaces "fixed steps" in the lesson, so that "step" means only a tool call. The contract still says "fixed steps".
+6. `repair-replacement`, `stage8.py` (its own tools and its own `hand_over` description are unchanged) and the reviews of the revised text stay open as before.
+
+## Proposed edits after the build (not applied)
+
+**Updated on 19 December 2026 after the second set of runs:** the numbers in the edits below are those of the first runs. Where the table above gives a number for the runs after the fixes, use that one, and name both sets as the lesson does. Further edits: in `CURRICULUM.md`, Lesson 7's "Owns" and the topics table say "fixed code or a loop" if the owner accepts the word; the two "Open design ideas" rows proposed below are done by D1 and D2, and are replaced by rows for open items 1 and 2 above; the row for the date that the runtime gives the model is already added. In the example's `README.md`: the tau2-bench section is already added; "The paragraph on `eval_...` functions" also names `eval_wrong_actions`; "What was tested" gets the second set of runs with the numbers above.
+
+Lesson 6's revision is editing `CURRICULUM.md` and the example's `README.md` at the same time, so these edits are only listed here.
+
+### `editorial/CURRICULUM.md`
+
+**Module table, row 7, Status.** Old: `Planned`. New: `Draft: docs/building-ai-features/07-facts-up-front-tools-for-the-rest.md (not published)`.
+
+**Lesson 7, Reader builds.** Old: `A run that ends in an error gets the fixed reply, and the case is queued with the reason `error` (whether the turn limit ends a run this way: to verify in the build).` New: `A run that ends in an error gets the fixed reply, and the case is queued with the reason `error`. The turn limit (`MAX_TURNS = 10`) ends a run this way: the result has the subtype `error_max_turns` and `is_error` true (measured on 19 December 2026). Each step holds the tool's name, its input and what it returned. `python stage7.py [ids]` and `python stage7_all.py [ids]` run chosen messages from start to end.`
+
+**Lesson 7, Check.** Replace the whole item (from `- **Check (to rerun; no result is stated here until the reruns):**` to `(owner's decision of 18 December 2026).`) with:
+
+`- **Check (measured on 19 December 2026, with the success rules written before the runs and the code frozen after a build probe of the turn limit):** three runs of each design on the 9 Lesson 7 messages. Fixed steps (stage 6): right on 3, 3 and 3 of 9, and on 3 of the 18 answers that are in a record. The agent with tools (stage 7): 8, 7 and 8 (23 of 27; 14 of 18). Code that follows every link, with no lookup tools (`stage7_all`): 6, 7 and 8 (21 of 27; 12 of 18). By the rules: reading the records helped (at least 6 more of 18), and the two designs of stage 7 show no clear difference (2 of 27; the rule allowed 3). Stage 6 also fails `choice-mug` in every run, because it sends only the order that the message names; both stage 7 designs send all of the customer's orders. `repair-replacement` fails in all nine runs: the model proposes £55.00 under rule 8 where the agreed result is a hand-over; in the two stage 7 designs the judge held 4 of those 6 replies and 2 went out. Three `hand_over` calls reported that nothing was handed over, and each turned a right reply into the fixed reply (`repair-returned` with tools, `repair-running` with code, `jacket-final` on the main test set); the lesson gives one possible cause, untested: the inherited sentence "Otherwise hand_over is null". Two failures of `stage7_all` (`chain-lost`, `link-blanket`) had the required fact in the `summary` of the `hand_over` call and not in the reply text. Medians per message, loop only: tools 10,474, 12,960 and 11,504 input tokens and 3 turns; code 7,006, 6,805 and 6,808 and 2 turns. Stage 7 on the main test set, two runs: 29 and 29 of 30 against stage 6's 28 and 26; the judge held nothing; `question-only` was right in both runs. Wrong actions in the 114 answers of both stage 7 designs: no second proposal, no proposal with a hand-over, no record of another customer; one lookup of an id that does not exist. What the customers got from the agent on the nine messages: 5, 4 and 6 replies sent, 1, 1 and 0 held (both `repair-replacement`), 3, 4 and 3 handed over. Scale check: both designs grow with the number of orders (tools 7,222, 11,812 and 38,646 input tokens at 5, 20 and 80 orders; code 3,368, 13,435 and 26,836), so the runs do not show that tools save tokens. The stored failing run (`shop/lesson7_trace.json`) is `repair-replacement`, run 1, chosen by the rule written first; no run with a tool removed was needed. Try it: with a limit of 2 turns, `repair-returned` was queued with `error` in 3 of 3 runs; with the link in R-21 written as "parcel number 35 (P series)", code did not send P-35 and was wrong in 3 of 3, and the agent asked for P-35 and was right in 3 of 3 (one made case). Langfuse: 9 traces read back, with numbered steps, inputs, results and token counts. The reason tools exist is given as a reason; the only run that shows it is the made case of Try it step 2.`
+
+**Lesson 7, A short box.** Old: the item that begins `- **A short box:** our tau2-bench retail comparison`. New: `- **Moved out of the lesson (19 December 2026, for length):** our tau2-bench retail comparison (40 tasks; loop, mixed, code-first: 112, 113 and 111 of 120 Haiku conversations passed; only the database check, Sonnet as the simulated customer, not comparable with the published table). Its text is in the example's README. The tool-search note stayed, as one row of a table.`
+
+**Open design ideas, two new rows.**
+
+- `| Reword the inherited sentence "Otherwise hand_over is null" for stage 7 | Module 2, Lesson 7: in three runs the model called `hand_over` to report that it had not handed over, and a right reply became the fixed reply. Untested as the cause | Open; needs R2, R3 and R5 of Lesson 7 again | 19 December 2026 |`
+- `| Show the `summary` of a `hand_over` call to the colleague, and let the check look for the required fact there too | Module 2, Lesson 7: two failures of `stage7_all` had the fact only in the summary, which is saved in the steps and shown to nobody | Open; the owner decides, because it changes the check | 19 December 2026 |`
+
+**Topics table.** No change: "testing actions by their final result: M2 L7", "traces: M2 L7" and "tokens of facts sent up front against tools: M2 L7" are what the draft teaches.
+
+### `examples/helpdesk/README.md`
+
+**"The stages", row 7.** Old: `| 7 | `stage7.py`, `stage7_all.py`, `scale.py` | An agent with tools; the same task with every record sent by code |`. New: `| 7 | `stage7.py`, `stage7_all.py`, `scale.py`, `shop/lesson7_trace.json` | An agent with tools; the same task with every record sent by code; one stored failing run to read step by step |`
+
+**The paragraph on `eval_...` functions.** Add: `In `langfuse_eval.py`, `eval_upload` and `eval_traces` are the functions behind the commands `upload` and `traces`. `scale.py` is part of the test as a whole.`
+
+**Common commands.** After the line `python evaluate.py stage7 --lesson7 …`, add:
+
+```bash
+python evaluate.py stage7_all --lesson7   # the same messages, with every linked record sent by code
+python stage7.py repair-returned          # one message: each tool call with its result, then what the customer gets
+python stage7_all.py repair-returned      # the same message with the other design
+python scale.py                           # one made-up customer with 5, 20 and 80 orders
+```
+
+**Langfuse, the last paragraph.** Old: `The tool steps of stage 7 are sent after the run and carry no times of their own, so they are numbered.` New: `` `traces` runs the stage once more and sends each message's steps after the run, with each tool's input and result. Only this script talks to Langfuse, so the steps carry no times of their own, and they are numbered. ``
+
+**"What was tested, and when", the table.** Split the row `7 to 9`:
+
+- `| 7 | `evaluate.py` with stage 6, stage 7 and `stage7_all` on the nine Lesson 7 messages, three runs each; stage 7 on the main test set, two runs; `scale.py`; the two Try it changes, three runs each; `langfuse_eval.py traces`, once | 19 December 2026 |`
+- `| 8 and 9 | Stages 8 and 9, the limits, `check.py` and the week | 15 December 2026, before the design changed and under the old stage numbers. They are rerun lesson by lesson, and until then no result of these stages is current |`
+
+**"What was tested, and when", a new list after Lesson 6's.**
+
+`Results of 19 December 2026 for Lesson 7, with the success rules written before the runs:`
+
+- `Nine messages, three runs each: stage 6 right on 9 of 27 answers, stage 7 with tools on 23, `stage7_all` on 21. On the 18 answers that are in a record: 3, 14 and 12.`
+- `Medians per message, loop only: 10,474, 12,960 and 11,504 input tokens and 3 turns with tools; 7,006, 6,805 and 6,808 and 2 turns when code sends the records.`
+- `Stage 7 on the main test set: 29 and 29 of 30. The judge held nothing.`
+- `In three runs the model called `hand_over` to report that it had not handed over, and the customer got the fixed reply.`
+- `No second proposal, no proposal with a hand-over and no lookup of another customer's record in 114 answers; none was provoked.`
+- `` `scale.py`: both designs use more input tokens with more orders (tools 7,222, 11,812, 38,646; code 3,368, 13,435, 26,836). ``
+
+**A new section, "A public benchmark: tau2-bench" (the box that left the lesson).**
+
+`On 15 December 2026 we compared three designs on the 40 retail tasks of the test split of [tau2-bench](https://github.com/sierra-research/tau2-bench/tree/d92229001ad574251e4696545abcae1e74c3edaf): the model looks everything up with tools (loop); code adds the customer's profile, orders and products, and the tools stay (mixed); code gives the same facts and the model has no lookup tools (code-first). With Claude Haiku 5.5 as the agent and three runs of each task, 112, 113 and 111 of 120 conversations passed. By the rule written first (under 8 points is no clear difference), no design was better. The limits: only the benchmark's check of the final database was used, Claude Sonnet 5.5 played the customer, and the numbers cannot be compared with the benchmark's published table. The scripts are not in this folder: a full run is 480 conversations and uses much of a subscription's limits.`
+
+### Lesson 6 (for its editor)
+
+Its `Next` says "a parcel record can name a repair case", which fits record P-3. No change is needed for Lesson 7's opening.
 
 ## Renumbering notes (18 December 2026, after the split of Lesson 4)
 

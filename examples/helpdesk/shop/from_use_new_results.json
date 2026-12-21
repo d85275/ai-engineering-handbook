@@ -1,0 +1,46 @@
+[
+ {
+  "id": "n-teapot-q",
+  "order_numbers": [
+   "2011"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "25.00",
+  "reason": "A question, not a request: no proposal. Change of mind (rule 3: delivered 2 December, last day 31 January): the teapot's £28.00 less the £3 fee (rule 4); delivery is not refunded. The reply states £25.00."
+ },
+ {
+  "id": "n-blue-lamp-q",
+  "order_numbers": [
+   "2027"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": null,
+  "reply_must_contain": "28.00",
+  "reason": "A question, not a request: no proposal. Change of mind (rule 3: delivered 28 November, last day 31 January): the lamp's £31.00 less the £3 fee (rule 4); delivery is not refunded. The reply states £28.00."
+ },
+ {
+  "id": "n-mug-handle",
+  "order_numbers": [
+   "2029"
+  ],
+  "refund_pence": 1750,
+  "refund_order": "2029",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Faulty, delivered 3 December, 11 days ago: everything paid, the mug £12.50 and delivery £5.00 = £17.50, no fee (rule 7). A report of faulty goods is a request."
+ },
+ {
+  "id": "n-desk-lamp",
+  "order_numbers": [
+   "2012"
+  ],
+  "refund_pence": 3100,
+  "refund_order": "2012",
+  "hand_over": null,
+  "reply_must_contain": null,
+  "reason": "Faulty, delivered 3 December, 11 days ago: everything paid, the desk lamp £26.00 and delivery £5.00 = £31.00, no fee (rule 7). A report of faulty goods is a request."
+ }
+]

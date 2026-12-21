@@ -1,8 +1,8 @@
 """Lesson 2: turn a customer's message into data that code can use.
 
-Run:  python stage2.py                         (four messages)
-      python stage2.py all                     (all 30 test messages)
-      python stage2.py no-number phone-number  (the messages with these ids)
+Run:  python lesson2.py                         (four messages)
+      python lesson2.py all                     (all 30 test messages)
+      python lesson2.py no-number phone-number  (the messages with these ids)
 """
 import asyncio
 import sys

@@ -1,7 +1,7 @@
 """Lesson 1: ask a model from your own code, then continue the conversation.
 
-Run:  python stage1.py           (two messages in one conversation)
-      python stage1.py --fail    (two calls that fail on purpose: an unknown model, and a time limit too short)
+Run:  python lesson1.py           (two messages in one conversation)
+      python lesson1.py --fail    (two calls that fail on purpose: an unknown model, and a time limit too short)
 Needs Claude Code installed and logged in (see README.md).
 """
 import asyncio

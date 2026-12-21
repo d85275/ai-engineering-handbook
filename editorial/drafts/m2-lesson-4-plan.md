@@ -1,5 +1,7 @@
 # Module 2, Lesson 4 — Testing a feature that varies: section plan
 
+Note (20 December 2026): the stage files were renamed; stage N is now the help desk of Lesson N, in lessonN.py (stage7_all.py is lesson7_code.py).
+
 ## These notes are newer than the text below (18 December 2026, after the split)
 
 - **The lesson was split.** The owner decided on 18 December 2026 to split this unpublished lesson in two. Lesson 4, "Testing a feature that varies", keeps sections 1 to 4 of this plan: why ordinary tests do not work, who decides the right result, what code checks in an answer and what each failure costs the customer, and how often stage 3 is right and where it fails. It builds the eval (`evaluate.py`), not a stage. The new Lesson 5, "Showing that a change helped", takes sections 5 and 6: stage 5 against stage 3, which change helped, the messages kept apart, and datasets and experiments in Langfuse. It builds stage 5 (`stage5.py`). Module 2 has nine lessons; the old Lessons 5 to 8 are Lessons 6 to 9, and their plans are `m2-lesson-6-plan.md` to `m2-lesson-9-plan.md`.

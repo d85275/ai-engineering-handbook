@@ -1,5 +1,7 @@
 # Module 2, Lesson 1 — Calling a model: section plan
 
+Note (20 December 2026): the stage files were renamed; stage N is now the help desk of Lesson N, in lessonN.py (stage7_all.py is lesson7_code.py).
+
 Written on 15 December 2026, before the draft (RUNBOOK section 5, step 3; `write-lesson` step 1). The contract is "Module 2, Lesson 1 — Calling a model" in [CURRICULUM.md](../CURRICULUM.md). The example is `examples/helpdesk/stage1.py`; its real output is in the trial log `stage1-failures.log` (kept outside the repository).
 
 ## Does the outline still fit the contract?

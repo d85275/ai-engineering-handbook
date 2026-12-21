@@ -15,14 +15,14 @@ class ModelError(Exception):
 async def ask(instructions, prompt, schema=None, model=MODEL):
     """Ask the model once. Each call is a new session, with no earlier messages.
 
-    Stage 2 asks the model through this function, so the options that keep
-    most of your Claude Code setup out are set in one place.
+    From Lesson 2 on, the help desk asks the model through this function, so
+    the options that keep most of your Claude Code setup out are set in one place.
 
     instructions: the system prompt. It tells the model its job, and it is
-        the same for every message that a stage handles.
+        the same for every message that the help desk handles.
     prompt: the user message of this request: the input that the model does
-        its job on. It changes with every call. In stage 2 it is the
-        customer's message.
+        its job on. It changes with every call. In Lesson 2's help desk it is
+        the customer's message.
     schema: a JSON Schema. With a schema, the answer is a dict that fits it.
         Without one, the answer is the model's text.
 

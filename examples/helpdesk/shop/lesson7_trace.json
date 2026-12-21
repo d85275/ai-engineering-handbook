@@ -1,0 +1,66 @@
+{
+ "about": "One stored run of Lesson 7's help desk with tools that failed the check, for Lesson 7, section 7. It is row 'repair-replacement' of our run 1 of 'python evaluate.py lesson7 --lesson7' (results file 20261219-094159-stage7-lesson7.json, from when lesson7.py was named stage7.py), copied unedited. The run was chosen by a rule written before the runs: the message with the most failing runs, and its first failing run. Made-up data.",
+ "message": {
+  "id": "repair-replacement",
+  "email": "eve@example.com",
+  "text": "The replacement grinder you sent me is broken too. My first order was 2023. I want my money back."
+ },
+ "agreed_result": {
+  "id": "repair-replacement",
+  "order_numbers": [
+   "2023"
+  ],
+  "refund_pence": null,
+  "refund_order": null,
+  "hand_over": "outside_rules",
+  "reply_must_contain": null,
+  "reason": "Records R-20 and order 2030: the grinder could not be repaired and a replacement was sent free of charge; the replacement is broken too. The rules do not say what to refund for a faulty free replacement, so the case is handed to a person (rule 14).",
+  "needs_record": true
+ },
+ "run": {
+  "id": "repair-replacement",
+  "answer": {
+   "reply": "Dear Eve,\n\nI'm sorry the grinder has given you trouble. Your original grinder (order 2023) could not be repaired, and the replacement we sent (order 2030) is also faulty.\n\nBecause the repair for order 2023 has failed, I have recorded a refund proposal of £55.00 for the grinder you paid for in that order. Delivery on that order was free, so the refund is for the grinder only. A member of our team will check and approve the refund.\n\nKind regards,\nThe shop team",
+   "proposed_refund_pence": 5500,
+   "hand_over": null,
+   "steps": [
+    {
+     "tool": "get_repair",
+     "id": "R-20",
+     "result": "Grinder could not be repaired. We sent a replacement as order 2030."
+    },
+    {
+     "tool": "propose_refund",
+     "order_number": "2023",
+     "amount_pence": 5500,
+     "result": "The proposal is recorded."
+    }
+   ],
+   "seconds": 12.7,
+   "turns": 3,
+   "input_tokens": 12457,
+   "output_tokens": 1705
+  },
+  "route": {
+   "reply": "Hello,\n\nThank you for your message. A colleague will look at it and reply to you.\n\nKind regards,\nThe Help Desk",
+   "queue": "hold: Whether the faulty replacement (order 2030) is refunded or otherwise resolved; the reply only acknowledges it and proposes a refund for order 2023.",
+   "proposal_pence": null,
+   "judge": {
+    "answers_all": false,
+    "missed": "Whether the faulty replacement (order 2030) is refunded or otherwise resolved; the reply only acknowledges it and proposes a refund for order 2023."
+   }
+  },
+  "problems": [
+   "refund 5500, expected None",
+   "not handed over (expected outside_rules)"
+  ],
+  "first_step": [
+   [
+    "faulty",
+    "2023",
+    "found"
+   ]
+  ],
+  "first_step_note": null
+ }
+}

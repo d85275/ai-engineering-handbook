@@ -1,6 +1,6 @@
-"""Lesson 5: the change that the tests asked for. Compare it with stage3 using evaluate.py.
+"""Lesson 5: the change that the tests asked for. Compare it with lesson3.py using evaluate.py.
 
-The help desk makes two model calls for each message. Stage 5 changes the instructions of both,
+The help desk makes two model calls for each message. This lesson's help desk changes the instructions of both,
 and the code between them (the letters are the ones that Lesson 5 uses):
 A. The first step's instructions say where an order number can appear ("the lamp from 2002").
 B, C, D. The reply's instructions get the shop owner's rulings 13 (two sentences: B and C) and 14 (D),
@@ -8,28 +8,28 @@ B, C, D. The reply's instructions get the shop owner's rulings 13 (two sentences
 E. If the first step finds no order number, code sends all of this customer's orders,
    so that rule 13 can be applied.
 
-Run:  python stage5.py          (the first 10 test messages, each with its route, as in stage 3)
+Run:  python lesson5.py          (the first 10 test messages, each with its route, as in lesson3.py)
 """
 import json
 
 import shop
-import stage2
-import stage3
+import lesson2
+import lesson3
 from model import ask
 
-# The help desk makes two model calls for each message. Stage 5 takes the instructions of each call
-# from the earlier stage, and adds new text at the end.
+# The help desk makes two model calls for each message. This lesson's help desk takes the instructions
+# of each call from the earlier lessons, and adds new text at the end.
 
 # Model call 1, the first step (Lesson 2): list each request in the message, with its kind
 # (return, faulty, question or other) and its order number. Code then fetches those orders.
 # Change A: Lesson 2's instructions, and one new sentence about where the number can stand.
-FIRST_STEP_INSTRUCTIONS = (stage2.INSTRUCTIONS +
+FIRST_STEP_INSTRUCTIONS = (lesson2.INSTRUCTIONS +
                            " The number can come after the goods: in \"the lamp from 2002\" or "
                            "\"the plates from 2010\", the order number is 2002 or 2010, not a year.")
 
 # Model call 2 (Lesson 3): write the reply to the customer from the message and the orders.
-# Changes B, C and D: stage 3's instructions, and the owner's rulings 13 and 14 (Lesson 4).
-REPLY_INSTRUCTIONS = (stage3.INSTRUCTIONS +
+# Changes B, C and D: Lesson 3's instructions, and the owner's rulings 13 and 14 (Lesson 4).
+REPLY_INSTRUCTIONS = (lesson3.INSTRUCTIONS +
                       "\n\nMore rules from the shop's owner:\n" + shop.rulings(13, 14))
 # shop.rulings(13, 14) returns these two lines from shop/owner_rulings.md:
 # 13. If a customer names goods but gives no order number, and exactly one of their orders has those
@@ -43,8 +43,8 @@ REPLY_INSTRUCTIONS = (stage3.INSTRUCTIONS +
 
 async def find_orders(message):
     """The orders that this message is about, as data for the model."""
-    data, _ = await ask(FIRST_STEP_INSTRUCTIONS, message["text"], schema=stage2.REQUESTS)
-    found = stage2.check_requests(data, message["email"])  # Lesson 2's check, as in stage 3
+    data, _ = await ask(FIRST_STEP_INSTRUCTIONS, message["text"], schema=lesson2.REQUESTS)
+    found = lesson2.check_requests(data, message["email"])  # Lesson 2's check, as in Lesson 3
     numbers = {number for _, number, _ in found if number}
     orders = {n: shop.order_for(n, message["email"]) or "not found for this customer" for n in numbers}
     if not numbers:  # no order number was found: send all of this customer's orders (change E)
@@ -56,8 +56,8 @@ async def write(message, orders, instructions=REPLY_INSTRUCTIONS):
     prompt = (f"Customer email: {message['email']}\n"
               f"Message:\n{message['text']}\n\n"
               f"Orders (data from the shop's database):\n{json.dumps(orders, indent=1)}")
-    answer, _ = await ask(instructions, prompt, schema=stage3.ANSWER)
-    return stage3.checked(answer)
+    answer, _ = await ask(instructions, prompt, schema=lesson3.ANSWER)
+    return lesson3.checked(answer)
 
 
 async def write_answer(message):
@@ -68,9 +68,9 @@ async def main():
     for m in shop.load("messages.json")[:10]:
         try:
             d = await write_answer(m)
-        except stage3.ModelError:
+        except lesson3.ModelError:
             d = None
-        stage3.show(m["id"], d, stage3.route(d))
+        lesson3.show(m["id"], d, lesson3.route(d))
 
 
 if __name__ == "__main__":

@@ -9,7 +9,8 @@ Run:  python evaluate.py lesson3                 (the 30 daily messages, Lesson 
       python evaluate.py lesson8 --attacks       (the attack messages of Lesson 8)
       python evaluate.py lesson9 --from-use-new  (Lesson 9: four new messages, to test the fix)
       python evaluate.py compare A.json B.json   (two saved runs side by side)
-Each run is saved in results/ as a JSON file.
+Each run is saved in results/ as a JSON file. After a run of Lesson 6's help desk or a later one, the judge
+scores the saved replies that the model wrote (judge.eval_judge_run()), and its scores are saved next to the run.
 """
 import asyncio
 import contextvars
@@ -147,22 +148,24 @@ def eval_final_state(expected):
 
 
 async def eval_route(number, message, answer):
-    """What the customer got: Lesson 3's route(), from Lesson 6 on the judge as well, and from Lesson 8 on
-    Lesson 8's route(), which also withdraws the proposals of a case that goes to the queue."""
+    """What the customer got: Lesson 3's route(), from Lesson 6 on Lesson 6's, which is Lesson 3's unchanged, and from
+    Lesson 8 on Lesson 8's route(), which also withdraws the proposals of a case that goes to the queue.
+    No route calls the judge."""
     if number >= 8:
         import lesson8
         return await lesson8.route(message, answer)
     if number >= 6:
         import lesson6
-        return await lesson6.route(message, answer)
+        return lesson6.route(answer)
     return lesson3.route(answer)
 
 
-def eval_holds(rows, expected):
-    """The replies that the judge held, from the saved routes: (all of them, those whose agreed result
-    expects a hand-over). A held reply for any other message is an unneeded hold."""
-    held = [r["id"] for r in rows if str(r["route"]["queue"]).startswith("hold: ")]
-    return held, [i for i in held if expected[i]["hand_over"]]
+def eval_flags(judged, expected):
+    """The replies that the judge flagged for a person to read, from the scores that judge.eval_judge_run()
+    made for a saved run: (all of them, those whose agreed result expects a hand-over). A reply with no score
+    is not a flag, and is not here."""
+    flagged = [j["id"] for j in judged if j["flagged"]]
+    return flagged, [i for i in flagged if expected[i]["hand_over"]]
 
 
 async def eval_run(lesson_name, which="daily"):
@@ -213,14 +216,7 @@ async def eval_run(lesson_name, which="daily"):
     queued = sum(1 for r in rows if r["route"]["queue"])
     print(f"{lesson_name}: {right} of {len(rows)} right. "
           f"Hand-overs missed: {missed}. Unneeded hand-overs: {extra}. "
-          f"Sent: {len(rows) - queued}. Queued or held: {queued}.")
-    if number >= 6:  # a help desk with a judge: how many replies it held, and how many of those the agreed result wanted with a person
-        held, wanted = eval_holds(rows, expected)
-        print(f"Held by the judge: {len(held)}. Of those, the agreed result expects a hand-over: {len(wanted)}. "
-              f"Unneeded holds: {len(held) - len(wanted)}.")
-        for r in rows:
-            if r["id"] in held:
-                print(f"  {r['id']:20} {r['route']['queue']}")
+          f"Sent: {len(rows) - queued}. Queued: {queued}.")
     print()
     for r in rows:
         if r["problems"]:
@@ -238,9 +234,18 @@ async def eval_run(lesson_name, which="daily"):
             print(f"  {r['id']:20} {'; '.join(r['wrong_actions'])}{'' if r['problems'] else ' (answer right)'}")
     RESULTS.mkdir(exist_ok=True)
     name = RESULTS / f"{time.strftime('%Y%m%d-%H%M%S')}-{lesson_name}{'' if which == 'daily' else '-' + which}.json"
+    # The key "stage" is the help desk's lesson name, such as lesson6; eval_compare() and the saved runs use it.
     saved = dict(stage=lesson_name, model=MODEL, right=right, total=len(rows), rows=rows)
     name.write_text(json.dumps(saved, indent=1, ensure_ascii=False))
     print(f"\nSaved: {name.name}")
+    if number >= 6:  # every message is answered and the run is saved: now the judge scores the saved replies
+        import judge
+        print()
+        judged = await judge.eval_judge_run(name)
+        flagged, wanted = eval_flags(judged, expected)
+        if flagged:
+            print(f"Of the flagged replies, the agreed result expects a hand-over for {len(wanted)}.")
+        return {**saved, "judged": judged}  # for check.py; the scores are saved next to the run, not in it
     return saved
 
 

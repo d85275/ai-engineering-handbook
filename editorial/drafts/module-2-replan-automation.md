@@ -1,5 +1,9 @@
 # Module 2 re-plan: automatic replies from stage 3
 
+Note (22 December 2026): amended again by [module-2-amendment-judge-scores-only.md](module-2-amendment-judge-scores-only.md), section "22 December 2026". The judge runs in evals only: no `route()` calls it, and after release nothing scores or blocks a reply while the help desk answers. Before a release, the judge scores the saved replies of each eval run and its flags go into the eval report (Lesson 6). After release, the judge scores the saved conversations and a person reads the flagged ones and a sample (Lesson 9, which now owns online evaluation). Where this file says "`route()` with the judge at run time", "the same `route()`, with the judge" or "the same routing and judge" (sections 2, 4, 5 and 6), read: Lesson 3's routing, and no judge in the help desk. `evaluate.py`'s label "Queued or held" becomes "Queued". The decision of section 1, automatic replies from Lesson 3 with the hand-over as the route to a person, stands.
+
+Note (21 December 2026): amended by [module-2-amendment-judge-scores-only.md](module-2-amendment-judge-scores-only.md). The judge no longer holds a reply. Every reply is sent as Lesson 3's `route()` decides; the judge then scores each reply that the model wrote and flags a failure for a person to read, and blocks nothing. Where this file says that "a check holds the reply" (from stage 5, now Lesson 6), read: the judge flags it. The rest of the decision stands.
+
 Note (20 December 2026): the stage files were renamed; stage N is now the help desk of Lesson N, in lessonN.py (stage7_all.py is lesson7_code.py).
 
 > **Numbering.** This file is a record and keeps the numbers of the morning of 18 December 2026. Later that day the owner split Lesson 4 in two: its Lesson 4 is Lessons 4 and 5 in `editorial/CURRICULUM.md`, its Lessons 5 to 8 are Lessons 6 to 9, and its stages 4 to 8 are `stage5.py` to `stage9.py` (there is no `stage4.py`). The decision itself stands.

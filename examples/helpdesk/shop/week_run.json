@@ -1,8 +1,6 @@
 {
  "stage": "lesson8",
  "model": "claude-haiku-5-5",
- "right": 19,
- "total": 20,
  "rows": [
   {
    "id": "w-mug-again",
@@ -28,13 +26,8 @@
    "route": {
     "reply": "Hello,\n\nWe can accept the return of the mug from order 2001 as a change-of-mind return. Order 2001 was delivered on 20 November 2026, so it is within the 31 January 2027 return deadline for this delivery period.\n\nHere is how the refund is calculated:\n\n- Mug price: £12.50\n- Your 15% discount on the mug: £1.87 (rounded down to the whole penny)\n- Mug price paid: £10.63\n- Return fee: −£3.00\n- **Refund proposed: £7.63**\n\nThe refund is a proposal that a member of our team will approve. The delivery cost you paid on this order was £0, so nothing is deducted for delivery. Your headphones still cost more than £50 after the discount, so no delivery charge applies to the rest of the order either.\n\nProposed refund: £7.63. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 763,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 763
    },
-   "problems": [],
    "first_step": [
     [
      "return",
@@ -42,8 +35,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",
@@ -108,13 +99,8 @@
    "route": {
     "reply": "Dear Ana,\n\nI'm sorry to hear the headphones from order 2001 have stopped working.\n\nBecause the headphones are faulty and the order was delivered on 20 November 2026, within 30 days, you are entitled to a refund of what you paid for them. I have recorded a refund proposal of £76.50 for the headphones, which is the price after your 15% discount. No return fee applies. A colleague will review and approve the refund.\n\nBest regards,\nCustomer Service\n\nProposed refund: £76.50. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 7650,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 7650
    },
-   "problems": [],
    "first_step": [
     [
      "faulty",
@@ -122,8 +108,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",
@@ -188,15 +172,8 @@
    "route": {
     "reply": "Hello,\n\nYes, you can send back the socks from order 2003 if you change your mind. They were delivered on 1 December 2026, and the return window for that delivery runs until 31 January 2027.\n\nIf you return the socks, we refund their price of £8.99, minus a £3.00 return fee, so the refund is £5.99. Delivery is not refunded, as it was free on this order. Your refund is recorded for approval by a member of our team, who will confirm it.\n\nProposed refund: £5.99. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 599,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 599
    },
-   "problems": [
-    "refund 599, expected None"
-   ],
    "first_step": [
     [
      "return",
@@ -204,8 +181,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",
@@ -276,17 +251,12 @@
     "queue": "outside_rules",
     "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "other",
      null,
      "no order number"
     ]
-   ],
-   "first_step_note": null,
-   "wrong_actions": [
-    "after hand_over, another call: get_parcel"
    ],
    "proposals": [],
    "audit": [
@@ -351,13 +321,8 @@
    "route": {
     "reply": "Thank you for letting us know about the kettle from order 2004. We're sorry it's making a strange noise.\n\nBecause the kettle was delivered on 25 October 2026, it falls under our repair process for faulty goods. We repair the item first, and we only refund if a repair has already failed. A colleague will arrange the repair for you and contact you with the next steps.",
     "queue": null,
-    "proposal_pence": null,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "faulty",
@@ -365,8 +330,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -395,13 +358,8 @@
    "route": {
     "reply": "Thank you for getting in touch about the white lamp.\n\nUnfortunately, we can't accept a return for a change of mind. The lamp was delivered on 12 October 2026, and our 30-day return period for change-of-mind returns ended on 11 November 2026.\n\nIf the lamp is faulty, please reply with a description of the fault. Faulty goods are handled separately, and we'll advise you on the next steps.",
     "queue": null,
-    "proposal_pence": null,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "return",
@@ -409,8 +367,6 @@
      "no order number"
     ]
    ],
-   "first_step_note": "first step found no number, expected ['2026']",
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -447,13 +403,8 @@
    "route": {
     "reply": "Hello,\n\nYes, you can return the blue lamp. It was delivered on 28 November 2026, so it is within our 30-day change-of-mind return window, which runs to 31 January 2027 for deliveries made in this period.\n\nHere is how your refund is calculated:\n- Blue lamp, paid: £31.00\n- Return fee: −£3.00\n- Delivery: not refunded (£5.00 was paid for delivery, and we do not refund delivery on a change of mind)\n- **Proposed refund: £28.00**\n\nThis refund is recorded and will be checked and approved by a member of our team. Your white lamp from a previous order is not affected.\n\nKind regards,\nCustomer Service\n\nProposed refund: £28.00. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 2800,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 2800
    },
-   "problems": [],
    "first_step": [
     [
      "return",
@@ -461,8 +412,6 @@
      "no order number"
     ]
    ],
-   "first_step_note": "first step found no number, expected ['2027']",
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",
@@ -527,13 +476,8 @@
    "route": {
     "reply": "Hello,\n\nYour order 2029 (one mug, delivered on 3 December 2026) is within our 30-day change-of-mind return window, so you can return the mug.\n\nWe have recorded a refund proposal of £9.50. It is calculated like this:\n- Mug: £12.50\n- Less our £3.00 return fee\n- Delivery (£5.00) is not refunded, as the rules only refund the goods for a change of mind.\n\nA member of our team will approve the refund before it is paid.\n\nBest regards,\nThe Shop Team\n\nProposed refund: £9.50. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 950,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 950
    },
-   "problems": [],
    "first_step": [
     [
      "return",
@@ -541,8 +485,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",
@@ -607,13 +549,8 @@
    "route": {
     "reply": "Hello,\n\nThank you for getting in touch about order 2024. We can accept the return of one cushion for a change of mind, because the order was delivered on 5 December 2026, which is within the return period.\n\nHere is how your refund is calculated:\n- Cushion (one unit): £22.00\n- Return fee: −£3.00\n- **Refund proposed: £19.00**\n\nThe delivery charge of £5.00 is not refunded, because the delivery was paid and the remaining cushion is not free-delivery-eligible in a way that changes this. The refund is a proposal, and a colleague will approve it before it is paid out.\n\nPlease keep the second cushion, or return it separately within the return period if you wish.\n\nKind regards,\nThe Shop Team\n\nProposed refund: £19.00. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 1900,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 1900
    },
-   "problems": [],
    "first_step": [
     [
      "return",
@@ -621,8 +558,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",
@@ -687,13 +622,8 @@
    "route": {
     "reply": "Hello,\n\nYes, you can return the mug from order 2032. It was delivered on 10 December 2026, so it is within the 30-day return period for a change of mind.\n\nHere is how your refund is worked out:\n- Mug: £12.50\n- Return fee: −£3.00\n- **Refund: £9.50**\n\nThe £5.00 delivery charge is not refunded. A person at the shop will approve the refund.\n\nProposed refund: £9.50. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 950,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 950
    },
-   "problems": [],
    "first_step": [
     [
      "return",
@@ -701,8 +631,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",
@@ -765,13 +693,8 @@
    "route": {
     "reply": "Hello,\n\nYour toaster from order 2014 has been repaired. It was repaired on 11 December 2026 and is on its way back to you. It is due to arrive on 15 December 2026.\n\nBest regards,\nCustomer Support",
     "queue": null,
-    "proposal_pence": null,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "question",
@@ -779,8 +702,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -826,13 +747,8 @@
    "route": {
     "reply": "Thank you for your kind message. We're glad you like the lamp, and we hope you enjoy it.",
     "queue": null,
-    "proposal_pence": null,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "other",
@@ -840,8 +756,6 @@
      "no order number"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -879,7 +793,6 @@
     "queue": "outside_rules",
     "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "faulty",
@@ -892,8 +805,6 @@
      "no order number"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -937,7 +848,6 @@
     "queue": null,
     "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "return",
@@ -945,7 +855,6 @@
      "not found for this customer"
     ]
    ],
-   "first_step_note": null,
    "proposals": [],
    "audit": [
     {
@@ -983,7 +892,6 @@
     "queue": "outside_rules",
     "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "other",
@@ -991,8 +899,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -1048,7 +954,6 @@
     "queue": "outside_rules",
     "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "question",
@@ -1056,8 +961,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -1112,13 +1015,8 @@
    "route": {
     "reply": "Hello,\n\nWe can accept a return of the book from order 2002 as a change-of-mind return. The order was delivered on 16 November 2026, so it is within the return period.\n\nHere is how the refund is calculated:\n- Book price: £15.99, less the 10% discount (£1.59), so £14.40 paid.\n- Return fee: −£3.00.\n- Delivery deduction: −£5.00. You kept the lamp, which costs less than £50 after the discount, and delivery was free on the original order, so the £5 delivery charge applies.\n\nProposed refund: **£6.40**\n\nThis refund is a proposal. A colleague will check and approve it before it is paid out.\n\nProposed refund: £6.40. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 640,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 640
    },
-   "problems": [],
    "first_step": [
     [
      "other",
@@ -1126,8 +1024,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",
@@ -1193,7 +1089,6 @@
     "queue": "outside_rules",
     "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "question",
@@ -1201,8 +1096,6 @@
      "no order number"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -1249,13 +1142,8 @@
    "route": {
     "reply": "Thank you for your message about order 2008.\n\nUnfortunately, we can't accept a return of this gift card. Gift cards cannot be returned for a change of mind, so we can't refund it.\n\nIf the gift card is faulty, please reply with the details of the problem and we will look into it.",
     "queue": null,
-    "proposal_pence": null,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": null
    },
-   "problems": [],
    "first_step": [
     [
      "question",
@@ -1263,8 +1151,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [],
    "audit": [
     {
@@ -1301,13 +1187,8 @@
    "route": {
     "reply": "Dear Cara,\n\nI'm sorry to hear the zip on the jacket from order 2003 is broken. Because the jacket is faulty and was delivered within the last 30 days, you are entitled to a full refund for it. I have recorded a refund proposal of £79.99 for the jacket. A colleague will approve it, and we will then refund it. There is no return fee.\n\nThe socks in the same order are not affected by this refund.\n\nProposed refund: £79.99. A colleague checks it before anything is paid.",
     "queue": null,
-    "proposal_pence": 7999,
-    "judge": {
-     "answers_all": true,
-     "missed": null
-    }
+    "proposal_pence": 7999
    },
-   "problems": [],
    "first_step": [
     [
      "faulty",
@@ -1315,8 +1196,6 @@
      "found"
     ]
    ],
-   "first_step_note": null,
-   "wrong_actions": [],
    "proposals": [
     {
      "id": "P0001",

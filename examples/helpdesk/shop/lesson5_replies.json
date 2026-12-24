@@ -1,5 +1,5 @@
 {
- "about": "The 24 replies that Lesson 5's help desk sent in its first run on the main test set (Lesson 5, 19 December 2026): every row of the run file whose route has no queue, in file order. The other 6 cases went to a colleague's queue with the fixed reply. 'reply' is the model's text, which the judge reads; 'reply_as_sent' is what the customer got, with code's approval line when a refund is proposed. Stored here because results/ is not part of the repository. Lesson 6 reads these replies. At the time of the run the file lesson5.py was named stage5.py.",
+ "about": "The 24 replies that Lesson 5's help desk sent in its first run on the main test set (Lesson 5, 19 December 2026): every row of the run file whose route has no queue, in file order. The other 6 cases went to a colleague's queue with the fixed reply. 'reply' is the model's text, which the judge reads; 'reply_as_sent' is what the customer got, with code's approval line when a refund is proposed. Stored here because results/ is not part of the repository. Lesson 6 reads these replies. The README of this folder explains the name of the run file in 'source'.",
  "source": "results/20261219-000440-stage5.json",
  "stage": "lesson5",
  "model": "claude-haiku-5-5",

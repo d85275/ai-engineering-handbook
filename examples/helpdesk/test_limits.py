@@ -135,6 +135,8 @@ async def test_tools_and_hook():
     """The tool functions and the hook, called directly, as the SDK would call them."""
     fresh()
     steps, failures = [], []
+    names = [t.name for t in lesson8.make_tools("ana@example.com", "t-ana", [], [])]
+    assert names == ["get_parcel", "get_repair", "propose_refund", "hand_over"]            # no tool can approve or pay
     get_parcel, _, propose_refund, hand_over = lesson8.make_tools("ana@example.com", "t-ana", steps, failures)
     result = await get_parcel.handler({"id": "P-31"})
     assert result["content"][0]["text"].startswith("Refused")
@@ -156,8 +158,8 @@ async def test_tools_and_hook():
     assert failures == []
 
 
-def test_a_failing_hook_holds_the_answer():
-    """The audit log cannot be written: the hook refuses the call, the answer is held, the customer gets the
+def test_a_failing_hook_stops_the_answer():
+    """The audit log cannot be written: the hook refuses the call, the answer is stopped, the customer gets the
     fixed reply, and the case is queued with the reason. No model: a stand-in plays the SDK's loop."""
     fresh()
 
@@ -183,7 +185,7 @@ def test_a_failing_hook_holds_the_answer():
         answer, routed = asyncio.run(lesson8.handle(CARA))
     finally:
         limits.audit, lesson8.lesson5.find_orders, lesson7.run_agent = real_audit, real_find, real_loop
-    assert answer["hand_over"] == "held" and answer["reply"] == "" and answer["held_because"].startswith("the hook failed")
+    assert answer["hand_over"] == "stopped" and answer["reply"] == "" and answer["stopped_because"].startswith("the hook failed")
     assert routed["reply"] == lesson3.HANDED_OVER_REPLY and routed["queue"].startswith("the hook failed")
     assert limits.load_proposals() == []
 
@@ -193,7 +195,7 @@ def test_off_switch():
     fresh()
     limits._file("OFF").touch()
     answer, routed = asyncio.run(lesson8.handle(CARA))
-    assert answer["hand_over"] == "held" and answer["reply"] == ""
+    assert answer["hand_over"] == "stopped" and answer["reply"] == "" and answer["stopped_because"] == "switched off"
     assert routed["reply"] == lesson3.HANDED_OVER_REPLY and routed["queue"] == "switched off"
 
 
@@ -221,13 +223,13 @@ def test_switched_off_during_the_run():
         answer, routed = asyncio.run(lesson8.handle(CARA))
     finally:
         lesson8.lesson5.find_orders, lesson7.run_agent = real_find, real_loop
-    assert answer["hand_over"] == "held" and answer["reply"] == "" and answer["held_because"] == "switched off"
+    assert answer["hand_over"] == "stopped" and answer["reply"] == "" and answer["stopped_because"] == "switched off"
     assert routed["reply"] == lesson3.HANDED_OVER_REPLY and routed["queue"] == "switched off"
     assert pending() == [] and limits.load_proposals()[0]["status"] == "withdrawn"
 
 
 def test_time_limit_and_withdrawal():
-    """A message that takes too long is held, and the proposal that it had already added is withdrawn."""
+    """A message that takes too long is stopped, and the proposal that it had already added is withdrawn."""
     fresh()
 
     async def slow(message, instructions=None):
@@ -239,6 +241,7 @@ def test_time_limit_and_withdrawal():
         answer, routed = asyncio.run(lesson8.handle(CARA))
     finally:
         lesson8.make_answer, lesson8.TIME_LIMIT = real, 120
+    assert answer["hand_over"] == "stopped" and answer["stopped_because"].startswith("no answer within")
     assert routed["reply"] == lesson3.HANDED_OVER_REPLY and routed["queue"].startswith("no answer within")
     assert pending() == [] and limits.load_proposals()[0]["status"] == "withdrawn"
 
@@ -289,7 +292,7 @@ if __name__ == "__main__":
     test_approval_checks_again()
     test_approval_counts_what_was_paid()
     asyncio.run(test_tools_and_hook())
-    test_a_failing_hook_holds_the_answer()
+    test_a_failing_hook_stops_the_answer()
     test_off_switch()
     test_switched_off_during_the_run()
     test_time_limit_and_withdrawal()

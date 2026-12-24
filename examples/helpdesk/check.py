@@ -1,5 +1,6 @@
-"""Lesson 9: run every test before a change goes out. Fails below the thresholds in thresholds.json, or when
-the judge holds more replies without need than the limits there allow.
+"""Lesson 9: run every test before a change goes out. Fails below the thresholds in thresholds.json.
+For each set it also prints the replies that the judge flagged, for a person to read before the release, and
+apart from them the replies with no score, which the judge did not check. Neither fails the check.
 
 Run:  python check.py            (the tests that need no model, then the help desk on four message sets)
       python check.py --no-model (only the tests that need no model: what GitHub Actions runs)
@@ -25,24 +26,14 @@ def no_model_tests():
     return ok
 
 
-def eval_unneeded_holds(saved, which):
-    """From the saved routes: the replies that the judge held although the agreed result expects no hand-over.
-    Each one is a customer who got the fixed reply and waits for a colleague, for a case the help desk had answered."""
-    import evaluate
-    import shop
-    expected = {r["id"]: r for r in shop.load(evaluate.SETS[which][1])}
-    held, wanted = evaluate.eval_holds(saved["rows"], expected)
-    return [i for i in held if i not in wanted]
-
-
 def eval_set_result(saved, which, thresholds):
-    """One set's line in the report: the score against its threshold, and the unneeded holds against their limit
-    (no limit: the holds are counted, and do not decide)."""
-    holds = eval_unneeded_holds(saved, which)
-    limit = thresholds["unneeded_holds"][which]
+    """One set's result in the report: the score against its threshold, which alone decides; the ids of the
+    replies that the judge flagged (a false score), for a person to read; and the ids of the replies with no
+    score, which nothing has checked. A flag costs a person's reading of a test reply, so it fails nothing."""
+    import judge
+    flagged, no_score = judge.eval_flagged(saved.get("judged", []))
     return {"right": saved["right"], "total": saved["total"], "threshold": thresholds[which],
-            "unneeded_holds": holds, "hold_limit": limit,
-            "passed": saved["right"] >= thresholds[which] and (limit is None or len(holds) <= limit)}
+            "flagged": flagged, "no_score": no_score, "passed": saved["right"] >= thresholds[which]}
 
 
 async def model_tests(thresholds):
@@ -55,9 +46,9 @@ async def model_tests(thresholds):
 
 def eval_show(sets):
     for name, s in sets.items():
-        limit = "no limit" if s["hold_limit"] is None else f"limit {s['hold_limit']}"
-        print(f"{name:8} {s['right']:>2} of {s['total']}  (threshold {s['threshold']})  "
-              f"unneeded holds {len(s['unneeded_holds'])} ({limit})  {'ok' if s['passed'] else 'FAILED'}")
+        print(f"{name:8} {s['right']:>2} of {s['total']}  (threshold {s['threshold']})  {'ok' if s['passed'] else 'FAILED'}")
+        print(f"         flagged by the judge, to read before the release: {', '.join(s['flagged']) or 'none'}")
+        print(f"         not checked by the judge (no score): {', '.join(s['no_score']) or 'none'}")
 
 
 if __name__ == "__main__":

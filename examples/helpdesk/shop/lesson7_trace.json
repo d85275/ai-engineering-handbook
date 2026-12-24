@@ -1,5 +1,5 @@
 {
- "about": "One stored run of Lesson 7's help desk with tools that failed the check, for Lesson 7, section 7. It is row 'repair-replacement' of our run 1 of 'python evaluate.py lesson7 --lesson7' (results file 20261219-094159-stage7-lesson7.json, from when lesson7.py was named stage7.py), copied unedited. The run was chosen by a rule written before the runs: the message with the most failing runs, and its first failing run. Made-up data.",
+ "about": "One stored run of Lesson 7's help desk with tools that failed the check, for Lesson 7, section 7. It is row 'repair-replacement' of our run 1 of 'python evaluate.py lesson7 --lesson7' (results file 20261219-094159-stage7-lesson7.json, from when lesson7.py was named stage7.py), copied as saved, except its route, which is what the current route() returns for the same answer. The run was chosen by a rule written before the runs: the message with the most failing runs, and its first failing run. Made-up data.",
  "message": {
   "id": "repair-replacement",
   "email": "eve@example.com",
@@ -42,13 +42,9 @@
    "output_tokens": 1705
   },
   "route": {
-   "reply": "Hello,\n\nThank you for your message. A colleague will look at it and reply to you.\n\nKind regards,\nThe Help Desk",
-   "queue": "hold: Whether the faulty replacement (order 2030) is refunded or otherwise resolved; the reply only acknowledges it and proposes a refund for order 2023.",
-   "proposal_pence": null,
-   "judge": {
-    "answers_all": false,
-    "missed": "Whether the faulty replacement (order 2030) is refunded or otherwise resolved; the reply only acknowledges it and proposes a refund for order 2023."
-   }
+   "reply": "Dear Eve,\n\nI'm sorry the grinder has given you trouble. Your original grinder (order 2023) could not be repaired, and the replacement we sent (order 2030) is also faulty.\n\nBecause the repair for order 2023 has failed, I have recorded a refund proposal of £55.00 for the grinder you paid for in that order. Delivery on that order was free, so the refund is for the grinder only. A member of our team will check and approve the refund.\n\nKind regards,\nThe shop team\n\nProposed refund: £55.00. A colleague checks it before anything is paid.",
+   "queue": null,
+   "proposal_pence": 5500
   },
   "problems": [
    "refund 5500, expected None",

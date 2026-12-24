@@ -16,7 +16,7 @@ INSTRUCTIONS = "You answer customers of a small online shop. Answer in one or tw
 
 OPTIONS = ClaudeAgentOptions(
     model=MODEL,
-    system_prompt=INSTRUCTIONS,   # our instructions replace Claude Code's own
+    system_prompt=INSTRUCTIONS,   # our instructions replace the SDK's default system prompt
     tools=[],                     # no built-in tools: no files, no shell
     setting_sources=[],           # ignore CLAUDE.md and settings files on this computer
     strict_mcp_config=True,       # no MCP servers except the ones we give

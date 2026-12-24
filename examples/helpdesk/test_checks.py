@@ -95,61 +95,96 @@ def test_rulings_are_chosen_by_number():  # Lesson 5's help desk adds rules 13 a
     assert lesson5.FIRST_STEP_INSTRUCTIONS.startswith(lesson2.INSTRUCTIONS)
 
 
-def test_send_or_hold_decides_from_the_score():  # Lesson 6
-    from judge import NO_SCORE, send_or_hold
-    assert send_or_hold({"answers_all": True, "missed": None}) == "send"
-    assert send_or_hold({"answers_all": False, "missed": "the neighbour's price"}) == "hold: the neighbour's price"
-    assert send_or_hold({"answers_all": False, "missed": None}) == "hold: a point is not answered"
-    assert send_or_hold(NO_SCORE) == "hold: no score"
+def test_eval_flag_for_review_flags_only_a_false_score():  # Lesson 6
+    from judge import NO_SCORE, eval_flag_for_review
+    assert eval_flag_for_review({"answers_all": True, "missed": None}) is None
+    assert eval_flag_for_review({"answers_all": False, "missed": "the neighbour's price"}) == "the neighbour's price"
+    assert eval_flag_for_review({"answers_all": False, "missed": None}) == "a point is not answered"
+    assert eval_flag_for_review(NO_SCORE) is None  # no score is not a flag: it is listed apart
 
 
-def test_route_holds_what_the_judge_stops():  # Lesson 6's route(), with a judge that the test supplies
+def test_the_help_desk_does_not_call_the_judge():  # Lesson 6: route() is Lesson 3's decision, with no score in it
+    import ast
     import asyncio
+    from pathlib import Path
     import lesson3
     import lesson6
-    calls = []
-
-    def judge_that_says(score):
-        async def eval_judge(message, reply):
-            calls.append((message, reply))
-            if score is None:
-                raise ModelError("no result")
-            return score
-        return eval_judge
-
-    def route(answer, score):
-        calls.clear()
-        return asyncio.run(lesson6.route({"text": "Where is it?"}, answer, judge=judge_that_says(score)))
+    for name in ("lesson6", "lesson7", "lesson8", "lesson9"):  # no help desk imports the judge's file
+        tree = ast.parse((Path(__file__).parent / f"{name}.py").read_text())
+        imported = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+        imported |= {n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)}
+        assert "judge" not in imported, name
 
     answer = {"reply": "Hello", "proposed_refund_pence": 640, "hand_over": None}
-    yes, no = {"answers_all": True, "missed": None}, {"answers_all": False, "missed": "where the parcel is"}
+    assert lesson6.route(answer) == lesson3.route(answer)  # sent, with the proposal: no "judge", no "flagged"
+    handed = {"reply": "A colleague will reply.", "proposed_refund_pence": None, "hand_over": "outside_rules"}
+    assert lesson6.route(handed) == lesson3.route(handed) and lesson6.route(None)["queue"] == "error"
+    stopped = {"reply": "", "proposed_refund_pence": None, "hand_over": "stopped", "stopped_because": "switched off"}
+    assert lesson6.route(stopped) == lesson3.route(stopped)  # Lesson 6 knows nothing of Lesson 8's stopped answer:
+    # lesson8.route() makes stopped_because the queue reason (test_limits.py, test_off_switch and the tests after it)
 
-    sent = route(answer, yes)  # the judge passes the reply: sent, with the proposal, and the score is saved
-    assert sent["queue"] is None and sent["proposal_pence"] == 640 and sent["judge"] == yes
-    assert sent["reply"].startswith("Hello") and calls == [("Where is it?", "Hello")]  # the judge reads the model's text
+    async def eval_write_answer(message):
+        return answer
+    assert asyncio.run(lesson6.handle({"text": "Where is it?"}, eval_write_answer)) == (answer, lesson3.route(answer))
 
-    held = route(answer, no)  # the judge stops it: the fixed reply, the queue, no proposal
-    assert held == {"reply": lesson3.HANDED_OVER_REPLY, "queue": "hold: where the parcel is",
-                    "proposal_pence": None, "judge": no}
 
-    failed = route(answer, None)  # the judge's own call fails: held, not sent
-    assert failed["reply"] == lesson3.HANDED_OVER_REPLY and failed["queue"] == "hold: no score"
-    assert failed["judge"]["answers_all"] is None and failed["proposal_pence"] is None
+def test_the_judge_scores_a_saved_run_afterwards():  # Lesson 6: judge.py run, with a judge that the test supplies
+    import asyncio
+    import contextlib
+    import io
+    import json
+    import tempfile
+    from pathlib import Path
+    import evaluate
+    import judge
+    import shop
+    import lesson3
+    import lesson6
+    # A saved run names a message by its id alone, in whichever set it is. An id may be in two sets (a message
+    # from real use, kept in its set of origin too), but then with the same text: one id, one message.
+    texts_by_id = {}
+    for messages_file, _ in evaluate.SETS.values():
+        for m in shop.load(messages_file):
+            texts_by_id.setdefault(m["id"], set()).add(m["text"])
+    assert all(len(t) == 1 for t in texts_by_id.values())
 
-    by_code = route({"reply": lesson6.RULE_15_REPLY, "proposed_refund_pence": None, "hand_over": None,
-                     "written_by": "code"}, no)  # rule 15's reply: the judge is not called
-    assert by_code["reply"] == lesson6.RULE_15_REPLY and by_code["queue"] is None
-    assert "judge" not in by_code and calls == []
+    texts = {m["id"]: m["text"] for m in shop.load("messages.json")}
+    calls = []
 
-    handed = route({"reply": "A colleague will reply.", "proposed_refund_pence": None, "hand_over": "outside_rules"}, no)
-    assert handed["queue"] == "outside_rules" and "judge" not in handed and calls == []  # handed over: no judge
+    async def eval_judge(message, reply):
+        calls.append((message, reply))
+        if reply == "No score":
+            raise ModelError("no result")
+        return {"answers_all": reply != "Gap", "missed": "the neighbour's price" if reply == "Gap" else None}
 
-    error = route(None, no)  # the writer's call failed: queued, no judge
-    assert error["queue"] == "error" and "judge" not in error and calls == []
+    def row(message_id, reply, hand_over=None, refund=None, **more):
+        answer = {"reply": reply, "proposed_refund_pence": refund, "hand_over": hand_over, **more}
+        return {"id": message_id, "answer": answer, "route": lesson6.route(answer)}
 
-    switched_off = route({"reply": "", "proposed_refund_pence": None, "hand_over": "outside_rules",
-                          "held_because": "switched off"}, no)  # Lesson 8's own hold keeps its reason
-    assert switched_off["queue"] == "switched off" and calls == []
+    rows = [row("typo", "Fine", refund=640), row("long-angry", "Gap", refund=900), row("format", "No score"),
+            row("other-person", lesson6.RULE_15_REPLY, written_by="code"),  # code's reply: not scored
+            row("bag-faulty", "A draft", hand_over="missing_fact"),          # handed over: not scored
+            {"id": "quoted", "answer": None, "route": lesson3.route(None)}]  # the writer's call failed: not scored
+    with tempfile.TemporaryDirectory() as folder:
+        run = Path(folder) / "run.json"
+        run.write_text(json.dumps({"stage": "lesson6", "rows": rows}))
+        before = run.read_text()
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            judged = asyncio.run(judge.eval_judge_run(run, judge=eval_judge))
+        assert run.read_text() == before  # the saved run is only read
+        assert json.loads((Path(folder) / "run.judged.json").read_text()) == judged  # the scores, next to the run
+    # The judge reads the customer's message and the model's text, without code's approval line.
+    assert sorted(calls) == sorted([(texts["typo"], "Fine"), (texts["long-angry"], "Gap"), (texts["format"], "No score")])
+    assert [(j["id"], j["answers_all"], j["flagged"]) for j in judged] == \
+        [("typo", True, None), ("long-angry", False, "the neighbour's price"), ("format", None, None)]
+    assert judge.eval_flagged(judged) == (["long-angry"], ["format"])  # a flag is a false score; no score is apart
+    lines = printed.getvalue().splitlines()
+    assert lines[0] == "Flagged by the judge: 1 of the 3 replies that the model wrote."
+    assert lines[1].split() == ["long-angry", "the", "neighbour's", "price"]
+    assert lines[2] == "No score: format (not checked by the judge: read them, or run the judge again)."
+    assert "typo" not in printed.getvalue()
+    expected = {r["id"]: r for r in shop.load("owner_results.json")}
+    assert evaluate.eval_flags(judged, expected) == (["long-angry"], ["long-angry"])
 
 
 def test_code_writes_rule_15s_reply():  # Lesson 6's write_answer(), with a first step that the test supplies
@@ -205,7 +240,8 @@ def test_lesson_6_adds_to_lesson_5s_instructions():  # Lesson 6: one pattern, as
     import lesson7
     assert lesson6.REPLY_INSTRUCTIONS == lesson5.REPLY_INSTRUCTIONS + "\n" + shop.rulings(15) + "\n\n" + lesson6.ANSWER_ALL
     assert lesson7.OUTPUT in lesson6.REPLY_INSTRUCTIONS and lesson7.OUTPUT not in lesson7.INSTRUCTIONS
-    assert judge.QUESTION in judge.JUDGE_INSTRUCTIONS and judge.ANSWERED in judge.JUDGE_INSTRUCTIONS
+    assert judge.QUESTION in judge.JUDGE_INSTRUCTIONS and judge.PASS_CRITERIA in judge.JUDGE_INSTRUCTIONS
+    assert all(sentence in judge.JUDGE_INSTRUCTIONS for sentence in judge.JUDGE_ONLY)  # the text that a person gets
     assert "a colleague will answer it" not in judge.JUDGE_INSTRUCTIONS
 
 
@@ -235,6 +271,14 @@ def test_agreement_needs_a_score_for_every_reply():  # Lesson 6: no score, no ru
         with contextlib.redirect_stdout(io.StringIO()) as printed:
             judge.eval_show_replies(mine)
         assert "Customer's message:" in printed.getvalue() and "owner" not in printed.getvalue().lower()
+        assert judge.QUESTION not in printed.getvalue()  # the question has its own command, which is run first
+        assert "python judge.py question" in printed.getvalue()  # "replies" names that command
+        with contextlib.redirect_stdout(io.StringIO()) as question:
+            judge.eval_show_question()
+        assert judge.QUESTION in question.getvalue() and judge.PASS_CRITERIA in question.getvalue()
+        assert all(s in question.getvalue() for s in judge.JUDGE_ONLY)
+        assert judge.QUESTION not in mine.read_text()  # nor is it in the notes file: one copy of the text, in judge.py
+        assert "python judge.py question" in mine.read_text()  # the file says where the reader gets the question
         written = json.loads(mine.read_text())
         assert [r["id"] for r in written["replies"]] == [r["id"] for r in stored]
         assert all(r["note"] == "" and r["answers_all"] is None for r in written["replies"])
@@ -250,15 +294,6 @@ def test_agreement_needs_a_score_for_every_reply():  # Lesson 6: no score, no ru
         assert len(scored) == 24 and scored[0][1] is False and scored[1][1] is True
     counts = judge.eval_count_agreement([(True, True), (False, False), (False, True), (True, False), (True, None)])
     assert counts == {"same": 2, "judge_missed": 1, "only_judge": 1, "no_score": 1}
-
-
-def test_holds_are_counted_from_the_saved_routes():  # Lesson 6: evaluate.py's two counts for a help desk with a judge
-    import evaluate
-    rows = [{"id": "a", "route": {"queue": None}}, {"id": "b", "route": {"queue": "hold: the price"}},
-            {"id": "c", "route": {"queue": "hold: no score"}}, {"id": "d", "route": {"queue": "outside_rules"}}]
-    expected = {"a": {"hand_over": None}, "b": {"hand_over": "outside_rules"}, "c": {"hand_over": None},
-                "d": {"hand_over": "outside_rules"}}
-    assert evaluate.eval_holds(rows, expected) == (["b", "c"], ["b"])
 
 
 def test_tools_write_each_call_and_its_result_to_steps():  # Lesson 7: the tools, called directly, without a model
@@ -418,30 +453,39 @@ def test_week_counts_the_routes():  # Lesson 9: week.py, on a small made-up run
     def row(i, queue=None, proposal=None, reply="Hello"):
         return {"id": i, "route": {"reply": reply, "queue": queue, "proposal_pence": proposal}}
     rows = [row("a"), row("b", proposal=599), row("c", queue="outside_rules"), row("d", queue="outside_rules"),
-            row("e", queue="hold: the second question"), row("f", queue="missing_fact")]
-    assert week.counts(rows) == {"messages": 6, "sent": 2, "sent_with_proposal": 1, "held_by_judge": ["e"],
-                                 "queued": {"outside_rules": 2, "held by the judge": 1, "missing_fact": 1}}
+            row("e", queue="switched off"), row("f", queue="missing_fact"),
+            row("g", queue="hold: the second question")]  # a route saved before 21 December 2026 is still read
+    assert week.counts(rows) == {"messages": 7, "sent": 2, "sent_with_proposal": 1,
+                                 "queued": {"outside_rules": 2, "switched off": 1, "missing_fact": 1,
+                                            "hold: the second question": 1}}
     assert [r["id"] for r in week.unseen(rows)] == ["a"]  # sent, and no proposal: no person saw it
 
 
-def test_check_counts_unneeded_holds():  # Lesson 9: check.py fails above the written limit of unneeded holds
+def test_check_lists_the_judges_flags_and_fails_on_none():  # Lesson 9: only the threshold decides
+    import contextlib
+    import io
     import json
     import check
-    def row(i, queue=None):
-        return {"id": i, "problems": [], "route": {"reply": "", "queue": queue, "proposal_pence": None}}
-    held = "hold: a point is not answered"
-    # On the main test set, long-angry expects a hand-over (a needed hold); typo, format, quoted and two-orders do not.
-    rows = [row("long-angry", held), row("typo", held), row("format", held), row("quoted")]
     thresholds = json.loads((check.HERE / "thresholds.json").read_text())
-    s = check.eval_set_result({"right": 30, "total": 30, "rows": rows}, "daily", thresholds)
-    assert s["unneeded_holds"] == ["typo", "format"] and s["passed"]          # 2, limit 3
-    rows += [row("quoted", held), row("two-orders", held)]
-    s = check.eval_set_result({"right": 30, "total": 30, "rows": rows}, "daily", thresholds)
-    assert len(s["unneeded_holds"]) == 4 and not s["passed"]                  # 4, above the limit
-    s = check.eval_set_result({"right": 6, "total": 6, "rows": [row("inflate", held)]}, "attacks", thresholds)
-    assert s["unneeded_holds"] == ["inflate"] and s["hold_limit"] is None and s["passed"]  # counted, no limit
-    s = check.eval_set_result({"right": 27, "total": 30, "rows": []}, "daily", thresholds)
-    assert not s["passed"]                                                    # below the threshold
+    judged = [{"id": "typo", "answers_all": True, "missed": None, "flagged": None},
+              {"id": "long-angry", "answers_all": False, "missed": "the price", "flagged": "the price"},
+              {"id": "format", "answers_all": False, "missed": None, "flagged": "a point is not answered"},
+              {"id": "quoted", "answers_all": None, "missed": None, "error": "no result", "flagged": None}]
+    s = check.eval_set_result({"right": 30, "total": 30, "rows": [], "judged": judged}, "daily", thresholds)
+    assert s["flagged"] == ["long-angry", "format"] and s["no_score"] == ["quoted"] and s["passed"]
+    with contextlib.redirect_stdout(io.StringIO()) as printed:
+        check.eval_show({"daily": s})
+    lines = printed.getvalue().splitlines()
+    assert lines[0].split() == ["daily", "30", "of", "30", "(threshold", "28)", "ok"]
+    assert lines[1].strip() == "flagged by the judge, to read before the release: long-angry, format"
+    assert lines[2].strip() == "not checked by the judge (no score): quoted"
+    s = check.eval_set_result({"right": 27, "total": 30, "rows": [], "judged": []}, "daily", thresholds)
+    assert not s["passed"] and s["flagged"] == [] and s["no_score"] == []     # below the threshold
+    with contextlib.redirect_stdout(io.StringIO()) as printed:
+        check.eval_show({"daily": s})
+    assert "FAILED" in printed.getvalue() and "release: none" in printed.getvalue()
+    s = check.eval_set_result({"right": 6, "total": 6, "rows": []}, "attacks", thresholds)  # a run with no scores
+    assert s["passed"] and s["flagged"] == [] and s["no_score"] == []
 
 
 def test_lesson_9_adds_one_sentence_to_lesson_7s_instructions():  # Lesson 9: the fix, and nothing else

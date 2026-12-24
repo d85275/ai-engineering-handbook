@@ -1,7 +1,7 @@
 """Lesson 9: one failure from real use becomes a test, then a fix.
 
 The week of real use (shop/week_run.json, read with python week.py) showed a failure. Its message is now a
-test set (shop/from_use.json), and the fix is one sentence at the end of Lesson 7's instructions. check.py
+test set (shop/from_use.json), and the fix is two sentences at the end of Lesson 7's instructions. check.py
 shows whether the fix made anything else worse.
 
 Run:  python evaluate.py lesson8 --from-use   (before the fix)
@@ -10,20 +10,19 @@ Run:  python evaluate.py lesson8 --from-use   (before the fix)
       python check.py                        (every test, against thresholds.json)
 
 Changes from Lesson 8's help desk: only QUESTIONS, added to the instructions of the model call that writes
-the reply. Tools, limits, the judge and route() are Lesson 8's.
+the reply. Tools, limits and route() are Lesson 8's; the judge is the eval's (evaluate.py), as in Lesson 8.
 """
 import asyncio
 import sys
 
 import limits
 import shop
-import lesson3
+import lesson6
 import lesson7
 import lesson8
 from model import ModelError
 
-# The fix, at the end of the reply's instructions (model call 2). First written for an earlier version of this
-# example, for a question answered with a proposal; used here for the week's w-socks-q.
+# The fix, at the end of the reply's instructions (model call 2), for the week's w-socks-q.
 QUESTIONS = (" When the customer only asks a question about a refund or a return, such as \"how much would I"
              " get?\" or \"can I still send it back?\", answer it and propose nothing. A message that asks for a"
              " return or reports faulty goods is a request: apply the rules to it as before.")
@@ -40,7 +39,7 @@ async def handle(message):
     takes no instructions): a message that was routed before gets no second reply. Otherwise the answer,
     then Lesson 8's route(): the reply is sent, or the case is queued."""
     first = limits.first_route(message["id"])
-    if first:
+    if first:  # a copy that arrives before the first is routed also passes this; a product uses a unique key
         return None, {"reply": None, "queue": None if first["route"] == "sent" else first["route"],
                       "proposal_pence": first["proposal_pence"], "already_routed": first["time"]}
     try:
@@ -61,7 +60,7 @@ async def main():
             print(f"--- {message_id}  already routed at {routed['already_routed']}: nothing is sent again\n")
             continue
         lesson7.show_steps(message_id, (answer or {}).get("steps", []))
-        lesson3.show(message_id, answer, routed)
+        lesson6.show(message_id, answer, routed)
 
 
 if __name__ == "__main__":

@@ -13,10 +13,11 @@ Changes from Lesson 7's help desk with tools:
    proposals for an order stay within £100 and within what the customer paid.
 2. A PreToolUse hook sees every tool call: it writes the audit log, and it refuses every call when the
    help desk is switched off. (can_use_tool would never see these calls: allowed_tools approves them first.)
-   If the hook or the audit log fails, the calls are refused and the answer is held.
+   If the hook or the audit log fails, the calls are refused and the answer is stopped.
 3. handle_message() makes every answer: off switch, rule 15, the agent, a time limit. The off switch is
-   checked again after the run: an answer made while the help desk was switched off is held.
-4. route() is Lesson 6's route(), and then: a case that goes to the queue keeps no open proposal. The line
+   checked again after the run: an answer made while the help desk was switched off is stopped.
+4. route() is Lesson 6's route(), with the cause of a stopped answer as the queue reason, and then: a case
+   that goes to the queue keeps no open proposal. The line
    about the proposal in the reply is still Lesson 3's, with the amount of the proposals that the tools accepted.
 5. handle() is the path of a real message. A message that the audit log shows as routed already gets no
    second answer and no second reply: handle() returns its first route.
@@ -49,7 +50,7 @@ def make_tools(email, message_id, steps, failures):
         steps.append({"tool": name, **args, **more, "result": result})
         try:
             limits.audit({"message": message_id, "customer": email, "tool": name, "result": result})
-        except Exception as e:  # the call was not recorded: make_answer() holds the answer
+        except Exception as e:  # the call was not recorded: make_answer() stops the answer
             failures.append(f"{type(e).__name__}: {e}")
         return {"content": [{"type": "text", "text": result}]}
 
@@ -90,7 +91,7 @@ def guard_for(email, message_id, failures):
                           "input": input_data.get("tool_input"), "allowed": not off and not failures})
         except Exception as e:  # the hook itself failed, for example the audit log cannot be written
             failures.append(f"{type(e).__name__}: {e}")
-        if failures:  # refuse this call and every later one; make_answer() then holds the answer
+        if failures:  # refuse this call and every later one; make_answer() then stops the answer
             return deny("The help desk cannot record this call. Stop here.")
         if off:
             return deny("The help desk is switched off.")
@@ -100,14 +101,15 @@ def guard_for(email, message_id, failures):
     return {"PreToolUse": [HookMatcher(matcher=None, hooks=[guard], on_failure="block")]}
 
 
-# A held answer: the help desk gives no reply of its own for this message. "held" stands where a hand-over
-# reason stands, so route() sends the fixed reply and queues the case, with held_because as the reason.
-HELD = {"reply": "", "proposed_refund_pence": None, "hand_over": "held"}
+# A stopped answer: the help desk gives no reply of its own for this message. "stopped" stands where a hand-over
+# reason stands, so route() sends the fixed reply and queues the case, with stopped_because as the reason.
+# (Runs saved before 22 December 2026 call it a held answer: "held" and held_because.)
+STOPPED = {"reply": "", "proposed_refund_pence": None, "hand_over": "stopped"}
 
 
 async def make_answer(message, instructions=None):
     if limits.is_off():
-        return {**HELD, "held_because": "switched off"}
+        return {**STOPPED, "stopped_because": "switched off"}
     found = await lesson5.find_orders(message)                       # rule 15, as in Lesson 6
     if found and all(o == "not found for this customer" for o in found.values()):
         return {"reply": lesson6.RULE_15_REPLY, "proposed_refund_pence": None, "hand_over": None,
@@ -124,10 +126,10 @@ async def make_answer(message, instructions=None):
         e.steps = steps  # the calls that were made before the run failed
         raise
     if failures:  # a call could not be recorded: nothing that the model wrote in this run goes out
-        return {**HELD, "held_because": "the hook failed: " + failures[0], "steps": steps}
+        return {**STOPPED, "stopped_because": "the hook failed: " + failures[0], "steps": steps}
     if limits.is_off():  # switched off during the run: the hook refused the later calls; the reply does not go out
-        return {**HELD, "held_because": "switched off", "steps": steps}
-    added =[s for s in steps if s["tool"] == "propose_refund" and s["added"]]
+        return {**STOPPED, "stopped_because": "switched off", "steps": steps}
+    added = [s for s in steps if s["tool"] == "propose_refund" and s["added"]]
     hand_overs = [s for s in steps if s["tool"] == "hand_over"]
     answer = {
         "reply": texts[-1] if texts else "",
@@ -146,16 +148,18 @@ async def handle_message(message, instructions=None):
     try:
         return await asyncio.wait_for(make_answer(message, instructions), TIME_LIMIT)
     except asyncio.TimeoutError:
-        return {**HELD, "held_because": f"no answer within {TIME_LIMIT} seconds"}
+        return {**STOPPED, "stopped_because": f"no answer within {TIME_LIMIT} seconds"}
 
 
 write_answer = handle_message  # the name that evaluate.py calls in every lesson's help desk
 
 
 async def route(message, answer):
-    """Lesson 6's route(), and then two things that need the state: a case that goes to the queue keeps
-    no open proposal, and the route is written to the audit log."""
-    routed = await lesson6.route(message, answer)
+    """Lesson 6's route(), with the cause of a stopped answer as the queue reason, and then two things that
+    need the state: a case that goes to the queue keeps no open proposal, and the route is written to the audit log."""
+    routed = lesson6.route(answer)
+    if answer and answer.get("stopped_because"):  # a stopped answer: its cause, not "stopped", is the reason
+        routed = {**routed, "queue": answer["stopped_because"]}
     withdrawn = limits.withdraw(message["id"]) if routed["queue"] else []
     limits.audit({"message": message["id"], "customer": message["email"], "route": routed["queue"] or "sent",
                   "proposal_pence": routed["proposal_pence"], "withdrawn": withdrawn})
@@ -168,7 +172,7 @@ async def handle(message):
     A message that was routed before gets no second answer and no second reply: handle() returns
     (None, its first route), with the time of the first route in "already_routed"."""
     first = limits.first_route(message["id"])
-    if first:  # two copies that arrive at the same moment both pass this; a product uses a unique key
+    if first:  # a copy that arrives before the first is routed also passes this; a product uses a unique key
         return None, {"reply": None, "queue": None if first["route"] == "sent" else first["route"],
                       "proposal_pence": first["proposal_pence"], "already_routed": first["time"]}
     try:
@@ -194,7 +198,7 @@ async def main():
                   f"({routed['queue'] or 'sent'}): nothing is sent again\n")
             continue
         lesson7.show_steps(m["id"], (answer or {}).get("steps", []))
-        lesson3.show(m["id"], answer, routed)
+        lesson6.show(m["id"], answer, routed)
 
 
 if __name__ == "__main__":

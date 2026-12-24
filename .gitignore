@@ -8,3 +8,6 @@ editorial/research/*/postings.json
 
 # The reader's own notes for Module 2, Lesson 6 (python judge.py replies)
 examples/helpdesk/my_notes.json
+
+# Scores of the stored week by python judge.py run shop/week_run.json (Module 2, Lesson 9)
+examples/helpdesk/shop/week_run.judged.json

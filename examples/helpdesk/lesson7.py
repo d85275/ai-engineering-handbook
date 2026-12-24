@@ -68,7 +68,7 @@ INSTRUCTIONS = for_tools(TOOLS_TEXT)
 # sentences about looking them up become one sentence that says where the records are.
 ALL_RECORDS_INSTRUCTIONS = for_tools(ALL_RECORDS_TEXT)
 
-# Model call 3, the judge: unchanged, JUDGE_INSTRUCTIONS in judge.py.
+# The judge: unchanged, JUDGE_INSTRUCTIONS in judge.py. The help desk does not call it; it scores saved runs.
 
 ID = {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}
 PROPOSAL = {"type": "object",
@@ -197,7 +197,8 @@ async def write_answer(message):
 
 
 async def handle(message):
-    """One message from start to end, with Lesson 6's route(): the reply is sent, held, or queued."""
+    """One message from start to end, with Lesson 6's route(): the reply is sent, or the case is queued.
+    The judge scores the saved replies afterwards (judge.py); it is not called here."""
     return await lesson6.handle(message, write_answer)
 
 
@@ -224,7 +225,7 @@ async def main(write_answer=write_answer):
             answer = None
             show_steps(m["id"], getattr(e, "steps", []))
             print(f"(model error: {e})")
-        lesson3.show(m["id"], answer, await lesson6.route(m, answer))
+        lesson6.show(m["id"], answer, lesson6.route(answer))
 
 
 if __name__ == "__main__":

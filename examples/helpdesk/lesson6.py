@@ -1,18 +1,23 @@
-"""Lesson 6: the changes that reading the replies asked for. Check them with evaluate.py and judge.py.
+"""Lesson 6: rule 15's reply in code, and one new paragraph in the reply's instructions. Check them with
+evaluate.py and judge.py.
 
 Changes from Lesson 5's help desk:
 1. Rule 15, in code: when no order that the message names is found for this customer, code sends
    rule 15's reply, and the model is not asked. A reply that must be exact is written by code.
 2. The reply's instructions get rule 15 and one new paragraph at the end: answer every question and
    complaint in the message, or hand the case over (rule 14).
-3. route() adds the judge: a reply that leaves a point unanswered is held for a colleague.
+3. A judge scores the replies that the model wrote. The help desk does not call it: route() is Lesson 3's,
+   unchanged. After the test run, an eval step reads a saved run and scores each of those
+   replies (judge.py). A reply that the judge scores false is flagged for a person to read; a reply that it
+   cannot score is listed apart, as "no score".
 
-Run:  python lesson6.py          (the first 10 test messages, each with its route)
+Run:  python lesson6.py                    (the first 10 test messages, each with its route)
+      python evaluate.py lesson6           (the main test set: the run is saved, and then the judge scores it)
+      python judge.py run results/X.json   (the judge on a saved run)
 """
 import shop
 import lesson3
 import lesson5
-from judge import NO_SCORE, judge, send_or_hold
 from model import ModelError
 
 # Rule 15's reply. Code sends these words; the model does not write them. The sentences in the middle
@@ -24,7 +29,7 @@ RULE_15_REPLY = ("Hello,\n\nThank you for your message. For data protection reas
 ANSWER_ALL = ("Before you finish, read the customer's message again. Answer every question and every "
               "complaint in it. If the rules do not let you answer one of them, hand the case over (rule 14).")
 
-# The help desk now makes up to three model calls for each message. As in Lesson 5, each call takes the
+# The help desk makes up to two model calls for each message, as in Lesson 5. Each call takes the
 # earlier lesson's instructions, with new text at the end.
 
 # Model call 1, the first step: unchanged, Lesson 5's FIRST_STEP_INSTRUCTIONS (lesson5.find_orders).
@@ -33,7 +38,8 @@ ANSWER_ALL = ("Before you finish, read the customer's message again. Answer ever
 # then one new paragraph: answer every point, or hand the case over.
 REPLY_INSTRUCTIONS = lesson5.REPLY_INSTRUCTIONS + "\n" + shop.rulings(15) + "\n\n" + ANSWER_ALL
 
-# Model call 3, new in this lesson: the judge. Its instructions are JUDGE_INSTRUCTIONS in judge.py.
+# A third model call, the judge, is new in this lesson, and it is not made here: the eval step in judge.py
+# makes it afterwards, for each saved reply that the model wrote. Its instructions are JUDGE_INSTRUCTIONS there.
 
 
 async def write_answer(message):
@@ -43,23 +49,13 @@ async def write_answer(message):
     return await lesson5.write(message, orders, REPLY_INSTRUCTIONS)
 
 
-async def route(message, answer, judge=judge):
-    """Lesson 3's route(), with the judge: a reply that leaves a point of the customer's message unanswered
-    is held. Nothing is sent but the fixed reply, and the case goes to the queue.
-    The judge's score is saved in the route, under "judge". The key is absent when the judge was not called."""
-    routed = lesson3.route(answer)
-    if answer and answer.get("held_because"):  # Lesson 8's help desk holds an answer for a reason of its own
-        routed = {**routed, "queue": answer["held_because"]}
-    if routed["queue"] or answer.get("written_by") == "code":
-        return routed  # nothing that the model wrote goes out, so there is nothing to judge
-    try:
-        score = await judge(message["text"], answer["reply"])
-    except ModelError as e:
-        score = {**NO_SCORE, "error": str(e)}
-    decision = send_or_hold(score)
-    if decision != "send":
-        return {"reply": lesson3.HANDED_OVER_REPLY, "queue": decision, "proposal_pence": None, "judge": score}
-    return {**routed, "judge": score}
+def route(answer):
+    """What the customer gets: Lesson 3's route(), unchanged. The judge is eval code and is not called here
+    (judge.py, eval_judge_run())."""
+    return lesson3.route(answer)
+
+
+show = lesson3.show  # Lesson 3's show(), unchanged; the help desks of Lessons 7 to 9 call lesson6.show()
 
 
 async def handle(message, write_answer=write_answer):
@@ -68,13 +64,13 @@ async def handle(message, write_answer=write_answer):
         answer = await write_answer(message)
     except ModelError:
         answer = None
-    return answer, await route(message, answer)
+    return answer, route(answer)
 
 
 async def main():
     for m in shop.load("messages.json")[:10]:
         answer, routed = await handle(m)
-        lesson3.show(m["id"], answer, routed)
+        show(m["id"], answer, routed)
 
 
 if __name__ == "__main__":

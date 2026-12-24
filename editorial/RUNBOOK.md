@@ -1,6 +1,6 @@
 # Handbook editorial runbook
 
-**Version 2.6.0 · Last revised 20 December 2026**
+**Version 2.8.0 · Last revised 24 December 2026**
 
 How every lesson is planned, written, reviewed and published. [CURRICULUM.md](CURRICULUM.md) says *what* each lesson teaches; this file says *how* to produce it.
 
@@ -30,7 +30,7 @@ Rules:
 - **Official documentation wins** when sources disagree about product behaviour. When dev-harness and a vendor document disagree, recheck and correct the lesson, not the quote.
 - **Vendor behaviour has a version.** Where behaviour depends on a version or setting, say which. Claude Code and Codex are different products: never generalise from one to "coding agents" without checking both.
 - **Pin repository examples to a commit**, for example `https://github.com/d85275/claude-harness/blob/<commit>/docs/guards.md`, so the example cannot change under the text.
-- **Simplify harness excerpts** to the part that teaches, and state what was removed. Only public repository content may be used: no local settings, employer information or personal details.
+- **Simplify harness excerpts** to the part that teaches. Say that the excerpt is shortened and link the full file. Name what was removed only when its absence could mislead the reader. Only public repository content may be used: no local settings, employer information or personal details.
 - **Label the kind of statement** when it is not obvious: documented behaviour, author's recommendation, dev-harness practice, or fictional example. Never invent a result, number or citation.
 
 ## 2. Lesson contract
@@ -73,7 +73,7 @@ and what the reader will be able to do. One or two short paragraphs.
 
 ### Length
 
-Aim for 1,800 to 2,800 words, counted with `wc -w`, and four to six teaching sections. This is a guide, not a limit or a target to fill. Clarity comes first: never remove an explanation the reader needs to save words. If a lesson goes over, check whether anything is repeated or out of scope. If nothing is, leave it longer. Above about 3,500 words, consider splitting it. State about 15 minutes of reading time up to 2,300 words, and about 20 above that. These times are estimates.
+Aim for 1,800 to 2,800 words of prose, counted with `python3 editorial/tools/prose_words.py <file>` (it leaves out code and tables), and four to six teaching sections. This is a guide, not a limit or a target to fill. Clarity comes first: never remove an explanation the reader needs to save words. If a lesson goes over, check whether anything is repeated or out of scope. If nothing is, leave it longer. Above about 3,500 words, consider splitting it. State the reading time at about 150 words of prose a minute, rounded to 5 minutes (about 4,100 words: about 25 minutes; about 6,100: about 40), and add the time for the exercises in Try it if they take more than a few minutes. These times are estimates. Result detail that the reader does not need to follow the argument (full tables of runs, lists of every refusal) goes to the example's README, in a section "Lesson N results", and the lesson links to it.
 
 ### Teaching sections
 
@@ -84,6 +84,8 @@ Aim for 1,800 to 2,800 words, counted with `wc -w`, and four to six teaching sec
 - **Use the recurring example** unless it fits badly: checkout in Module 1, the shop help desk in Module 2 (see CURRICULUM.md). State its figures in full once per lesson at most; after that, refer to it.
 - **One diagram, one point** the prose cannot make as easily. Say what starts the flow and what the arrows mean. When the point is who does what, such as code and model, show each side apart. A Mermaid sequence diagram needs the first line `%%{init: {"themeVariables": {"signalColor": "#8c8c8c"}}}%%`; without it, its arrowheads are dark on the dark theme.
 - **Dates and versions of our runs go in Sources.** The text says "our run"; Sources says when, and with which versions.
+- **Every result comes from a run with a rule written first.** Write the success rule, or "report only" with what will be reported, in the rules file of the run evidence before the run, and report the result as it comes. When only a scorer changed (a judge's model or text), score the saved runs again instead of running the product again, and say so in Sources. Never write a number that no run produced.
+- **Evals measure; they never block.** Follow CURRICULUM's "How evals work in this handbook": an eval runs before and after each change, nothing scores or stops a reply after release, and saved conversations are scored later. A limit in code that refuses an action is a different thing, and is taught as one.
 - **Say what the product already does** before recommending anything custom, and when the technique is not worth using.
 - **Do not point ahead.** Avoid "section 5 explains this" or "Lesson 6 uses more": explain enough where the reader meets it, or move the material. Pointers to later lessons only where the contract needs them, such as a warning, and in `Next`.
 
@@ -99,7 +101,7 @@ The owner reads as a new reader and asks short, direct questions: "what does thi
 - **Use the industry's words.** Name the term that a reader will meet in tools and job descriptions ("LLM-as-a-judge", "code-based grader", "regression test"), once, where the idea first appears.
 - **Tell the reader what comes next and why it matters.** When a lesson leaves a problem open on purpose, `Next` says that the next lesson fixes it ("you make the changes in a new version, Lesson 5's help desk").
 - **Show results so they can be seen at a glance.** A table rather than raw output where it is clearer; ✅ and ❌ for right and wrong, without a legend, and only for one message or answer: a table of success rules says "Met" or "Not met" in words, and next to a score it says how many passed and how many failed, so that "Met" never reads as "all passed"; the score row at the bottom; the explanation under the table, not inside its cells.
-- **Do not explain the obvious.** No legend for ✅ and ❌, no sentence that repeats a heading.
+- **Do not explain the obvious.** No legend for ✅ and ❌, no sentence that repeats a heading, and no sentence that tells the reader what earlier lessons have already made clear, such as that test replies reach no customer. Say it only where it changes a conclusion, and say it there.
 - **People by role.** "The shop's owner", never "she" or "a made-up person". Customers keep their names and pronouns.
 - **Pin down every word that can mean two things.** "Owner" (the shop's owner, not the company), "fact", "entry", "£6.40" (a proposal, not a payment), "draft". Say once what the word means here.
 - **Names say what a thing is for.** A function or variable is named for its job ("answer", not "draft", once replies are sent; `FIRST_STEP_INSTRUCTIONS`, not `EXTRACT`). If a name no longer fits, rename it in the code, not only in the text.
@@ -107,6 +109,9 @@ The owner reads as a new reader and asks short, direct questions: "what does thi
 - **Every Try it step gives the reader something new.** A step that only repeats the lesson's run on the reader's computer is not worth its time.
 - **A reader's question becomes text.** When the owner asks "why?" while reading, the answer goes into the lesson in one or two sentences, where the question arose.
 - **Every sentence is understandable with only what came before it.** Do not use a phrase that stands for a later section's result ("the changes that reading the replies asked for"); say it in plain words, or leave it out. This matters most in the opening, the objectives and the first section.
+- **Teach the design as it is now.** Do not tell how the example's design changed while the lesson was made: the reader cannot see earlier versions. Where honesty about the evidence requires it, say in Sources that runs used an earlier version, and keep the details in the example's README or the editorial record.
+- **Show the test message where it is mentioned.** When the text refers to a test message, quote it or say in a few words what it asks, where it is mentioned; do not rely on the reader remembering its id. Use a real message from the test set, not an invented one.
+- **One idea to a sentence, unless there is a reason.** A sentence that carries a definition, a condition and an exception at once becomes two or three. Say what each part does, not only where it sits ("the check compares the answer with its agreed result", not "next to the check"). Do not state a result before the reader has seen what produced it, and do not claim more than the lesson measures.
 - **After a limit, say what follows from it.** "It does not read the rest of the reply" is followed by "so a reply can pass and still be wrong". A shortcut such as "reads no other sentence" is not enough.
 - **A heading names the question that the section answers, with its subject and its result.** "What is wrong in the replies that passed the test?", not "What do the replies say that the test did not check?".
 - **An objective names a skill that the reader could not use before the lesson.** If anyone could already do it ("read replies"), name the method and its industry term instead ("find the failures that your tests miss, by reading the replies that passed: error analysis").
@@ -155,7 +160,7 @@ When material belongs to a lesson that is not written yet, **move** it to `edito
 
 ## 5. Procedure
 
-For a new lesson or a large change, use the `write-lesson` skill in `.claude/skills/`. It runs these steps as a loop, with three independent reviewers from `.claude/agents/`.
+For a new lesson, a large change, or a lesson brought up to the standard, use the `write-lesson` skill in `.claude/skills/`. It runs these steps as a loop with separate agents for writing, reviewing and applying, each given a brief from [`editorial/review/`](review/README.md): a must-fix in a review leads to a full new review; a review without a must-fix ends with a check of only the changed lines. The model lesson for the standard is Module 2, Lesson 6.
 
 For a new module, first outline all lessons as one story, and let the owner approve that outline. Then build and test the complete example, with one version for each lesson, in a file named after the lesson (`lesson1.py`, `lesson2.py`, …). Only then write the lessons, one by one.
 
@@ -163,7 +168,7 @@ For a new module, first outline all lessons as one story, and let the owner appr
 2. **Contract.** Write or confirm it (section 2).
 3. **Outline.** List the sections as the table below. Fix scope, order and overlap here, where it is cheap. For a new lesson, show the contract and the outline to the owner, and wait for approval. In a module with an approved outline, ask again only if the question, the result or the bridge of a lesson changes.
 4. **Draft** to the structure in section 3. If the lesson has an example or a test, build and run that first, and write from the real results.
-5. **Review** the whole lesson through the gates in section 6, fix the findings and rerun the affected gates. Stop after three rounds, and show the owner any finding that must be fixed and is still open.
+5. **Review** the whole lesson through the gates in section 6, fix the findings and rerun the affected gates, as the `write-lesson` skill says. If full reviews keep finding a new small must-fix after about three rounds, show the owner what is open and propose a check of only the changed lines.
 6. **Final read.** After the last edit, read every lesson that will be published from start to finish, as one text. Having written or edited a passage does not count as reading it. If any text changes afterwards, read that section again.
 7. **Ask the owner** to read it. Show only a lesson that has passed every gate, or say which check could not be run. If the owner's feedback changes the content, repeat the affected gates.
 8. **Publish** as in section 7.

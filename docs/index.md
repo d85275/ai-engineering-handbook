@@ -30,5 +30,8 @@ Select a module to open or close it.
     4. [Testing a feature that varies](building-ai-features/04-testing-a-feature-that-varies.md)
     5. [Showing that a change helped](building-ai-features/05-showing-that-a-change-helped.md)
     6. [Reading the replies, and LLM-as-a-judge](building-ai-features/06-reading-the-replies-and-llm-as-a-judge.md)
+    7. [Facts up front, tools for the rest](building-ai-features/07-facts-up-front-tools-for-the-rest.md)
+    8. [Limits that hold](building-ai-features/08-limits-that-hold.md)
+    9. [Keeping it good](building-ai-features/09-keeping-it-good.md)
 
-    More lessons follow, one at a time. The module builds a help desk for a made-up online shop, step by step, in a public [example project](https://github.com/d85275/ai-engineering-handbook/tree/main/examples/helpdesk).
+    The module builds a help desk for a made-up online shop, step by step, in a public [example project](https://github.com/d85275/ai-engineering-handbook/tree/main/examples/helpdesk).

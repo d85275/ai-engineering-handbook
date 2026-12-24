@@ -16,7 +16,7 @@ A practical handbook for software engineers who use AI agents, and who build AI 
 
 ## Module 2 — Building AI features
 
-The module builds a help desk for a made-up online shop, step by step, in an [example project](examples/helpdesk/README.md). More lessons follow, one at a time.
+The module builds a help desk for a made-up online shop, step by step, in an [example project](examples/helpdesk/README.md).
 
 - [Lesson 1: Calling a model](docs/building-ai-features/01-calling-a-model.md)
 - [Lesson 2: Output that code can use](docs/building-ai-features/02-output-that-code-can-use.md)
@@ -24,6 +24,9 @@ The module builds a help desk for a made-up online shop, step by step, in an [ex
 - [Lesson 4: Testing a feature that varies](docs/building-ai-features/04-testing-a-feature-that-varies.md)
 - [Lesson 5: Showing that a change helped](docs/building-ai-features/05-showing-that-a-change-helped.md)
 - [Lesson 6: Reading the replies, and LLM-as-a-judge](docs/building-ai-features/06-reading-the-replies-and-llm-as-a-judge.md)
+- [Lesson 7: Facts up front, tools for the rest](docs/building-ai-features/07-facts-up-front-tools-for-the-rest.md)
+- [Lesson 8: Limits that hold](docs/building-ai-features/08-limits-that-hold.md)
+- [Lesson 9: Keeping it good](docs/building-ai-features/09-keeping-it-good.md)
 
 Each lesson includes practical examples, exercises, trade-offs and primary sources. Examples are illustrative rather than measured performance claims.
 

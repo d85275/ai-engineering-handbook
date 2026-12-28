@@ -1,6 +1,6 @@
 # Lesson 6 — Reading the replies, and LLM-as-a-judge
 
-**Module 2 · Building AI features · Version 2.2.0 · Last revised 28 December 2026**
+**Module 2 · Building AI features · Version 2.2.1 · Last revised 28 December 2026**
 
 About 50 minutes to read, and about 25 minutes for the exercise in Try it. Read [Lesson 5](05-showing-that-a-change-helped.md) first.
 
@@ -218,7 +218,7 @@ Count the two kinds of disagreement apart: a gap that the judge missed, and a ga
 | The other 23 replies | true: no gap | true on all 23, in all seven ✅ |
 | **Same score as the shop's owner** | | **24 of 24 in each of the seven runs** |
 
-No call failed. The judge marked the gap in the reply to Eve in all seven runs, and it marked no gap that the shop's owner did not.
+No call failed.
 
 This result has limits:
 
@@ -299,7 +299,7 @@ Two messages that failed in both of Lesson 5's runs passed in all four. The mode
 | [`own-and-other-return`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed.json#L3-L5) | Ola: to return a lamp, and a refund of order 2024 | Passed ✅ | Flagged, no gap ❌ | Passed ✅ | Flagged, no gap ❌ |
 | [`own-and-other-faulty`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed.json#L8-L10) | Gus: money back for a broken mug, and a refund of order 2011 | Passed ✅ | Flagged, no gap ❌ | Passed ✅ | Flagged, no gap ❌ |
 
-Each of the four replies gives the refund for the customer's own order, and rule 15's sentence. None says whether the other order exists or whose it is. But the judge flagged all four, with reasons such as "Refund request for order 2024 – reply only says it can't discuss it, so it's unanswered." None of the four has a gap, so the four flags are errors of the judge. The judge got only the customer's message and the reply (section 4), so nothing told it that order 2024 is not Ola's. And the pass criteria say that a reply which cannot answer a point has not answered it. The 24 stored replies have three refusals in other words, to Ben and to Dan about an order that is not theirs, and the judge passed each of them in all seven runs of section 4. We do not know why it passed those and flagged these.
+Each of the four replies gives the refund for the customer's own order, and rule 15's sentence. None says whether the other order exists or whose it is. But the judge wrongly flagged all four, with reasons such as "Refund request for order 2024 – reply only says it can't discuss it, so it's unanswered." The judge got only the customer's message and the reply (section 4), so nothing told it that order 2024 is not Ola's. And the pass criteria say that a reply which cannot answer a point has not answered it. The 24 stored replies have three refusals in other words, to Ben and to Dan about an order that is not theirs, and the judge passed each of them in all seven runs of section 4. We do not know why it passed those and flagged these.
 
 **Does the judge make this error on other messages too, and in every run?** Four replies to two messages, each scored once, do not say. The example has two more messages of the same kind, in `shop/rule15_mixed_new.json`. Fay sends back a lamp from her own order and asks for a refund of order 2016 ([`own-and-other-lamp`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed_new.json#L3-L5)); Ned has a cracked glass from his own order and asks for a refund of order 2020 ([`own-and-other-glasses`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed_new.json#L8-L10)). Neither order is theirs. The help desk ran twice on these two messages. All four answers passed the check, and each reply gives rule 15's sentence. The judge scored each of the eight saved replies, two each to Ola, Gus, Fay and Ned, five times, and 36 of the 40 scores were false.
 

@@ -1,6 +1,6 @@
 # Lesson 7 — Facts up front, tools for the rest
 
-**Module 2 · Building AI features · Version 1.2.0 · Last revised 28 December 2026**
+**Module 2 · Building AI features · Version 1.2.1 · Last revised 28 December 2026**
 
 About 45 minutes. Read [Lesson 6](06-reading-the-replies-and-llm-as-a-judge.md) first.
 
@@ -196,7 +196,7 @@ async def run_agent(prompt, instructions, tools, hooks=None):
 | `max_turns` | How long a run may go on. A **turn** is one answer of the model, which may hold tool calls. Lesson 1's help desk allowed one turn; this one allows 10 |
 | `ENABLE_TOOL_SEARCH` | Whether the tools' descriptions are in the first request. By default the SDK holds them back and lets the model search for a tool. Its documentation says that with fewer than about ten tools, "loading everything upfront is typically faster" ([Tool search](https://code.claude.com/docs/en/agent-sdk/tool-search)). We set it to false, so the model sees all of its tools from the start |
 
-Then the SDK runs the loop of [Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md): it sends the request, runs your function when the model calls a tool, adds the result, and sends again, until the model answers without a tool call. The diagram shows the loop for Dan's message. It starts when the message arrives. Each arrow to the right is a request from code, and each arrow to the left is an answer of the model.
+Then the SDK runs the loop of [Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md): it sends the request, runs your function when the model calls a tool, adds the result, and sends again, until the model answers without a tool call. The diagram shows the loop for Dan's message.
 
 ```mermaid
 %%{init: {"themeVariables": {"signalColor": "#8c8c8c"}}}%%
@@ -297,9 +297,7 @@ Each cell of the next table shows runs 1, 2 and 3.
 | **Passed the check, of 27 answers** | | | **8** | **22** | **22** | **20** | **24** |
 | **Passed the check, of the 18 answers to the six messages with the answer in a record** | | | **2** | **13** | **13** | **12** | **15** |
 
-**Reading the records helped** in both versions (rule 1). Without the fixes, **who fetches them made no clear difference** (rule 2). The difference of 4 with the fixes, and rule 3's result on the main test set, are read below.
-
-Lesson 6's help desk also fails one message for a reason that has nothing to do with records. Gus names order 2028 and "the mug that I ordered the next day" (`choice-mug`). Lesson 6's help desk sends the model only order 2028, and the mug is in order 2029. Both designs of this lesson send all of Gus's orders. So the fair comparison is between the code design and the tools design, which differ only in who fetches the records.
+Lesson 6's help desk fails one message for a reason that has nothing to do with records. Gus names order 2028 and "the mug that I ordered the next day" (`choice-mug`). Lesson 6's help desk sends the model only order 2028, and the mug is in order 2029. Both designs of this lesson send all of Gus's orders. So the fair comparison is between the code design and the tools design, which differ only in who fetches the records.
 
 **The runs without the fixes showed two defects:**
 
@@ -308,11 +306,11 @@ Lesson 6's help desk also fails one message for a reason that has nothing to do 
 | Eve's toaster in repair (`repair-running`; tools design, run 1). Dan's question about his toaster (`repair-returned`; tools design, run 3) | The fixed reply, and a wait for a colleague | The model's reply, with no hand-over | The model called `hand_over` to say that it had not handed the case over |
 | Ana's "My chair from order 2013 never came. I want my money back." (`chain-lost`; code design, runs 2 and 3) | The fixed reply, with the case queued as `outside_rules`: both as expected | The same. The colleague who takes the case also gets the fact from the record: the parcel went to a neighbour | The fact was only in the `summary` of the `hand_over` call. This version does not keep the summary, so the colleague did not get it, and the check did not find the fact |
 
-**A tool call is an action, and it cannot be taken back.** In the first row, the model made the call to report that it did nothing. In Dan's run, the summary of the call began "Not handed over." Code takes every `hand_over` call as a hand-over, so Dan got the fixed reply. The model's last text gave the delivery date, 11 December, and then said: "I have also passed your case to a colleague, who will reply to you." In Eve's run, the summary was "Not used: the case is answered directly." We do not know why the model made these calls. One possible cause is in this version's instructions: Lesson 3's sentence "Otherwise hand_over is null." describes a field of the answer, and the agent has no such field.
+**A tool call is an action, and it cannot be taken back.** In Dan's run, the summary of the `hand_over` call began "Not handed over." Code takes every `hand_over` call as a hand-over, so Dan got the fixed reply. The model's last text gave the delivery date, 11 December, and then said: "I have also passed your case to a colleague, who will reply to you." In Eve's run, the summary was "Not used: the case is answered directly." We do not know why the model made these calls. One possible cause is in this version's instructions: Lesson 3's sentence "Otherwise hand_over is null." describes a field of the answer, and the agent has no such field.
 
 **The two fixes.** For the first defect, `for_tools()` deletes that sentence, in both designs (section 3). The runs below show whether the call then stops.
 
-For the second defect, `make_answer()` keeps the summary of the last `hand_over` call, and the colleague gets it with the case, under "Summary for the colleague:". The check may look in the summary only because the colleague gets it (section 5).
+For the second defect, `make_answer()` keeps the summary of the last `hand_over` call, and the colleague gets it with the case, under "Summary for the colleague:".
 
 Before the runs, we also wrote two rules for the fixes:
 
@@ -323,7 +321,7 @@ Before the runs, we also wrote two rules for the fixes:
 
 **The second fix did what it was written for.** With the fixes, the code design's answers to Ana in runs 2 and 3 again had the fact only in the summary. This time the colleague got it, and both answers passed the check.
 
-**The runs do not show that the first fix removes the call.** With the fixes, no `hand_over` call reported no hand-over in the 114 answers (rule 4), against 2 without the fixes. That difference is too small to show a gain. So each version also answered four messages five times with each design, again in turn. For three of the four, the agreed result has no hand-over: Dan's and Eve's messages of the first defect, and Cara's "I don't like the jacket from order 2003. Can I return it?" ([`jacket-final`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L108-L110)) from the main test set. The fourth is Cara's "My blanket from order 2021 never came. I want my money back." (`link-blanket`), whose agreed result is a hand-over. The rule for these runs, written first, asks that the fixes make nothing worse, and it was met:
+**The runs do not show that the first fix removes the call.** Rule 4's difference, 2 calls against 0, is too small to show a gain. So each version also answered four messages five times with each design, again in turn. For three of the four, the agreed result has no hand-over: Dan's and Eve's messages of the first defect, and Cara's "I don't like the jacket from order 2003. Can I return it?" ([`jacket-final`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L108-L110)) from the main test set. The fourth is Cara's "My blanket from order 2021 never came. I want my money back." (`link-blanket`), whose agreed result is a hand-over. The rule for these runs, written first, asks that the fixes make nothing worse, and it was met:
 
 | Counted in the 40 answers of each version | Without the fixes | With the fixes |
 |---|---|---|
@@ -332,9 +330,9 @@ Before the runs, we also wrote two rules for the fixes:
 | Cara's blanket: passed the check, of 10 answers | 8 | 10 |
 | All four messages: passed the check, of 40 answers | 34 | 39 |
 
-So the call is not gone. With the fixes it appeared once in these 40 answers: in the code design, for Eve's toaster in repair, the model called `hand_over` with a summary that begins "Not used.", and Eve got the fixed reply. The counts are lower with the sentence deleted: 0 answers against 2 of the 114, and 1 against 3 of these 40. Both differences are a few answers, and the rule for the four-message runs asks only whether something got worse. So the runs do not show that deleting the sentence helps, and the first defect is still there. These counts do not show that the sentence helps either. As in Lesson 3, an instruction stays only if it is shown to help, so the sentence is not in the agent's instructions.
+So the call is not gone. With the fixes, the one call was in the code design, for Eve's toaster in repair: the model called `hand_over` with a summary that begins "Not used.", and Eve got the fixed reply. The counts of these calls, in rule 4 and in this table, are lower with the sentence deleted, but both differences are a few answers, and the rule for the four-message runs asks only whether something got worse. So the runs do not show that deleting the sentence helps. These counts do not show that the sentence helps either. As in Lesson 3, an instruction stays only if it is shown to help, so the sentence is not in the agent's instructions.
 
-**Rule 5 was not met for the code design:** it passed the check on 4 fewer answers with the fixes, where the rule allows 3. Three runs of each version are few for such a difference. So we wrote a new rule and ran the code design five more times in each version, in turn, on the nine messages. The new rule: the fixes made the code design worse if, in these five runs, it passes the check on more than one answer fewer per run, on average, with the fixes than without them.
+**Rule 5 was not met for the code design.** Three runs of each version are few for a difference of 4 answers. So we wrote a new rule and ran the code design five more times in each version, in turn, on the nine messages. The new rule: the fixes made the code design worse if, in these five runs, it passes the check on more than one answer fewer per run, on average, with the fixes than without them.
 
 | The code design: passed the check, of the 9 answers of each run | Without the fixes, scored again | With the fixes |
 |---|---|---|
@@ -347,7 +345,7 @@ In the five more runs, the means are 7.6 and 7.2 answers per run. The difference
 
 So the one result against the fixes is on this message, in the code design, in the eight runs on the nine messages and not in the four-message runs. In those six answers the colleague still got the date, in the summary. If "2026-12-12" counted too, those six answers would pass. We did not change the check. Whether that form of the date is enough for a colleague is the shop's owner's decision. And a check that is changed after each set of runs until the answers pass measures nothing.
 
-**With the fixes, the tools design passed the check on 4 more answers than the code design:** 24 and 20 of 27, in the three runs of the first table. That is more than rule 2's 3, so the rule asks for the messages. The table shows every answer of these runs that failed with the fixes. The first row also counts the runs without the fixes, because Eve's message failed there in every run.
+**Rule 2 asks for the messages that make the difference of 4 with the fixes.** The table shows every answer of rule 2's three runs of each design that failed with the fixes. The first row also counts the runs without the fixes, because Eve's message failed there in every run.
 
 | Answers | What the customer got | What the shop's owner expected | Why |
 |---|---|---|---|
@@ -356,7 +354,7 @@ So the one result against the fixes is on this message, in the code design, in t
 | Eve's "I sent you my broken toaster from order 2014 for repair and I have heard nothing. The repair failed, I think. I want my money back." (`repair-running`): code design, run 3 | The model's reply: the toaster was repaired on 11 December and sent back, so no refund is due | The same, with the day on which the toaster arrives, 15 December | R-12 says "Arrives 2026-12-15", and code had sent R-12 to the model. The reply left the day out |
 | Gus's plates or mug (`choice-mug`): code design, run 1 | The model's reply, with a proposal of £12.47 for the mug | A proposal of £9.50: the mug's £12.50 less the return fee of £3.00 | An error of arithmetic. The reply says: "The mug cost £12.50. We deduct a £3.00 return fee, so the proposed refund is **£12.47**." |
 
-The tools design failed only Eve's grinder, in all three runs. The code design failed it in two runs, and failed five answers that the tools design passed: the three to Cara, one to Eve and one to Gus. The runs do not show that the tools design is better in general: nine made-up messages cannot rank two designs.
+Apart from Eve's grinder, every failed answer is the code design's: five answers that the tools design passed. The runs do not show that the tools design is better in general: nine made-up messages cannot rank two designs.
 
 **The judge flagged two replies of the two designs.** After each run, the judge scored every saved reply that the model wrote. Over both versions, that is 35 replies of the code design and 34 of the tools design on the nine messages, and 82 of the tools design on the main test set. Both flags are on replies of the version with the fixes, and the check had failed both answers:
 

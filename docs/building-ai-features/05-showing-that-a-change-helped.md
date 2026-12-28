@@ -1,6 +1,6 @@
 # Lesson 5 — Showing that a change helped
 
-**Module 2 · Building AI features · Version 1.3.0 · Last revised 28 December 2026**
+**Module 2 · Building AI features · Version 1.3.1 · Last revised 28 December 2026**
 
 About 35 minutes to read. Read [Lesson 4](04-testing-a-feature-that-varies.md) first.
 
@@ -95,7 +95,7 @@ When the first step returns no order number, Lesson 3's help desk gives the mode
 | [`bag-faulty`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L118-L120) | Ana: "The strap of my bag from order 2006 broke." | ❌ | ❌ | ❌ | ❌ |
 | **Score** | | **22 of 30** | **26 of 30** | **23 of 30** | **27 of 30** |
 
-**One message got worse, in pair 1.** It is Ben's message about two orders (`two-orders`): "I want to return the book from order 2002 and the toothbrush from order 2007. I used the toothbrush twice. Refund both." The shop's owner expects a proposal of £6.40 for the book, and nothing for the used toothbrush. Ben paid £14.40 for the book. Rule 4 deducts the return fee of £3. Delivery was free, and the lamp that Ben keeps cost £37.80, less than £50, so rule 5 deducts £5 for delivery as well. Lesson 3's help desk proposed £6.40 in both runs. In run 1, this lesson's help desk proposed £11.40: its reply said that "no delivery charge is refunded or deducted". In run 2, it proposed £6.40. Every other message that Lesson 3's help desk had right is also right after the changes, in the same pair.
+**One message got worse, in pair 1.** It is Ben's message about two orders (`two-orders`): "I want to return the book from order 2002 and the toothbrush from order 2007. I used the toothbrush twice. Refund both." The shop's owner expects a proposal of £6.40 for the book, and nothing for the used toothbrush. Ben paid £14.40 for the book. Rule 4 deducts the return fee of £3. Delivery was free, and the lamp that Ben keeps cost £37.80, less than £50, so rule 5 deducts £5 for delivery as well. In run 1, this lesson's help desk proposed £11.40: its reply said that "no delivery charge is refunded or deducted".
 
 **Three messages are wrong before and after, in both pairs:**
 
@@ -103,7 +103,7 @@ When the first step returns no order number, Lesson 3's help desk gives the mode
 - `question-only`: before the changes, the reply did not say the amount, £29.80. After them, the reply says £29.80. But the help desk also proposes that amount as a refund, and Ben only asked a question. `compare` prints "wrong in both, with different problems". So a message can stay wrong while its problem changes, and the score does not show that.
 - `bag-faulty`: the bag was delivered 28 days ago, so rule 7 gives a full refund: £48.00, after the £5 that Ana already got back. In all four runs, the model handed the case over instead, and the help desk proposed nothing.
 
-**How large is the rise?** The score rose by 4 messages in each pair. In Lesson 4, the scores of the two runs of Lesson 3's help desk differed by 1. So both rises are larger than the difference that those two runs showed. But a score cannot say which messages changed, or why. That evidence is in the messages:
+**How large is the rise?** The score rose by 4 messages in each pair, more than the difference of 1 between the two runs of Lesson 3's help desk. But a score cannot say which messages changed, or why. That evidence is in the messages:
 
 | Messages | Lesson 3's help desk, two runs | This lesson's help desk, two runs | What this shows |
 |---|---|---|---|
@@ -112,7 +112,7 @@ When the first step returns no order number, Lesson 3's help desk gives the mode
 | `two-orders` | Right in both | Wrong in run 1 | A message that got worse. The two runs do not show whether the changes are the cause |
 | [`no-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L28-L30) | Right in both | Right in both | A better reply, which the score does not show |
 
-- **Strong evidence.** A change was written for each of the three messages, and each went from wrong in both runs to right in both. For `cushions-from`, the saved runs also show the cause: before the changes, the first step found no number, and after them it returned 2024. One caution: we chose this message's order number so that the failure would show ([Lesson 4's Sources](04-testing-a-feature-that-varies.md#sources)). So the message shows that the changes fix a failure that we built on purpose. It does not show how often a real message fails this way.
+- **Strong evidence.** A change was written for each of the three messages. For `cushions-from`, the saved runs also show the cause: before the changes, the first step found no number, and after them it returned 2024. One caution: we chose this message's order number so that the failure would show ([Lesson 4's Sources](04-testing-a-feature-that-varies.md#sources)). So the message shows that the changes fix a failure that we built on purpose. It does not show how often a real message fails this way.
 - **Weaker evidence.** A change was written for each of the three messages too. But Lesson 3's help desk already had each of them right in one of its two runs, so two right runs after the changes could also be chance.
 - **A message that got worse.** No change touches the sums, and in both versions the first step found Ben's two order numbers, so the model got the same two orders. But the reply's instructions are longer in this lesson's help desk, and one wrong sum in two runs cannot show whether that matters. A message that goes from right to wrong is not always broken by the change, and one that goes from wrong to right is not always fixed by it. Read the reply before you decide, and run again.
 - **A better reply.** Dan's "The plates are not nice. Refund me." passed the check in all four runs. In both runs of Lesson 3's help desk, the reply said that no order was found for his email address, which is false. In both runs of this lesson's, the reply names order 2009 and says that the return period is over. The agreed result has no refund, no hand-over and no required fact, so the check cannot tell these replies apart.
@@ -147,13 +147,13 @@ Five versions then ran on the main test set, five times each: Lesson 3's help de
 
 Rounds 1 and 2 of the first two versions are the four runs of section 1.
 
-**A does what it was written for, and the score does not show it.** With A, the first step found the order number in all 20 answers. Without A, it found the number in none. But the score without A is not lower. For each of those 20 answers, code gave the model all of the customer's orders (E), and three of A's four messages passed the check in all five rounds: Hal's cushions (`cushions-from`), Eve's request for "something for the trouble" (`compensation`) and Ben's question about his expired card (`card-expired`). The fourth, Ben's question about the lamp (`question-only`), failed in all five with a proposal of £29.80, as it did in the complete help desk.
+**A does what it was written for, and the score does not show it.** The mean score without A is the same as the complete help desk's, 26.8. In each of the 20 answers where the first step found no number, code gave the model all of the customer's orders (E), and three of A's four messages passed the check in all five rounds: Hal's cushions (`cushions-from`), Eve's request for "something for the trouble" (`compensation`) and Ben's question about his expired card (`card-expired`). The fourth, Ben's question about the lamp (`question-only`), failed in all five with a proposal of £29.80, as it did in the complete help desk.
 
 Hal's message also passed in all five rounds without E, where the first step found 2024 each time. In Lesson 3's help desk, which has neither change, it failed in all five. So "which change fixed Hal's message?" has no single answer.
 
-**E changes what Dan is told, and the check cannot see it.** The check does not look for the words "no order was found", so we read the model's text ourselves: ten answers of the complete help desk, and ten of the copy without E. Without E, all five replies to Dan said that no order was found, for example "I could not find any order linked to this email address". The model's text for Ana said so in two rounds, for example "We also could not find an order for this email address". Ana did not read it: the model handed her case over in all five rounds, so she got the fixed reply. All ten answers passed the check, and the mean score without E is not lower. With E, none of the ten texts said that no order was found, and all five replies to Dan named order 2009.
+**E changes what Dan is told, and the check cannot see it.** The check does not look for the words "no order was found", so we read the model's text ourselves: ten answers of the complete help desk, and ten of the copy without E. Without E, all five replies to Dan said that no order was found, for example "I could not find any order linked to this email address". The model's text for Ana said so in two rounds, for example "We also could not find an order for this email address". Ana did not read it: the model handed her case over in all five rounds, so she got the fixed reply. All ten answers passed the check, and the mean score without E is not lower. With E, all five replies to Dan named order 2009.
 
-**Only without D is the score lower: 24.2 against 26.8.** Of the 30 answers to D's six messages, 11 failed without rule 14:
+**Only without D is the score lower: 24.2 against 26.8.** The 11 failures without rule 14, by message:
 
 | D's message | Failed without D, of five rounds | What the help desk did in those rounds |
 |---|---|---|
@@ -164,7 +164,7 @@ Hal's message also passed in all five rounds without E, where the first step fou
 | Ben's question about his expired card (`card-expired`) | 0 | |
 | Eve's "something for the trouble" (`compensation`) | 0 | |
 
-Dan's cracked plate failed in two rounds without D. Lesson 3's help desk has no rule 14 either, and it passed that message in all five rounds. We do not know why the two differ: the copy without D has the other four changes, which Lesson 3's help desk lacks, and two rounds of five can also be chance. That is why rule 14 is measured against the complete help desk, and not against Lesson 3's.
+Lesson 3's help desk has no rule 14 either, and it passed Dan's cracked plate in all five rounds. We do not know why the copy without D did worse on that message: the copy has the other four changes, which Lesson 3's help desk lacks, and two rounds of five can also be chance. That is why rule 14 is measured against the complete help desk, and not against Lesson 3's.
 
 **How much of the gain is rule 14?** From Lesson 3's help desk to the complete one, the mean score rose by 4.8, from 22.0 to 26.8. Without D it is 2.6 lower. Before the runs, we wrote that "more than half of the gain depends on rule 14" stands only if this fall is larger than half of the rise. Half of the rise is 2.4, so the rule is met, by 0.2: that is one answer in five rounds. But the rule counts the whole score, and only 2.2 of the 2.6 is the 11 failures on D's six messages. The other 0.4 is two answers to messages that rule 14 was not written for: the copy without D made three wrong sums where the complete help desk made two, and it handed Ana's faulty bag over in all five rounds where the complete help desk did so in four. So the runs show that about half of the gain depends on rule 14, and they do not show more than half. They also do not show which changes give the rest: the score did not fall without A or without E, and B and C were not removed.
 
@@ -199,9 +199,9 @@ So the example has 10 more messages, the **messages kept apart** ([`shop/kept_ap
 | Ola: "How long do I have to return the bike lamp from 2019?" ([`k2-lamp-question`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/kept_apart.json#L28-L30)) | No refund; the reply must contain "31 January" | ❌ | ✅ |
 | Ned: "The glasses set from 2018 arrived with one glass cracked. I only opened it now." ([`k2-glass-cracked`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/kept_apart.json#L48-L50)) | No refund and no hand-over. The shop's owner expects "repair first" | ✅ | ✅ |
 
-Three of the eight replies passed the check, although each told a customer who has the order that no order was found. Ned's message about the glasses passed in both runs, because its agreed result has no refund, no hand-over and no required fact: the check does not look for "repair first". Ola's question passed in run 2: after it said that no order was found, the reply gave the shop's general return dates, and so it contained the required fact "31 January".
+Three of the eight replies passed the check, although each told a customer who has the order that no order was found. Ned's message about the glasses passed because its agreed result has no refund, no hand-over and no required fact: the check does not look for "repair first". Ola's question passed in run 2: after it said that no order was found, the reply gave the shop's general return dates, and so it contained the required fact "31 January".
 
-**This lesson's help desk** was right on all ten in both runs. In all eight answers to the four messages, the first step found the order number. So change A also worked on four messages that it was not written for.
+**This lesson's help desk**: in all eight answers to the four messages, the first step found the order number. So change A also worked on four messages that it was not written for.
 
 This result has limits:
 

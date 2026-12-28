@@ -9,7 +9,7 @@ You are a reviewer. You did not write this lesson, and you do not edit it. Read 
 ## Check
 
 1. **Correct (gate 1):** every claim, number, quoted output and excerpt, against the code, the data, the example's README, the saved results and the run evidence. Recompute the numbers. For a quotation from documentation, open the live page.
-2. **The owner's recurring complaints,** sentence by sentence: the list of eleven in [writer.md](writer.md), plus sentences complex without a reason, strange phrasing, repetition, and a limit without what follows from it.
+2. **The owner's recurring complaints,** sentence by sentence: the list of twelve in [writer.md](writer.md), plus sentences complex without a reason, strange phrasing, repetition, and a limit without what follows from it.
 3. **The fixed rules** in [writer.md](writer.md): only a fix that passed its rule (check the rule file and its results), the eval model, no forward reference, run dates only in Sources, no money, people by role, only necessary exercises, the version line.
 4. **Gates 2 to 5:** in scope of the contract, chained sections (swap test), nothing taught twice, the bridge matches the neighbours.
 5. **Gate 6:** run `mkdocs build --strict -d <a folder outside the repository>`.

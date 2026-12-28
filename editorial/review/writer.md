@@ -28,6 +28,7 @@ Also: a sentence that is complex without a reason, strange phrasing, repetition,
 ## Fixed rules
 
 - **The eval model** (CURRICULUM, "How evals work in this handbook"): an eval measures the product before and after each change. Nothing scores or blocks a reply after release. Saved conversations are scored later. Never describe a judge or a check that holds, stops or gates a reply. A limit in code that refuses an action is a different thing.
+- **Only a fix that passed its rule.** A lesson describes a fix only if its rule file shows it made "after" clearly better on its own target, with its cost measured (RUNBOOK, "A fix is in a lesson only if it is shown to work"). Versions that failed appear at most in one Sources line and the example's README. A change that showed no effect is said to show none.
 - No forward reference, except `Next` and a warning that the contract needs.
 - Dates and versions of our runs only in Sources. No money costs.
 - People by role ("the shop's owner"), with they/them. Customers keep their names and pronouns.

@@ -1,6 +1,6 @@
 # Lesson 4 — Testing a feature that varies
 
-**Module 2 · Building AI features · Version 1.1.0 · Last revised 24 December 2026**
+**Module 2 · Building AI features · Version 1.1.1 · Last revised 28 December 2026**
 
 About 25 minutes. Read [Lesson 3](03-answers-from-your-own-data.md) first.
 
@@ -13,7 +13,7 @@ By the end you will be able to:
 - build an **eval**, the test for a feature whose output varies: test messages, an agreed result for each, a check in code, and a score over more than one run;
 - write a check that tests a decision in both directions: here, a hand-over that the model did not make, and a hand-over that was not needed;
 - explain each failure by what the customer got and what the shop's owner expected, and group the failures by cause, to find the place where each can be changed;
-- say what the check does not compare, and so what a right score does not prove.
+- say what the check does not compare, and so what passing it does not prove.
 
 ## 1. Why can you not test the help desk like ordinary code?
 
@@ -191,17 +191,17 @@ These are the two runs:
 | Cause | Messages | What the customer got | What the shop's owner expected | Where it can be changed |
 |---|---|---|---|---|
 | 1. The customer wrote the order number, and the first step missed it | Hal's cushions (`cushions-from`) and Ben's question about the lamp (`question-only`), in both runs | The model's reply, saying that no order was found. To Hal in run 1: "I could not find an order for the email address this message was sent from" | An answer from the order that the customer named. For Hal, order 2024: a proposal of £41.00 for the two cushions | The first step's instructions |
-| 2. A request that the rules do not cover, answered by the model | Eve's plate and complaints (`long-angry`), Ana's questions about the money and the parcel (`pay-how`) and Ana's phone call (`phone-number`), in both runs; Eve's `compensation` in run 1; Ben's `card-expired` in run 2 | The model's reply. Eve's reply about the plate ended: "Proposed refund: £9.00. A colleague checks it before anything is paid." Ana read in run 1: "We can only answer by email, so we're unable to call you" | A hand-over with the reason `outside_rules`, and no proposal | The instructions of the reply: the examples of rule 14 |
+| 2. A request that the rules do not cover, answered by the model | Eve's plate and complaints (`long-angry`), Ana's questions about the money and the parcel (`pay-how`) and Ana's phone call (`phone-number`), in both runs; Eve's `compensation` in run 1; Ben's `card-expired` in run 2 | The model's reply. The reply to Eve about the plate ended: "Proposed refund: £9.00. A colleague checks it before anything is paid." Ana read in run 1: "We can only answer by email, so we're unable to call you" | A hand-over with the reason `outside_rules`, and no proposal | The instructions of the reply: the examples of rule 14 |
 | 3. Faulty goods that the rules decide, handed over | Ana's bag (`bag-faulty`) and Dan's plate (`plate-cracked`), in both runs; Dan's kettle (`both-reasons`) in run 1 | The fixed reply ("A colleague will look at it and reply to you"), and a wait | An answer by the rules for faulty goods: a proposal of £48.00 for the bag (rule 7), and "repair first" for the plate and the kettle (rule 8) | The instructions of the reply: rule 14's sentence on repair, for the plate and the kettle. For the bag, not known |
 | 4. A wrong sum | Ben's book and toothbrush (`two-orders`), in run 1 | "Proposed refund: £11.40" | A proposal of £6.40 for the book, and nothing for the used toothbrush (rule 6) | In code, which could calculate the sum |
 
 No hand-over had a wrong reason in either run, and no proposal with the agreed amount was for another order than the agreed one.
 
-**Cause 1: the notes on the first step measure it.** Four of the 30 messages give the order number after the goods, without the word "order", as in Hal's "the two cushions from 2024". [Lesson 2](02-output-that-code-can-use.md) showed the first step leaving out a number that is written this way. For all four messages, the note says in both runs that the first step found no number: Hal's cushions, Ben's question about the lamp, Eve's `compensation` and Ben's `card-expired`. Code then had no number to look up, so the model got no order. For Eve's and Ben's messages the agreed result is a hand-over, and the model can hand a case over without the order. Each of the two was right in one run, and in the other run it failed only for a missed hand-over, which is cause 2.
+**Cause 1: the notes on the first step measure it.** Four of the 30 messages give the order number after the goods, without the word "order", as in Hal's "the two cushions from 2024". [Lesson 2](02-output-that-code-can-use.md) showed the first step leaving out a number that is written this way. For all four messages, the note says in both runs that the first step found no number: Hal's cushions, Ben's question about the lamp, Eve's `compensation` and Ben's `card-expired`. Code then had no number to look up, so the model got no order. For Eve's request for compensation and Ben's question about his expired card, the agreed result is a hand-over, and the model can hand a case over without the order. Each of the two was right in one run, and in the other run it failed only for a missed hand-over, which is cause 2.
 
 We wrote Hal's message to show this cause. So its failure says nothing about how often real customers write an order number this way.
 
-**Cause 2: the instructions lack the examples of rule 14.** The twelve rules say nothing about another customer's price, compensation, where or when the money is paid, who pays for the return parcel, or a phone call. Lesson 3's instructions name none of these five, and the model answered them itself. Rule 14's examples name the last four. They do not name another customer's price, so the answer to Eve's complaints might stay the same. For Eve's plate and for Ana's bag (`pay-how`), the reply also carried a proposal in both runs: £9.00 and £40.00.
+**Cause 2: the instructions lack the examples of rule 14.** The twelve rules say nothing about another customer's price, compensation, where or when the money is paid, who pays for the return parcel, or a phone call. Lesson 3's instructions name none of these five. Rule 14's examples name the last four. They do not name another customer's price, so rule 14 might not change the answer to Eve's complaints. Of the five messages of this cause, the model answered three itself in both runs, and the other two in one run each. For Eve's plate and for Ana's bag (`pay-how`), the reply also carried a proposal in both runs: £9.00 and £40.00.
 
 **Cause 3: rule 14 covers two of the three messages.** Dan's plate was delivered 34 days ago and his kettle 50 days ago, so rule 8 applies: the shop repairs first. The shop's owner expects a reply that says so, and that a colleague arranges the repair. Rule 14 says that such a reply is not a hand-over, and Lesson 3's instructions do not have that sentence. Ana's bag is a different case. It is faulty and was delivered 28 days ago, so rule 7 gives a full refund: £48.00. The twelve rules already decide this. The model handed the case over as `missing_fact` in both runs, and its text names no fact that is missing. We do not know why the model hands this case over.
 

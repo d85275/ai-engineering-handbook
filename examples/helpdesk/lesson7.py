@@ -33,9 +33,8 @@ MAX_TURNS = 10  # the most turns that one message may take: code, not the model,
 
 # Two passages of the earlier instructions describe Lesson 3's answer form: a field hand_over that can be
 # null, and what to return. The agent has no such form: it says these things with tool calls. So this lesson
-# does not only add text at the end, as Lessons 5 and 6 do: it replaces both passages.
+# does not only add text at the end, as Lessons 5 and 6 do: it deletes the first passage and replaces the second.
 NO_HAND_OVER = "Otherwise hand_over is null."
-NO_HAND_OVER_CALL = "Otherwise do not call hand_over."
 OUTPUT = ("Return the reply to the customer, the refund that you propose in pence (null if none),\n"
           "and hand_over. In the reply, write pounds, for example £12.50.")
 assert NO_HAND_OVER in lesson6.REPLY_INSTRUCTIONS and OUTPUT in lesson6.REPLY_INSTRUCTIONS
@@ -54,8 +53,9 @@ ALL_RECORDS_TEXT = TOOLS_TEXT.replace(
 
 
 def for_tools(tools_text):
-    """Lesson 6's instructions for the reply, with the two passages about the old answer form replaced."""
-    return lesson6.REPLY_INSTRUCTIONS.replace(NO_HAND_OVER, NO_HAND_OVER_CALL).replace(OUTPUT, tools_text)
+    """Lesson 6's instructions for the reply, with the sentence about the old answer form deleted and the passage
+    about what to return replaced by tools_text."""
+    return lesson6.REPLY_INSTRUCTIONS.replace(NO_HAND_OVER + " ", "").replace(OUTPUT, tools_text)
 
 
 # Model call 1 finds the order numbers: unchanged, Lesson 5's FIRST_STEP_INSTRUCTIONS (lesson5.find_orders).
@@ -64,7 +64,7 @@ def for_tools(tools_text):
 # record a proposal or a hand-over with a tool call, then write the reply to the customer. The tools design.
 INSTRUCTIONS = for_tools(TOOLS_TEXT)
 
-# The same loop for the code design (lesson7_code.py). Code has already fetched the records, so the two
+# The same loop for the code design (lesson7_code.py). Code has already fetched the records, so the three
 # sentences about looking them up become one sentence that says where the records are.
 ALL_RECORDS_INSTRUCTIONS = for_tools(ALL_RECORDS_TEXT)
 
@@ -99,9 +99,7 @@ def make_tools(steps, lookups=True):
     async def propose_refund(args):
         return done("propose_refund", args, "The proposal is recorded.")
 
-    @tool("hand_over", "Hand this case to a person, with the reason. A call hands the case over: the customer "
-          "then gets a fixed reply, not yours, and a colleague gets your summary. Do not call it for a case "
-          "that you answer yourself.", HAND_OVER)
+    @tool("hand_over", "Hand this case to a person, with the reason.", HAND_OVER)
     async def hand_over(args):
         return done("hand_over", args, "A person will take over this case.")
 

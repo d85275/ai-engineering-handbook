@@ -1,6 +1,6 @@
 # Lesson 3 — Answers from your own data
 
-**Module 2 · Building AI features · Version 1.1.0 · Last revised 24 December 2026**
+**Module 2 · Building AI features · Version 1.1.1 · Last revised 28 December 2026**
 
 About 35 minutes to read, and about 15 minutes for the exercises in Try it. Read [Lesson 2](02-output-that-code-can-use.md) first.
 
@@ -12,7 +12,7 @@ Code now has Ben's order 2002, and knows that it is his. The model has seen neit
 
 A model knows two things: what it learned in training, and what is in the request, its context ([Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md)). The shop's orders and rules were never in its training. If they are not in the request either, the model has nothing true to write about Ben's book.
 
-We tried this. We gave the model the first ten of the shop's test messages, each in its own request. Each message has an id, such as `typo`. Each request held the shop's rules, the customer's email address and the message, but no orders. Ben wrote ([`typo`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L3-L5)): "hi i orderd a book (order #2002) n dont want it anymore, can u refund me??" This is part of the reply:
+We tried this. We gave the model the first ten of the shop's test messages, each in its own request. Each message has an id, such as `typo`. Each request held this lesson's instructions, with the shop's rules in them, the customer's email address and the message, but no orders. Ben wrote ([`typo`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L3-L5)): "hi i orderd a book (order #2002) n dont want it anymore, can u refund me??" This is part of the reply:
 
 ```text
 I couldn't find an order matching this email address, so I can't look into order #2002
@@ -119,7 +119,7 @@ sequenceDiagram
  Code->>Customer: the reply: the model's text,<br/>or a fixed reply if the case is handed over
 ```
 
-A customer's message starts the flow, and the reply to the customer ends it. Each arrow shows what one side passes to the other. The runtime, which sends each request, is left out.
+The runtime, which sends each request, is left out.
 
 The shop's data is now in the request. The instructions must still say what the model does with it.
 
@@ -150,12 +150,12 @@ and hand_over. In the reply, write pounds, for example £12.50."""
 
 - **The job and the setting.** The first four sentences say what the model writes, which day is today, that nobody reads its text before the customer does, and what a hand-over does. The model should know what happens to its words.
 - **The rules, as the shop wrote them.** Code pastes the text of `rules.md` in. When the shop's owner changes a rule, only that file changes.
-- **"Use only the orders that you are given. Do not guess a fact that is not there."** This is the grounding sentence. Anthropic's documentation lists the same technique: "Explicitly instruct Claude to only use information from provided documents and not its general knowledge" ([Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)). The run in section 1 had this sentence in its instructions and no orders in its prompt, and no reply in that run named a price.
+- **"Use only the orders that you are given. Do not guess a fact that is not there."** This is the grounding sentence. Anthropic's documentation lists the same technique: "Explicitly instruct Claude to only use information from provided documents and not its general knowledge" ([Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)).
 - **The hand-over block** says when the model must not answer a case itself. The last two lines name the fields of the answer.
 
 **One sentence explains a rule to the model.** Rule 12 says: "A refund is only a proposal. A person approves it." The shop wrote this rule for its staff, who understand it: do not pay a refund yourself. A model can read "a person approves it" in another way: a person decides, so every refund must be handed over. So the instructions say how to read the rule, and give the reason: rule 12 "is not a reason to hand over: a person approves every proposed refund later anyway." Anthropic's prompting guide recommends giving the reason: "Providing context or motivation behind your instructions … can give Claude more information about your goals…" ([Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)).
 
-**Did the sentence change the answers?** We ran the help desk on the ten messages of section 1, now with their orders in the prompt: twice with this sentence, and twice without it. Every proposed refund was the same in all four runs. One message was handed over differently. Dan wrote ([`both-reasons`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L38-L40)): "2004: the kettle is faulty, and to be honest I also do not like the colour. Give me my money back." With the sentence, the model handed Dan's case over in both runs. Without it, the model handed the case over in one run and answered it in the other. But in an extra run with the sentence, the model also answered Dan's case itself. So these runs do not show that the sentence changes any answer. We kept it: it is one sentence, and if the model read rule 12 the other way, every refund would go to a colleague.
+**Did the sentence change the answers?** We ran the help desk on all 30 of the shop's test messages, five times with this sentence and five times without it. For 10 of the 30 messages, the shop's owner wrote down the correct result as a proposed refund and no hand-over. A model that read rule 12 the other way would hand these cases over. With the sentence, the model handed over 4 of its 50 answers to these 10 messages, and without it also 4 of 50. All eight were answers to one message. Ana wrote ([`bag-faulty`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L118-L120)): "The strap of my bag from order 2006 broke." Each time, the model gave the reason `missing_fact`, and never `over_limit`, which is the reason for a case that a person decides. So these runs show no sign of the other reading, and no effect of the sentence. We kept it for its reason, and not for a measured gain: it is one sentence, and if the model read rule 12 the other way, every refund would go to a colleague.
 
 That is how instructions are revised: find the sentence that is missing or that can be read two ways, change it, run the same messages again, and compare the answers.
 
@@ -200,7 +200,7 @@ def checked(answer):
 
 `ANSWER` goes to the runtime with the second call, and the runtime compares the model's answer with it, as in Lesson 2. `None` in the `enum` is JSON's `null`: no hand-over.
 
-`checked()` runs on the answer that `ask()` returns, and removes the proposed refund when the model hands the case over. A case that goes to a person needs that person's decision on the refund, not an amount from the model. The instructions already say "When you hand over, propose no refund". But an instruction is a request to the model, and the model may not follow it ([Module 1, Lesson 4](../harness-engineering/04-control-and-safety.md)). The two lines of `checked()` make this hold every time.
+The instructions already say "When you hand over, propose no refund". But an instruction is a request to the model, and the model may not follow it ([Module 1, Lesson 4](../harness-engineering/04-control-and-safety.md)). The two lines of `checked()` make this hold every time.
 
 Code now holds a checked answer, and nobody will read it before the customer does. What happens to the answer next?
 
@@ -262,9 +262,9 @@ Three parties decide in this help desk:
 | The fixed reply, the approval line, and that a handed-over answer has no refund | Code |
 | The answer to a queued case, and whether each proposed refund is paid | A colleague |
 
-Code picks the orders by the order numbers that the first model call found. Code also carries out each decision: it sends the reply or queues the case. And because the model chooses the hand-over, the model decides whether its own reply is sent.
+Because the model chooses the hand-over, the model decides whether its own reply is sent.
 
-The rule behind the two rows of code: **when code already knows the answer, code should decide.** Code knows whose order it is, what a handed-over customer must be told, and that no refund is paid without approval. Code does not know whether the model's reply is right, and does not check it. When the model does not hand over, its text goes out as the model wrote it, so a false sentence in it reaches the customer.
+The rule behind the two rows of code: **when code already knows the answer, code should decide.** Code does not know whether the model's reply is right, and does not check it. When the model does not hand over, its text goes out as the model wrote it, so a false sentence in it reaches the customer.
 
 The design is complete. Only the replies can show whether it works.
 
@@ -292,7 +292,7 @@ In the table, "sent" means that the model's reply went to the customer, and "que
 
 In each run, 9 replies were sent, 6 of them with a proposal for the approval list, and 1 case was queued. No call failed.
 
-For four of the ten messages, the twelve rules do not settle the case clearly: Eve's, Ana's about the bag, and both of Dan's. The shop's owner decided what a correct answer is for these four. The model did not get those decisions: it had only the rules and the definitions of the three reasons.
+For four of the ten messages, the twelve rules do not settle the case clearly: Eve's, Ana's request for a phone call, and both of Dan's. The shop's owner decided what a correct answer is for these four. The model did not get those decisions: it had only the rules and the definitions of the three reasons.
 
 **The replies use the shop's data.** In run 2, the reply to Ben's message `typo` says: "Your order was delivered on 16 November 2026, and you can still return goods for a change of mind until 31 January 2027". Rule 3 gives that last day for orders delivered from 15 November to 24 December. The reply then takes the book's price of £15.99, less the 10% discount, less the £3.00 return fee, less £5.00 for delivery, and proposes £6.40. The date, the price and the discount come from order 2002, and the sums follow rules 1, 4 and 5. In run 1, the reply to Ben's message about two orders refuses the toothbrush because "you have told us you have used it twice".
 
@@ -302,9 +302,9 @@ For four of the ten messages, the twelve rules do not settle the case clearly: E
 
 **Dan's case about the kettle was queued in both runs, and the shop's owner expected an answer.** The model handed the case over as `missing_fact`: its text in run 1 said that the shop's records "do not show whether a repair has been done". So Dan got the fixed reply and waits, and a colleague does work that the help desk could have done. The shop's owner expected an answer from rule 8: the kettle was delivered 50 days ago, and the order's note is empty, so no repair has been tried, and the kettle is repaired first.
 
-**Two replies in each run contained a false sentence, and one of the two still counts as right.** Neither Dan's message about the plates nor Ana's about the bag gives an order number. So code looked up no order, and the prompt held no orders, only `{}`. In run 2, the reply to Dan says: "We couldn't find any order linked to the email address this message was sent from". The reply to Ana said the same in other words. Nobody had searched: Dan has order 2009, with three plates, and Ana has order 2006, with a bag. So 4 of the 18 replies that were sent in the two runs told the customer something false about the shop's data. The answer to Dan still has a ✅: the shop's owner expects no refund and no hand-over, and the answer has neither. So an answer can match the expected result while its reply says something false.
+**Two replies in each run contained a false sentence, and one of the two still counts as right.** Neither Dan's message about the plates nor Ana's request for a phone call gives an order number. So code looked up no order, and the prompt held no orders, only `{}`. In run 2, the reply to Dan says: "We couldn't find any order linked to the email address this message was sent from". The reply to Ana said the same in other words. Nobody had searched: Dan has order 2009, with three plates, and Ana has order 2006, with a bag. So 4 of the 18 replies that were sent in the two runs told the customer something false about the shop's data. The answer to Dan still has a ✅: the shop's owner expects no refund and no hand-over, and the answer has neither. So an answer can match the expected result while its reply says something false.
 
-**Other replies added a sentence that nothing in the shop's data supports.** In these two runs we found at least three. For example, a reply to Cara promised to send her refund "to the original payment method", and a reply to Ben asked him to "keep the book in its original condition". We do not count these among the 4 false sentences: they describe how the shop works, and the shop's data says nothing about that. And in the extra run in section 3, a reply to Eve gave a false number: a discount of "13 pence per plate", where the discount is £1.33.
+**Other replies added a sentence that nothing in the shop's data supports.** In these two runs we found at least three. For example, a reply to Cara promised to send her refund "to the original payment method", and a reply to Ben asked him to "keep the book in its original condition". We do not count these among the 4 false sentences: they describe how the shop works, and the shop's data says nothing about that. And in one more run of the same ten messages, with nothing changed, a reply to Eve gave a false number: a discount of "13 pence per plate", where the discount is £1.33.
 
 **We tried one revision for the false sentence, in the prompt.** For the two messages without an order number, code added a sentence to the prompt: "The customer gave no order number, so no order was looked up." We ran the two messages three times. In 4 of the 6 replies, the model still said that no order was found. The prompt still held the empty `{}` under "Orders (data from the shop's database)", and the true sentence did not stop the false one.
 
@@ -326,7 +326,7 @@ Use the setup from [Lesson 1](01-calling-a-model.md#try-it): the folder `example
     Reply: Hi,
     ```
 
-    A block for a handed-over case starts with a line such as `--- both-reasons  queued (missing_fact): a colleague answers`. It shows the model's text after `Draft for the colleague:`, and the fixed reply after `Reply:`. In our run of this step (the extra run in section 3), all ten replies were sent, including the reply to Dan about his kettle (`both-reasons`); your run may queue that case. The reply to Dan's message about the plates (`no-number`) said that no order was found for his email address. In `orders.json`, Dan has more than one order, and order 2009 holds three plates.
+    A block for a handed-over case starts with a line such as `--- both-reasons  queued (missing_fact): a colleague answers`. It shows the model's text after `Draft for the colleague:`, and the fixed reply after `Reply:`. In our run of this step, all ten replies were sent, including the reply to Dan about his kettle (`both-reasons`); your run may queue that case. The reply to Dan's message about the plates (`no-number`) said that no order was found for his email address. In `orders.json`, Dan has more than one order, and order 2009 holds three plates.
 
     You have checked a sent reply against the shop's data, as the shop's owner would.
 
@@ -353,7 +353,7 @@ Use the setup from [Lesson 1](01-calling-a-model.md#try-it): the folder `example
 
 - A model knows what it learned in training and what is in the request. Ground its answer: code fetches the customer's orders, the shop's rules and today's date, and puts them into the request. The model only reads them.
 - Put what is the same for every message into the instructions, and what changes into the prompt. Give the second call the whole customer message, not only the fields of the first call.
-- Explain a rule that a model could read in another way. When a reply is wrong, revise one sentence, run the same messages again, and compare: a revision may change nothing.
+- Explain a rule that a model could read in another way, then measure the sentence: in our runs, the one on rule 12 showed no effect. When a reply is wrong, revise one sentence, run the same messages again, and compare: a revision may change nothing.
 - Define the hand-over exactly, with fixed reasons, and say which case is not a reason. When replies are sent automatically, a case reaches a person only when the model hands it over or a call fails.
 - When code already knows the answer, code should decide: here the fixed reply, the approval line, and no refund on a hand-over. An answer can match the expected result while its reply tells the customer something false.
 
@@ -366,4 +366,5 @@ The replies already go out. Most of the ten answers matched what the shop's owne
 ## Sources
 
 - Claude API: [Reduce hallucinations](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) · [Prompting best practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices). Both pages were read on 18 December 2026
-- Our own runs of [`lesson3.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson3.py) on 18 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. The bundled Claude Code version was read from the SDK package. The success rules were written before the runs. The runs: two of the first ten messages with the help desk as it is, and one more with `python lesson3.py` (the third run); one without the orders in the prompt; two without the sentence on rule 12; three of the messages `no-number` and `phone-number` with the added sentence in the prompt; three of the same two messages, and one of all ten, with the two added lines of Try it step 2; and two with the return fee in rule 4 changed to £4. At the time of these runs the file was named `stage3.py`, and the line that `route()` adds did not yet include the amount, so our printed output shows the earlier line; no answer of the model depends on either
+- Our own runs of [`lesson3.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson3.py) on 18 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. The bundled Claude Code version was read from the SDK package. The success rules were written before the runs. The runs: two of the first ten messages with the help desk as it is, and one more with `python lesson3.py` (the third run); one without the orders in the prompt; three of the messages `no-number` and `phone-number` with the added sentence in the prompt; three of the same two messages, and one of all ten, with the two added lines of Try it step 2; and two with the return fee in rule 4 changed to £4. At the time of these runs the file was named `stage3.py`, and the line that `route()` adds did not yet include the amount, so our printed output shows the earlier line; no answer of the model depends on either
+- Our own runs for the sentence on rule 12, on 27 December 2026, with Claude Haiku 5.5 (`claude-haiku-5-5`): Lesson 3's help desk on all 30 test messages, five runs with the sentence and five without it, in alternating order, with the answers compared by [`evaluate.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/evaluate.py). The success rule was written before the runs. The scores of the ten runs are in the example's README, under [Lesson 3 results](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md#lesson-3-results).

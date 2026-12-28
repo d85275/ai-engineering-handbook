@@ -1,8 +1,8 @@
 # Lesson 2 — Output that code can use
 
-**Module 2 · Building AI features · Version 1.2.0 · Last revised 24 December 2026**
+**Module 2 · Building AI features · Version 1.2.1 · Last revised 28 December 2026**
 
-About 20 minutes. Read [Lesson 1](01-calling-a-model.md) first.
+About 20 minutes to read, and about 10 minutes for the exercises in Try it. Read [Lesson 1](01-calling-a-model.md) first.
 
 In Lesson 1 the help desk answered Ana in sentences, and told her that it has no order details. The shop's orders are in a file that code can read. But code needs an order number to find an order, and the order number is somewhere inside the customer's text.
 
@@ -138,6 +138,8 @@ async def ask(instructions, prompt, schema=None, model=MODEL):
 **The runtime gets the form filled in through a tool.** Claude Code adds a tool named `StructuredOutput` to the session, "and the agent calls it to return its answer" ([Structured outputs](https://code.claude.com/docs/en/agent-sdk/structured-outputs)). A tool call is a structured request from the model that other software handles ([Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md)). Here the runtime handles it: it compares the answer with your schema. When the answer does not fit, the runtime tells the model, and the model calls the tool again. In the documentation's words, "the SDK validates the output against it, re-prompting on mismatch". Your code only passes the schema.
 
 One run of ours printed the tool calls among the messages that `query()` returned. The model called `StructuredOutput` with the filled-in form as its input, and the result held the same form in its field `structured_output`. The result counted two turns. If your product logs the tool calls of an agent, the documentation advises you to skip the calls of `StructuredOutput`: they are how the answer comes back, not a step that the agent chose.
+
+`ask()` also has no time limit, which Lesson 1's help desk has. So a call that hangs waits as long as the runtime's time-out and retries allow ([Lesson 1](01-calling-a-model.md)). That is acceptable for the runs of this course, where no customer waits, but not in a product.
 
 Structured output also exists without the Agent SDK. The Messages API has the same feature for a single model request: the schema goes into the request field `output_config.format`, and the JSON comes back as the text of the response. We did not run this.
 
@@ -305,4 +307,4 @@ When the model reads the order number correctly, code now finds the order, and r
 
 - Claude Agent SDK: [Structured outputs](https://code.claude.com/docs/en/agent-sdk/structured-outputs) · [Python reference](https://code.claude.com/docs/en/agent-sdk/python) · [Troubleshooting](https://code.claude.com/docs/en/agent-sdk/troubleshooting#structured_output-is-none-but-the-result-says-success)
 - Claude API: [Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) · [Troubleshooting structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting)
-- Our own runs of [`lesson2.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson2.py), two runs on 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. The success rule was written before the runs. [`test_checks.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/test_checks.py) was run on 16 December 2026 without a model. On 17 December 2026, with the same versions: one run that printed the `StructuredOutput` tool call and the number of turns, and `lesson2.py no-number phone-number` three times with `null` in the form and three times without it. At the time of these runs the file `lesson2.py` was named `stage2.py`. The Agent SDK pages were read on 16 December 2026, and the two Claude API pages on 24 December 2026.
+- Our own runs of [`lesson2.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson2.py), two runs on 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. The success rule was written before the runs. [`test_checks.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/test_checks.py) was run on 16 December 2026 without a model. On 17 December 2026, with the same versions: one run that printed the `StructuredOutput` tool call and the number of turns, and `lesson2.py no-number phone-number` three times with `null` in the form and three times without it. No success rule was written for the runs of 17 December: the lesson reports what they printed. At the time of these runs the file `lesson2.py` was named `stage2.py`. The Agent SDK pages were read on 16 December 2026, and the two Claude API pages on 24 December 2026.

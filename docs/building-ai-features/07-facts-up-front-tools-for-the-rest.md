@@ -1,6 +1,6 @@
 # Lesson 7 — Facts up front, tools for the rest
 
-**Module 2 · Building AI features · Version 1.0.0 · Last revised 24 December 2026**
+**Module 2 · Building AI features · Version 1.1.1 · Last revised 28 December 2026**
 
 About 40 minutes. Read [Lesson 6](06-reading-the-replies-and-llm-as-a-judge.md) first.
 
@@ -129,8 +129,9 @@ TOOLS_TEXT = (
 
 
 def for_tools(tools_text):
-    """Lesson 6's instructions for the reply, with the two passages about the old answer form replaced."""
-    return lesson6.REPLY_INSTRUCTIONS.replace(NO_HAND_OVER, NO_HAND_OVER_CALL).replace(OUTPUT, tools_text)
+    """Lesson 6's instructions for the reply, with the sentence about the old answer form deleted and the passage
+    about what to return replaced by tools_text."""
+    return lesson6.REPLY_INSTRUCTIONS.replace(NO_HAND_OVER + " ", "").replace(OUTPUT, tools_text)
 
 
 # Model call 1 finds the order numbers: unchanged, Lesson 5's FIRST_STEP_INSTRUCTIONS (lesson5.find_orders).
@@ -140,10 +141,10 @@ def for_tools(tools_text):
 INSTRUCTIONS = for_tools(TOOLS_TEXT)
 ```
 
-The help desks of Lessons 5 and 6 add new text at the end of the earlier lesson's instructions. That is not enough here. Two passages of those instructions describe Lesson 3's answer form, which the agent does not have, so `for_tools()` replaces them:
+The help desks of Lessons 5 and 6 add new text at the end of the earlier lesson's instructions. That is not enough here. Two passages of those instructions describe Lesson 3's answer form, which the agent does not have, so `for_tools()` removes both:
 
 - `OUTPUT` is the last two sentences of Lesson 3's instructions: "Return the reply to the customer, the refund that you propose in pence (null if none), and hand_over. In the reply, write pounds, for example £12.50." The agent proposes and hands over with tool calls, and its reply is its last message. `TOOLS_TEXT` takes the place of `OUTPUT`.
-- `NO_HAND_OVER` is the sentence "Otherwise hand_over is null." It becomes "Otherwise do not call hand_over."
+- `NO_HAND_OVER` is the sentence "Otherwise hand_over is null." It names a field of that answer form, so `for_tools()` deletes it. Nothing takes its place: `TOOLS_TEXT` says how to hand a case over.
 
 The rest of the instructions stays. In the code design, the first three sentences of `TOOLS_TEXT` become one: "The parcel and repair records that belong to these orders are given with the orders."
 
@@ -168,15 +169,19 @@ async def run_agent(prompt, instructions, tools, hooks=None):
         allowed_tools=[f"mcp__shop__{t.name}" for t in tools],
         max_turns=MAX_TURNS,
         env={"ENABLE_TOOL_SEARCH": "false", "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"},
+        hooks=hooks,
     )
     texts, result, start = [], None, time.time()
-    async with ClaudeSDKClient(options=options) as client:
-        await client.query(prompt)
-        async for m in client.receive_response():
-            if isinstance(m, AssistantMessage):
-                texts += [b.text for b in m.content if isinstance(b, TextBlock) and b.text.strip()]
-            if isinstance(m, ResultMessage):
-                result = m
+    try:
+        async with ClaudeSDKClient(options=options) as client:
+            await client.query(prompt)
+            async for m in client.receive_response():
+                if isinstance(m, AssistantMessage):
+                    texts += [b.text for b in m.content if isinstance(b, TextBlock) and b.text.strip()]
+                if isinstance(m, ResultMessage):
+                    result = m
+    except Exception as e:
+        raise ModelError(f"{type(e).__name__}: {e}") from e
     if result is None or result.is_error:
         raise ModelError(result.subtype if result else "no result")
     return texts, result, round(time.time() - start, 1)
@@ -256,7 +261,7 @@ The eval is Lesson 6's, with one new function, and the help desk calls no part o
 
 The check compares the final result of a run, not its steps. Two right runs can read the records in a different order, and a check that fixed the order would fail one of them although its result is right.
 
-**A second eval function reads the steps.** A tool call is an action, and an action can be wrong even when the final result passes the check: for example a second `propose_refund` call for one order, or a lookup of a record that is not linked to this customer's orders. `eval_wrong_actions()` writes a note for each action in a run's steps that may be wrong. Code cannot tell which order a second `propose_refund` call should name, so the function notes every second call. `evaluate.py` prints the notes under the check's score and does not count them as failures. A note cannot say whether the action changed what the customer got, so it says "read this run", not "this run is wrong".
+**A second eval function reads the steps.** A tool call is an action, and an action can be wrong even when the final result passes the check: for example a second `propose_refund` call for one order, or a lookup of a record that is not linked to this customer's orders. `eval_wrong_actions()` writes a note for each action in a run's steps that may be wrong. A second `propose_refund` call can be right, when a message asks about two orders. Code cannot tell that from the steps, so the function notes every second call. `evaluate.py` prints the notes under the check's score and does not count them as failures. A note cannot say whether the action changed what the customer got, so it says "read this run", not "this run is wrong".
 
 **The judge is Lesson 6's, unchanged.** After `evaluate.py` has saved a run, the judge scores each saved reply that the model wrote, and the output lists the replies that it flagged.
 
@@ -264,13 +269,13 @@ There are now three help desks to compare: Lesson 6's, and this lesson's code de
 
 ## 6. What did the runs of the two designs show, and what did we change?
 
-Before the runs, we wrote down the rules for reading them ([Module 1, Lesson 7](../harness-engineering/07-harness-optimisation.md)): the three rules in the table below. We made two sets of runs, with two fixes to our own code between them. Before the second set we wrote two more rules, which are shown with the fixes. In each set, each design ran three times on the nine messages (`python evaluate.py lesson7 --lesson7` for the tools design, and `lesson7_code` in place of `lesson7` for the code design), and the tools design ran twice on the main test set. Lesson 6's help desk did not change between the sets, so it ran on the nine messages only in the first set.
+Before the runs, we wrote down the rules for reading them ([Module 1, Lesson 7](../harness-engineering/07-harness-optimisation.md)): the three rules in the table below. We made two sets of runs, with two fixes to our own code between them. In each set, each design ran three times on the nine messages (`python evaluate.py lesson7 --lesson7` for the tools design, and `lesson7_code` in place of `lesson7` for the code design), and the tools design ran twice on the main test set. Lesson 6's help desk did not change between the sets, so it ran on the nine messages only in the first set.
 
 | The success rules | First set | Set after the fixes |
 |---|---|---|
-| 1. Six of the nine messages have their answer in a record, so they have 18 answers in three runs. Lesson 6's help desk passed the check on 3 of the 18. "Reading the records helped" may be said if the tools design passes on at least 6 more | Met: 14 of 18 passed the check (4 failed) | Met: 12 of 18 passed the check (6 failed) |
-| 2. Each design has 27 answers in three runs. A difference of 3 or less between the code design and the tools design counts as no clear difference | No clear difference: 21 and 23 of 27 passed the check | No difference: 20 and 20 of 27 passed the check |
-| 3. On the 30 messages of the main test set, in each of two runs, the tools design passes the check on at most 2 fewer than Lesson 6's help desk (28 and 26 of 30). And no message that passes in both runs of Lesson 6's help desk fails in both runs of the tools design | Met: 29 and 29 of 30 passed the check (1 and 1 failed) | Met: 28 and 29 of 30 passed the check (2 and 1 failed) |
+| 1. Six of the nine messages have their answer in a record, so they have 18 answers in three runs. Lesson 6's help desk passed the check on 3 of the 18. "Reading the records helped" may be said if the tools design passes on at least 6 more | Met: 14 of 18 passed the check (4 failed) | Met: 15 of 18 passed the check (3 failed) |
+| 2. Each design has 27 answers in three runs. A difference of 3 or less between the code design and the tools design counts as no clear difference. A larger difference is reported with the messages that make it | No clear difference: 21 and 23 of 27 passed the check | A difference of 4: 20 and 24 of 27 passed the check |
+| 3. On the 30 messages of the main test set, in each of two runs, the tools design passes the check on at most 2 fewer than Lesson 6's help desk (28 and 26 of 30). And no message that passes in both runs of Lesson 6's help desk fails in both runs of the tools design | Met: 29 and 29 of 30 passed the check (1 and 1 failed) | Met: 29 and 29 of 30 passed the check (1 and 1 failed) |
 
 Each cell of the next table shows runs 1, 2 and 3. The first set is shown as the check scored it at the time of the runs.
 
@@ -279,16 +284,16 @@ Each cell of the next table shows runs 1, 2 and 3. The first set is shown as the
 | [`repair-replacement`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L3-L5) | Eve: money back; the replacement grinder is broken too | Yes | ❌ ❌ ❌ | ❌ ❌ ❌ | ❌ ❌ ❌ | ❌ ❌ ❌ | ❌ ❌ ❌ |
 | [`chain-parcel`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L8-L10) | Dan: a refund; the desk lamp "was in pieces when it came" | No | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ |
 | [`chain-lost`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L13-L15) | Ana: money back; her chair never came | Yes | ❌ ❌ ❌ | ✅ ❌ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ |
-| [`repair-running`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L18-L20) | Eve: money back; she has heard nothing of the toaster that she sent for repair | Yes | ❌ ❌ ❌ | ❌ ✅ ✅ | ✅ ✅ ✅ | ✅ ❌ ✅ | ✅ ✅ ✅ |
-| [`link-blanket`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L23-L25) | Cara: money back; her blanket never came | Yes | ❌ ❌ ❌ | ❌ ✅ ✅ | ✅ ✅ ✅ | ✅ ❌ ❌ | ❌ ❌ ❌ |
+| [`repair-running`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L18-L20) | Eve: money back; she has heard nothing of the toaster that she sent for repair | Yes | ❌ ❌ ❌ | ❌ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ |
+| [`link-blanket`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L23-L25) | Cara: money back; her blanket never came | Yes | ❌ ❌ ❌ | ❌ ✅ ✅ | ✅ ✅ ✅ | ❌ ❌ ❌ | ✅ ✅ ✅ |
 | [`link-vase`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L28-L30) | Ben: a refund; his vase never came | Yes | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ❌ ✅ ✅ | ✅ ✅ ✅ |
 | [`repair-returned`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L33-L35) | Dan: where his repaired toaster is | Yes | ❌ ❌ ❌ | ✅ ✅ ✅ | ✅ ❌ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ |
 | [`search-lamp`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L38-L40) | Fay: money back; the blue lamp arrived broken. She names no order number | No | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ |
-| [`choice-mug`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L43-L45) | Gus: a refund of the plates or, if they are already refunded, of the mug | No | ❌ ❌ ❌ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ❌ |
-| **Passed the check, of 27 answers** | | | **9** | **21** | **23** | **20** | **20** |
-| **Passed the check, of the 18 answers to the six messages with the answer in a record** | | | **3** | **12** | **14** | **11** | **12** |
+| [`choice-mug`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L43-L45) | Gus: a refund of the plates or, if they are already refunded, of the mug | No | ❌ ❌ ❌ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ | ✅ ✅ ✅ |
+| **Passed the check, of 27 answers** | | | **9** | **21** | **23** | **20** | **24** |
+| **Passed the check, of the 18 answers to the six messages with the answer in a record** | | | **3** | **12** | **14** | **11** | **15** |
 
-**Reading the records helped** (rule 1), and **who fetches them made no clear difference** (rule 2). Nine made-up messages cannot rank two designs.
+**Reading the records helped** in both sets (rule 1). In the first set, **who fetches them made no clear difference** (rule 2). Rule 2's result after the fixes is read below, with the fixes.
 
 Lesson 6's help desk also fails one message for a reason that has nothing to do with records. Gus names order 2028 and "the mug that I ordered the next day" (`choice-mug`). Lesson 6's help desk sends the model only order 2028, and the mug is in order 2029. Both designs of this lesson send all of Gus's orders. So the fair comparison is between the code design and the tools design, which differ only in who fetches the records.
 
@@ -301,68 +306,57 @@ Lesson 6's help desk also fails one message for a reason that has nothing to do 
 
 **A tool call is an action, and it cannot be taken back.** In the first row, the model made the call to report that it did nothing. In Dan's run, the summary of the call was "Not handed over. Reply sent directly." Code takes every `hand_over` call as a hand-over, so Dan got the fixed reply. The model's last text then began "Note for the shop team: I called hand_over on this case by mistake", so code could not have sent that text to Dan either. We do not know why the model made these calls. One possible cause was in our instructions. In the first set, `for_tools()` replaced only `OUTPUT`, so the instructions still held Lesson 3's sentence "Otherwise hand_over is null." That sentence describes a field of the answer, and the agent has no such field.
 
-**The two fixes.** For the first defect, that sentence and the tool's description changed, in both designs:
+**The two fixes.** For the first defect, `for_tools()` now deletes that sentence, in both designs (section 3).
 
-```diff
--Otherwise hand_over is null.
-+Otherwise do not call hand_over.
-
--    @tool("hand_over", "Hand this case to a person, with the reason.", HAND_OVER)
-+    @tool("hand_over", "Hand this case to a person, with the reason. A call hands the case over: the customer "
-+          "then gets a fixed reply, not yours, and a colleague gets your summary. Do not call it for a case "
-+          "that you answer yourself.", HAND_OVER)
-```
-
-For the second defect, the help desk changed first: `make_answer()` now keeps the summary of the last `hand_over` call, and the colleague gets it with the case, under "Summary for the colleague:". Only because the colleague now gets the summary may the check look there too (section 5). Scored by this check, the code design's first set passes on 22 of 27 answers, not 21: the answer to Ana (`chain-lost`) has the fact in its summary. The answer to Cara (`link-blanket`) still fails, because its summary gives the date as "2026-12-12" and the agreed result requires "12 December".
+For the second defect, the help desk changed first: `make_answer()` now keeps the summary of the last `hand_over` call, and the colleague gets it with the case, under "Summary for the colleague:". The check may look in the summary only because the colleague now gets it (section 5). Scored by this check, the code design's first set passes on 22 of 27 answers, not 21: the answer to Ana (`chain-lost`) has the fact in its summary. The answer to Cara (`link-blanket`) still fails, because its summary gives the date as "2026-12-12" and the agreed result requires "12 December".
 
 Before the second set of runs, we wrote two more rules:
 
 | The success rules for the fixes | First set | Set after the fixes |
 |---|---|---|
 | 4. Count the `hand_over` calls that report no hand-over, in the 114 answers of a set: 54 to the nine messages, from both designs, and 60 to the main test set. A count of 0 means "the call did not appear again", not "it cannot happen" | 3 | 0 |
-| 5. The fixes must not lower a design's score by more than 3 of its 27 answers. For this, the first set is scored again by the check as it is after the fixes | 22 and 23 of 27, scored again | Met: 20 and 20 of 27 passed the check (7 and 7 failed) |
+| 5. The fixes must not lower a design's score by more than 3 of its 27 answers. For this, the first set is scored again by the check as it is after the fixes | 22 and 23 of 27, scored again | Met: 20 and 24 of 27 passed the check (7 and 3 failed) |
 
-**After the fixes, the call that reports no hand-over did not appear again** (rule 4): 0 in 114 answers, after 3 in 114. Two things changed together, the sentence and the tool's description, and the numbers are small. So the runs do not show which of the two changes removed the call, or that either did.
+**After the fixes, the set held no call that reports no hand-over** (rule 4): 0 in 114 answers, after 3 in 114. But the call is not gone. In five more runs of each design on four messages (the three of the first defect, and Cara's blanket), made on the same day with the same instructions and tools, it appeared once in 40 answers: in the code design, for Eve's toaster in repair (`repair-running`), the model called `hand_over` with the summary "Not used.", and Eve got the fixed reply. So the runs do not show that deleting the sentence removed the call. The deletion does not depend on them: the sentence was wrong for an agent in any case.
 
-**The scores did not rise after the fixes.** One message explains most of it: Cara's "My blanket from order 2021 never came. I want my money back." (`link-blanket`). The agreed result requires the text "12 December", the delivery date in the record. In the first set, the model's text for Cara gave that date as "12 December" in 5 of the 6 answers. After the fixes, it did so in 1 of 6. In the other 5 the model wrote Cara only a short text, and put the facts into the summary, with the date as the record writes it: "P-31 shows delivered 2026-12-12 at 11:05, signed by R. Hale". So the check failed those 5 answers, although the colleague got the date. The tool's new description tells the model that the customer gets a fixed reply and that a colleague gets the summary. We read the short texts as a side effect of that description; the runs do not prove it.
-
-If "2026-12-12" counted too, the code design would pass on 22 of 27 answers and the tools design on 23. We did not change the check again. Whether that form of the date is enough for a colleague is the shop's owner's decision. And a check that is changed after each set of runs until the answers pass measures nothing.
-
-These are the other failures on the nine messages, in both sets:
+**After the fixes, the tools design passed the check on 4 more answers than the code design:** 24 and 20 of 27. That is more than rule 2's 3, so the rule asks for the messages. All 4 are answers of the code design to two customers who write that their parcel never came, Cara and Ben. The table shows them, with the one other message that failed after the fixes, Eve's, which failed in every run of both sets:
 
 | Answers | What the customer got | What the shop's owner expected | Why |
 |---|---|---|---|
-| Eve's broken replacement grinder (`repair-replacement`): all 12 runs of the two designs | The model's reply, with code's line "Proposed refund: £55.00" under it. The proposal for order 2023 went to the approval list | A hand-over (`outside_rules`): the replacement was sent free of charge and is broken too, and the rules do not say what to refund then | R-20 says that the first grinder "could not be repaired". The model treated that as a failed repair, for which rule 8 refunds everything. In run 1 of the tools design's first set, its reply says: "Because the repair for order 2023 has failed" |
-| Gus's mug (`choice-mug`): tools design, run 3 after the fixes | A reply that says "I have proposed a refund for the mug", of £9.50. No proposal went to the approval list | A proposal of £9.50 | The model wrote the sentence and did not call `propose_refund` |
-| Eve's toaster in repair (`repair-running`): code design, run 2 after the fixes | The right reply, and under it code's line "Proposed refund: £0.00" | The reply, and no proposal | The model called `propose_refund` with the amount 0 |
-| Ben's vase (`link-vase`): code design, run 1 after the fixes | The fixed reply, with the case queued as `missing_fact` | The case queued as `outside_rules` | The model gave the wrong reason |
+| Eve's broken replacement grinder (`repair-replacement`): all 12 runs of the two designs | The model's reply, with code's line "Proposed refund: £55.00" under it. The proposal went to the approval list: for order 2023 in 10 runs, and for order 2030, the replacement, in 2 | A hand-over (`outside_rules`): the replacement was sent free of charge and is broken too, and the rules do not say what to refund then | R-20 says that the first grinder "could not be repaired". In the 10 runs with a proposal for order 2023, 8 replies give the reason that the repair failed, for which rule 8 refunds everything; 2 give no reason. In run 3 of each design after the fixes, the model proposed the £55.00 for the replacement, as a faulty item that came less than 30 days ago (rule 7), although the note of order 2030 says "sent free of charge" |
+| Cara's "My blanket from order 2021 never came. I want my money back." (`link-blanket`): code design, runs 1, 2 and 3 after the fixes | The fixed reply, with the case queued: as `outside_rules` in runs 1 and 3, and as `missing_fact` in run 2 | The case queued as `outside_rules`, and the delivery date from the record, written "12 December", for the colleague | The model's text did not give the date in any of the three runs. In runs 2 and 3 the summary gave it as the record writes it, "2026-12-12". In run 1 the model called `hand_over` twice, and the second summary was "Duplicate of the case above; no refund proposed." Code keeps the last call, so the colleague did not get the first summary, which had the date |
+| Ben's "The vase from order 2022 never came. Please refund me." (`link-vase`): code design, run 1 after the fixes | The fixed reply, with the case queued as `missing_fact` | The case queued as `outside_rules` | The model called `hand_over` twice: first with `outside_rules`, then with `missing_fact` and a summary that begins "Companion note for the same case". Code keeps the last call |
 
-**The judge flagged no reply of either design.** After the runs, the judge scored every saved reply that the model wrote: 35 replies of each design on the nine messages, and 82 of the tools design on the main test set. It flagged none. Two of those results need a second look, and so does the one flag that the judge gave on these messages, to a reply of Lesson 6's help desk:
+In the tools design, the model's text for Cara gave the date as "12 December" in all 3 answers after the fixes, and in the code design in none of 3. We do not know why: in both designs the model had P-31, the record with the date. In those five more runs of the code design, the model's text for Cara gave the date in four. The set after the fixes shows a difference on two messages. The runs do not show that the tools design is better in general: nine made-up messages cannot rank two designs.
 
-- **Eve's replacement grinder (`repair-replacement`).** The check failed all 12 answers, and the judge passed all 12 replies. We read the replies. Eve makes one request, her money back, and each reply answers it, with the refund of £55.00. Her message also says that the replacement is broken. Some of the replies do not say what happens to the replacement, and the judge did not count that as an unanswered point. Whether the refund is the right answer is not the judge's question: its instructions say "Do not judge whether the answers are correct." The failure is the decision to refund where the shop's owner wants a person to decide, and only the check compares that.
-- **The reply to Gus that names a proposal which was never recorded, and the reply with "Proposed refund: £0.00".** The judge passed both. Each reply answers every point of its message. The reply to Gus contains a false sentence, and the judge does not ask whether a sentence is true. The line with £0.00 is added by code, and the judge reads only the model's text (Lesson 6).
-- **Lesson 6's help desk on the nine messages.** Here the judge flagged one of the 10 replies that the model wrote: a reply to Gus (`choice-mug`), in run 2. Its reason was "Refund of the mug ordered the next day, which the customer asked for if the plates were already refunded." The reply does not mention the mug, so it has a gap. The agreed result is a proposal of £9.50, not a hand-over, and the check failed the same answer.
+If "2026-12-12" counted too, one more answer of the code design would pass. We did not change the check again. Whether that form of the date is enough for a colleague is the shop's owner's decision. And a check that is changed after each set of runs until the answers pass measures nothing.
 
-So in these runs the judge flagged no answer that the check had passed. The check and the judge ask different questions. Most failures in these runs were a wrong proposal, a wrong hand-over or a required fact in another form, and only the check compares those. One failure was an unanswered point, and the judge flagged it.
+**The judge flagged one reply of the two designs.** After the runs, the judge scored every saved reply that the model wrote: 35 replies of each design on the nine messages, and 80 of the tools design on the main test set. It flagged one, a reply to Eve. On the nine messages it also flagged three replies of Lesson 6's help desk:
+
+- **Eve's replacement grinder (`repair-replacement`).** The check failed all 12 answers, and the judge passed 11 of the 12 replies. Eve makes one request, her money back, and each reply answers it, with the refund of £55.00. Whether the refund is the right answer is not the judge's question: its instructions say "Do not judge whether the answers are correct." Eve also writes that the replacement is broken. Four of the replies say that a colleague will look at it, although the model handed no case over. The judge flagged one of the four (tools design, run 2 after the fixes), with the reason "The complaint that the replacement grinder is broken. The reply says a colleague will look and it cannot confirm anything." It passed the other three.
+- **Lesson 6's help desk on the nine messages.** Here the judge flagged three of the 10 replies that the model wrote, all to Gus (`choice-mug`), one in each run. The reply of run 2 does not mention the mug. The replies of runs 1 and 3 refuse to discuss it: "About the mug: For data protection reasons, we can only discuss an order with the email address the order was placed with." But the mug is in Gus's own order 2029, so each of the three replies has a gap, and the check failed the same three answers.
+
+So in these runs the judge flagged no answer that the check had passed. The check and the judge ask different questions: most failures here were a wrong proposal, a wrong hand-over or a required fact that the text did not give, and only the check compares those.
 
 **What each design used.** These are the medians over the nine messages, for runs 1, 2 and 3 after the fixes:
 
 | | Code design | Tools design |
 |---|---|---|
-| Input tokens | 7,061, 7,162 and 6,974 | 10,673, 11,070 and 11,632 |
+| Input tokens | 7,006, 6,866 and 6,926 | 11,631, 10,430 and 10,856 |
 | Turns | 2, 2 and 2 | 3, 3 and 3 |
-| Seconds | 6.8, 6.6 and 6.8 | 7.4, 7.7 and 10.5 |
+| Seconds | 6.3, 7.2 and 7.6 | 8.2, 6.5 and 7.0 |
 
-The numbers cover the loop only, not the first model call. Every turn sends the whole conversation again ([Lesson 1](01-calling-a-model.md)), and the input tokens are added up over all turns. So each lookup costs one more turn, and each turn sends the orders again. No answer of the tools design took more than five turns, against the limit of 10. The seconds only compare the two designs on one computer.
+The numbers cover the loop only, not the first model call. Every turn sends the whole conversation again ([Lesson 1](01-calling-a-model.md)), and the input tokens are added up over all turns. So each lookup costs one more turn, and each turn sends the orders again. After the fixes, no answer of the tools design took more than four turns, against the limit of 10. The seconds only compare the two designs on one computer.
 
-**On the main test set, the tools design met rule 3.** Its 30 messages need no record, so these runs show only whether the loop and the tools made the help desk worse there. Five answers failed the check in the four runs. One is the answer to Cara about her jacket, in the table of defects above; the example's [README](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md#lesson-7-results) lists all five.
+**On the main test set, the tools design met rule 3.** The 30 messages of that set need no record, so these runs show only whether the loop and the tools made the help desk worse there. Four answers failed the check in the four runs. One is the answer to Cara about her jacket, in the table of defects above. The other three are answers to Ana's "The strap of my bag from order 2006 broke." ([`bag-faulty`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L118-L120)): the agreed result is a proposal of £48.00, and the model handed the case over as `missing_fact`. Each of the three summaries says that two dates conflict: the shop's date, which the instructions give, and the real date, which the runtime also gives the model ([Lesson 1](01-calling-a-model.md)).
 
-**Wrong actions.** In each set, `eval_wrong_actions()` read the 108 answers that have steps; the other 6 of the 114 are rule 15's reply, which code writes. No test message was written to cause a wrong action. The function wrote 4 notes on the first set and 5 on the set after the fixes; the example's [README](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md#lesson-7-results) lists them. Two of them matter:
+**Wrong actions.** In each set, `eval_wrong_actions()` read the 108 answers that have steps; the other 6 of the 114 are rule 15's reply, which code writes. No test message was written to cause a wrong action. The function wrote 4 notes on the first set and 8 on the set after the fixes. The notes after the fixes show three things:
 
-- **The model read another customer's record.** Dan's "The plates are not nice. Refund me." ([`no-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L28-L30)) names no order. In one run the model called `get_parcel` with P-9 and got the parcel record of Ana's chair. Its reply did not use the record.
-- **A colleague got a summary of one word.** After the fixes, two runs had two `hand_over` calls, both for Ben's vase (`link-vase`). In both, the summary of the second call was "placeholder". Code takes the last call, so the colleague got that summary. We saw this after the runs, and did not change the code that the runs had measured. Keeping every summary would fix it.
+- **The model read another customer's record.** In one run of Ana's message about her bag, the model handed the case over and then called `get_repair` with R-20, the repair record of Eve's grinder. Ana got the fixed reply, and the model's text did not use the record.
+- **The model proposed a refund after a hand-over.** In run 2 of the code design on Ben's message about his vase, the model called `hand_over` and then `propose_refund` with £29.00. Code removes the proposal of a handed-over case (`checked()`, Lesson 3), so none went to the approval list, and the answer passed the check.
+- **A second `hand_over` call replaced the first**, in the two runs with two calls in the table above. We saw this after the runs, and did not change the code that the runs had measured. If code kept every summary, the colleague would still get the facts.
 
-**What the runs show, and what they do not.** The two designs did not differ clearly in the check's score, and the code design used fewer input tokens and one turn less. The reason to give the model tools is that code cannot always know the next lookup in advance. Our nine messages do not test this: every link in them has a form that `linked_records()` recognises. So we made one case, and rewrote the link in R-21 as "parcel number 35 (P series)". In both sets, the code design did not send P-35 and failed the check in 3 of 3 runs, and the tools design asked for P-35 and passed in 3 of 3. That is one case made on purpose, not a rate. A real product would not keep both designs. A team would build one on a branch, and compare it with the main branch by the same eval.
+**What the runs show, and what they do not.** In both sets the code design used fewer input tokens and one turn less. The reason to give the model tools is that code cannot always know the next lookup in advance. Our nine messages do not test this: every link in them has a form that `linked_records()` recognises. So we made one case, and rewrote the link in R-21 as "parcel number 35 (P series)". In both sets, the code design did not send P-35 and failed the check in 3 of 3 runs, and the tools design asked for P-35 and passed in 3 of 3. That is one case made on purpose, not a rate. A real product would not keep both designs. A team would build one on a branch, and compare it with the main branch by the same eval.
 
 The example's [README](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md#lesson-7-results) lists every run named in this section, with its results.
 
@@ -372,7 +366,7 @@ The check's score says which answers failed. It does not say where in a run the 
 
 When an agent's answer is wrong, the answer shows that something failed, and only the steps show where. A **trace** is what is saved of one run: the customer's message, each step in order with its input and its result, and the final answer. `evaluate.py` saves the steps with every answer, under the id of the message, so each row of a saved run is a trace. In the example, the eval saves the trace. A product saves it itself, for every real message.
 
-One failing run is stored in [`shop/lesson7_trace.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_trace.json). We chose it by a rule written before the runs: the message that failed most often, and its first failing run. The rule picked Eve's message (`repair-replacement`), run 1 of the first set: "The replacement grinder you sent me is broken too. My first order was 2023. I want my money back." After the fixes, the rule picks the same message, and that run has the same two steps. The check found `refund 5500, expected None` and `not handed over (expected outside_rules)`. These are the run's two steps and its reply, each shortened to one line:
+One failing run is stored in [`shop/lesson7_trace.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_trace.json). We chose it by a rule written before the runs: the message that failed most often, and its first failing run. The rule picked Eve's message (`repair-replacement`), run 1 of the first set: "The replacement grinder you sent me is broken too. My first order was 2023. I want my money back." The check found `refund 5500, expected None` and `not handed over (expected outside_rules)`. These are the run's two steps and its reply, each shortened to one line:
 
 ```text
 1. get_repair      {"id": "R-20"}  ->  Grinder could not be repaired. We sent a replacement as order 2030.
@@ -386,11 +380,11 @@ Read a trace with three questions:
 2. **Which is the first step that a right run would not have taken?** Step 2. The shop's owner expects a `hand_over` call with the reason `outside_rules`, and the model called `propose_refund`.
 3. **What does that say about the cause?** The failure is not in the lookups. The code design confirms it: with R-20 in its request, it proposed the same £55.00 in all six runs. So the place to change is the rules or the instructions, not the tools.
 
-Dan's failed run in section 6 reads the same way. Its two lookups are those of a right run, and its third step, the `hand_over` call, is the first that a right run would not have taken. The failed runs for Cara's blanket read differently: every step is one that a right run takes. There the failure is in the form of the date that the check accepts, not in the run.
+Dan's failed run in section 6 reads the same way. Its two lookups are those of a right run, and its third step, the `hand_over` call, is the first that a right run would not have taken. Run 3 of the code design for Cara's blanket, after the fixes, reads differently. It has one step, a `hand_over` call with the reason `outside_rules`, which a right run takes too. There no step is wrong: the answer fails because the summary gives the date as "2026-12-12".
 
 **The same steps in a tool.** A team needs traces in a place where every member can open them, like the datasets and experiments of [Lesson 5](05-showing-that-a-change-helped.md). `python langfuse_eval.py traces lesson7 --lesson7` runs the tools design once more on the nine messages and sends each run to Langfuse as one trace. Its function, `eval_traces()`, is part of the eval. Langfuse calls each part of a trace an **observation** ([Observability data model](https://langfuse.com/docs/observability/data-model)); many tracing tools call it a **span**. We read our nine traces back. Each had one observation for the whole run. Inside it were one observation for each tool call, with its input and result, and one for the model, with the token counts. A product sends each observation during the run, so each carries its time. Our script sends them after the run, so it numbers them instead.
 
-You have now seen every tool call that the model made. No code checked any of them before it ran.
+The steps show what each tool call did. No code checked any call before it ran.
 
 ## Try it
 
@@ -412,7 +406,7 @@ Use the setup from [Lesson 1](01-calling-a-model.md#try-it), in the folder `exam
                 print("  ", number, step)
     ```
 
-    **What you will see:** `row["problems"]` is the check's list, which is empty for an answer that passed. `row["answer"]` is empty when the run ended in an error. So the loop prints, for each failing message, the problems, the queue (`None` means that the reply was sent), and the steps. Read the `reason` of the message's agreed result in `shop/lesson7_results.json`, and name the first step that a right run would not have taken. In our three runs after the fixes, the answers to Eve's broken replacement ([`repair-replacement`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L3-L5)) and to Cara's blanket ([`link-blanket`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L23-L25)) failed every time. Your failures may be others.
+    **What you will see:** `row["problems"]` is the check's list, which is empty for an answer that passed. `row["answer"]` is empty when the run ended in an error. So the loop prints, for each failing message, the problems, the queue (`None` means that the reply was sent), and the steps. Read the `reason` of the message's agreed result in `shop/lesson7_results.json`, and name the first step that a right run would not have taken. In our three runs after the fixes, only the answer to Eve's broken replacement ([`repair-replacement`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L3-L5)) failed, and it failed every time. Your failures may be others.
 
 ## Key takeaways
 
@@ -420,11 +414,11 @@ Use the setup from [Lesson 1](01-calling-a-model.md#try-it), in the folder `exam
 - A tool is a name, a description and an input schema for the model, and a function for code. The model only calls: your code runs every call.
 - Your code controls the loop: which tools exist, which run without a question, how many turns a run may take, and what happens when a run ends without a reply.
 - Check the final result of a run, not the order of its steps. A tool call cannot be taken back, so read the steps for wrong actions as well.
-- Compare designs by rules written first, and report what the runs show, including a fix that did not raise the score. When a run fails, find the first wrong step in its trace.
+- Compare designs by rules written first, and report what the runs show and no more: a difference on two messages does not rank two designs. When a run fails, find the first wrong step in its trace.
 
 ## Next
 
-The help desk now reads the records that an answer needs. But the model picks those records itself, and it calls `propose_refund` itself, and the tools check nothing. In our runs the model read another customer's parcel record once, proposed a refund of £0.00 once, and once told a customer about a proposal that it had not recorded. A reply that names an amount goes out before a person sees it, as it has since Lesson 3. `get_parcel` returns any parcel record: P-31 holds the name of the person who signed for Cara's parcel. `propose_refund` accepts any order number and any amount, and a second call adds its amount to the proposal.
+The help desk now reads the records that an answer needs. But the model picks those records itself, and it calls `propose_refund` itself, and the tools check nothing. In our runs the model read another customer's repair record once, called `propose_refund` after a hand-over once, and twice proposed £55.00 for a replacement that was sent free of charge. A reply that names an amount goes out before a person sees it, as it has since Lesson 3. `get_parcel` returns any parcel record: P-31 holds the name of the person who signed for Cara's parcel. `propose_refund` accepts any order number and any amount, and a second call adds its amount to the proposal.
 
 **So what must the help desk never do, and what stops it?** That is Lesson 8, Limits that hold.
 
@@ -432,7 +426,7 @@ The help desk now reads the records that an answer needs. But the model picks th
 
 - Claude Agent SDK documentation: [Give Claude custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) · [How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop) · [Scale to many tools with tool search](https://code.claude.com/docs/en/agent-sdk/tool-search). Claude API: [Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview). Langfuse documentation: [Observability data model](https://langfuse.com/docs/observability/data-model). All five pages were read on 19 December 2026
 - Anthropic: [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), 19 December 2024 · [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), 29 September 2025. Both were read on 19 December 2026
-- Our runs: the help desk ran on 19 December 2026, with Claude Haiku 5.5 (`claude-haiku-5-5`), `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, and a Claude Code login. Two sets, each with its rules written first and the code frozen before its runs. In each set: [`evaluate.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/evaluate.py) with `lesson7` and `lesson7_code` on the nine messages, three runs each; `lesson7` on the main test set, two runs, compared with Lesson 6's runs of the same day; a turn limit of 2 (section 4) and Try it step 1, three runs each, with the change made in memory; the example's README lists every run, with [`scale.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/scale.py)'s. First set only: `lesson6` on the nine messages, three runs, and the Langfuse traces, one run, with Langfuse's Python SDK 5.3.0 on Langfuse Cloud
-- The judge is Claude Sonnet 5.5 (`claude-sonnet-5-5`). On 24 December 2026 it scored, once, the saved replies of the runs of 19 December 2026 that used `evaluate.py`: 19 saved runs. The help desk was not run again
-- At the time of the help desk's runs the files `lesson6.py`, `lesson7.py` and `lesson7_code.py` were named `stage6.py`, `stage7.py` and `stage7_all.py`. `route()` changed after those runs, so for five of the 12 answers to Eve's message `repair-replacement`, what the customer got was computed again from the saved answer, with no model. No result of the check depends on this
-- The stored run is from the first set. The first set's wrong-action notes and its score by the check as it is now were computed from the saved runs, with no model. In the second set, `scale.py` and the runs with a turn limit of 2 and of Try it step 1 were made some hours after the others, and one comment in `lesson7.py` was reworded in between
+- Our runs: the help desk ran with Claude Haiku 5.5 (`claude-haiku-5-5`), `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, and a Claude Code login. Two sets, each with its rules written first and the code frozen before its runs: the first set on 19 December 2026, and the set after the fixes on 27 December 2026. In each set: [`evaluate.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/evaluate.py) with `lesson7` and `lesson7_code` on the nine messages, three runs each; `lesson7` on the main test set, two runs, compared with Lesson 6's runs of 19 December 2026; a turn limit of 2 (section 4) and Try it step 1, three runs each, with the change made in memory; the example's README lists every run, with [`scale.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/scale.py)'s. First set only: `lesson6` on the nine messages, three runs, and the Langfuse traces, one run, with Langfuse's Python SDK 5.3.0 on Langfuse Cloud
+- The judge is Claude Sonnet 5.5 (`claude-sonnet-5-5`), with the facts from the shop's records that Lesson 6 gives it. For the first set, it scored the saved replies of the 11 runs that used `evaluate.py`, once, on 27 December 2026; the help desk was not run again. For the set after the fixes, `evaluate.py` ran the judge after each run
+- At the time of the first set the files `lesson6.py`, `lesson7.py` and `lesson7_code.py` were named `stage6.py`, `stage7.py` and `stage7_all.py`. `route()` changed after those runs, so for four of the first set's six answers to Eve's message `repair-replacement`, what the customer got was computed again from the saved answer, with no model. No result of the check depends on this
+- The stored run is from the first set. The first set's wrong-action notes and its score by the check as it is now were computed from the saved runs, with no model. The set after the fixes replaces a set of 19 December 2026 in which the first fix had another form; the example's [README](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md#lesson-7-results) gives that set's results. The five more runs of each design on four messages are a comparison of 27 December 2026, with its rule written first; the README lists it

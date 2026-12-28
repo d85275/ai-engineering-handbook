@@ -1,8 +1,8 @@
 # Lesson 1 — Calling a model
 
-**Module 2 · Building AI features · Version 1.3.0 · Last revised 24 December 2026**
+**Module 2 · Building AI features · Version 1.3.1 · Last revised 28 December 2026**
 
-About 25 minutes. Read Module 1 first, especially [Lesson 1](../harness-engineering/01-agent-architecture.md) and [Lesson 2](../harness-engineering/02-context-engineering.md).
+About 25 minutes to read, and about ten minutes for Try it. Read Module 1 first, especially [Lesson 1](../harness-engineering/01-agent-architecture.md) and [Lesson 2](../harness-engineering/02-context-engineering.md).
 
 Module 1 ended with a setup that you can test and keep small. But in every lesson, a program that someone else built asked the model for you. Claude Code sent each model request, kept the session and counted the tokens. In Module 2 you build an AI feature yourself, so your own code has to ask.
 
@@ -185,9 +185,9 @@ Every one of these tokens is counted on somebody's account. So far, the script h
 
 ## 4. Which login does the call use?
 
-The script contains no key and no password. In our runs, the runtime used the Claude Code login on the computer. The SDK's Quickstart describes how to set up an API key, or the credentials of a cloud provider such as Amazon Bedrock. It does not describe the Claude Code login. So this login is what we tested, not a setup that the Quickstart describes.
+The script contains no key and no password. In our runs, the runtime used the Claude Code login on the computer. The SDK's Quickstart describes how to set up an API key, or the credentials of a cloud provider such as Amazon Bedrock. It does not describe the Claude Code login.
 
-That is acceptable for learning, and only for learning. When you log in to Claude Code with a Claude subscription, that is a claude.ai login, and the SDK's documentation says ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)):
+Using this login is acceptable for learning, and only for learning. When you log in to Claude Code with a Claude subscription, that is a claude.ai login, and the SDK's documentation says ([Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview)):
 
 > Unless previously approved, Anthropic does not allow third party developers to offer claude.ai login or rate limits for their products, including agents built on the Claude Agent SDK. Use the API key authentication methods described in the Quickstart instead.
 
@@ -264,7 +264,7 @@ Code that prints the text of every `AssistantMessage` would send this text to a 
   failed: no answer within 0.01 seconds
 ```
 
-We measured this in a session. For a single `query()` call, the reference says that the SDK raises a `ResultError` when the run ends with an error result. We did not test that. In both cases the rule is the same: **check the result before you use the text.**
+We tested the unknown model in a session. For a single `query()` call, the reference says that the SDK raises a `ResultError` when the run ends with an error result. We did not test that. In both cases the rule is the same: **check the result before you use the text.**
 
 In this lesson the runtime kept the session and reported the token counts, and it would have tried a failed request again. A product that sends its requests to the model's API directly does each of these in its own code. So it helps to know what that request looks like.
 
@@ -327,8 +327,6 @@ Use a normal terminal, not a terminal inside a Claude Code session. A shell insi
 
     **What you will see:** three answers. The third answer should say Ana, although only the first customer message gave the name. The third input total should be the largest of the three. In our check run, the totals were 631, 729 and 822. Totals vary a little between runs, because each answer is worded differently, and earlier answers are part of later requests.
 
-    Each message is one request on your own login, and the request grows with every message.
-
 4. Run `python lesson1.py --fail`.
 
     **What you will see:** the two reports of section 5, each with `failed:`, and the program does not crash. The runtime may also print a line of its own that starts with `[claude-code:unrecognized_model]`.
@@ -352,4 +350,4 @@ The help desk can now answer, and continue a conversation. But each answer is a 
 - Claude Agent SDK: [Overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) · [Quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart) · [Python reference](https://code.claude.com/docs/en/agent-sdk/python) · [Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) · [Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features) · [Modifying system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) · [Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop) · [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
 - Claude Code: [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching) · [Error reference](https://code.claude.com/docs/en/errors) · [Environment variables](https://code.claude.com/docs/en/env-vars) · [Model configuration](https://code.claude.com/docs/en/model-config)
 - Claude API: [Messages API reference](https://platform.claude.com/docs/en/api/messages) · [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) · [Errors](https://platform.claude.com/docs/en/api/errors) · [Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming) · [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
-- Our own runs of [`lesson1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson1.py) and `lesson1.py --fail`, 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. Two more runs on the same day, with the same versions: a check run of `lesson1.py` with a third message, and, hours later, the cache run, made with a short script that uses `lesson1.py`'s options and messages and prints the whole `usage` field. The test of a session after a time-out: two runs on 17 December 2026, with the same versions, with the same result in both: no answer in time, then the late answer, then BANANA. The values of `is_error` and `subtype` for the unknown model are from a run on 15 December 2026 of a version of the script that printed the text before it checked the result. The runtime's date and the account's email address: read in a logged request on 21 December 2026. The two dates in one answer: a run of Lesson 7's help desk on 19 December 2026. At the time of the runs of 15 and 17 December the file `lesson1.py` was named `stage1.py`. All documentation pages were read between 15 and 17 December 2026. Five were read again on 24 December 2026: [Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features), Modifying system prompts, the Quickstart, the Error reference and the Python reference.
+- Our own runs of [`lesson1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson1.py) and `lesson1.py --fail`, 15 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. Two more runs on the same day, with the same versions: a check run of `lesson1.py` with a third message, and, hours later, the cache run, made with a short script that uses `lesson1.py`'s options and messages and prints the whole `usage` field. The test of a session after a time-out: two runs on 17 December 2026, with the same versions, with the same result in both: no answer in time, then the late answer, then BANANA. The values of `is_error` and `subtype` for the unknown model are from a run on 15 December 2026 of a version of the script that printed the text before it checked the result. The runtime's date and the account's email address: read in a logged request on 21 December 2026. The two dates in one answer: a run of Lesson 7's help desk on 19 December 2026. At the time of the runs of 15 and 17 December the file `lesson1.py` was named `stage1.py`. The `env` option was added after the runs of 15 December; the test computer had no memory notes (see the example's README). All documentation pages were read between 15 and 17 December 2026. Five were read again on 24 December 2026: [Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features), Modifying system prompts, the Quickstart, the Error reference and the Python reference.

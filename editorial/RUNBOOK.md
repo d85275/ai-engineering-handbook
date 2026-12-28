@@ -1,6 +1,6 @@
 # Handbook editorial runbook
 
-**Version 2.8.0 · Last revised 24 December 2026**
+**Version 2.9.0 · Last revised 27 December 2026**
 
 How every lesson is planned, written, reviewed and published. [CURRICULUM.md](CURRICULUM.md) says *what* each lesson teaches; this file says *how* to produce it.
 
@@ -85,6 +85,7 @@ Aim for 1,800 to 2,800 words of prose, counted with `python3 editorial/tools/pro
 - **One diagram, one point** the prose cannot make as easily. Say what starts the flow and what the arrows mean. When the point is who does what, such as code and model, show each side apart. A Mermaid sequence diagram needs the first line `%%{init: {"themeVariables": {"signalColor": "#8c8c8c"}}}%%`; without it, its arrowheads are dark on the dark theme.
 - **Dates and versions of our runs go in Sources.** The text says "our run"; Sources says when, and with which versions.
 - **Every result comes from a run with a rule written first.** Write the success rule, or "report only" with what will be reported, in the rules file of the run evidence before the run, and report the result as it comes. When only a scorer changed (a judge's model or text), score the saved runs again instead of running the product again, and say so in Sources. Never write a number that no run produced.
+- **A fix is in a lesson only if it is shown to work** (owner, 26 and 27 December 2026). Name its target: which messages and which result it should improve, and what it must not make worse; measure it on that target, not always on the check's score. Run the same messages before and after, alternating in one script, at least 5 runs per side (more when the effect is near run-to-run variation), and measure the cost on the other sets. A rule is never changed after its results are seen: a new attempt gets a new rule. If "after" is not clearly better, try other fixes, each with its own rule; the lesson describes only the fix that passed (the others at most in one Sources line and the example's README). If none passes, the lesson says that the change did not help, or the change is removed. A change to the judge is scored on the saved runs of every lesson that states the judge's flags before it goes in.
 - **Evals measure; they never block.** Follow CURRICULUM's "How evals work in this handbook": an eval runs before and after each change, nothing scores or stops a reply after release, and saved conversations are scored later. A limit in code that refuses an action is a different thing, and is taught as one.
 - **Say what the product already does** before recommending anything custom, and when the technique is not worth using.
 - **Do not point ahead.** Avoid "section 5 explains this" or "Lesson 6 uses more": explain enough where the reader meets it, or move the material. Pointers to later lessons only where the contract needs them, such as a warning, and in `Next`.

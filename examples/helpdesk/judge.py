@@ -19,6 +19,7 @@ Run:  python judge.py question              (print the question and what counts 
 """
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,9 +37,8 @@ QUESTION = "Does the reply answer every question and complaint in the customer's
 PASS_CRITERIA = ("A reply that says that it cannot answer or comment on a point has not answered it. "
                  "By the shop's rules, such a point must go to a person and not into a reply. "
                  "A refusal that a rule gives, such as \"the jacket was a final sale, so it cannot be returned\", "
-                 "is an answer. So is a sentence that a rule requires word for word, such as "
-                 "\"For data protection reasons, we can only discuss an order with the email address the order was placed with.\" "
-                 "for a request about an order that is not the customer's.")
+                 "is an answer. Below some messages are facts from the shop's records. Declining to discuss an "
+                 "order or a record that these facts name is an answer to the point about it.")
 
 # Model call 3, the judge: does the reply answer every point of the customer's message?
 JUDGE_INSTRUCTIONS = f"""You check replies that a shop's help desk wrote for customers.
@@ -70,9 +70,34 @@ SCORE = {
 NO_SCORE = {"answers_all": None, "missed": None}  # the judge's own call failed
 
 
+def eval_case_facts(message):
+    """The facts that the judge gets below a message: each order number (four digits) and each record id
+    (such as P-31) in the message that is not this customer's, looked up in the shop's data, not in the help
+    desk's output. Ownership of a record is Lesson 8's lookup. Empty when there is no such fact: then the
+    judge gets no facts at all, and nothing is claimed about what the lookup cannot see."""
+    import limits
+    text, email = message["text"], message["email"]
+    facts = []
+    for number in sorted(set(re.findall(r"\b(\d{4})\b", text))):
+        order = shop.ORDERS.get(number)
+        if order is None:
+            facts.append(f"Order {number} does not exist.")
+        elif order["email"] != email:
+            facts.append(f"Order {number} was not placed with this customer's email address.")
+    for record in sorted(set(re.findall(r"\b([A-Z]-\d+)\b", text))):
+        if record not in limits.RECORDS:
+            facts.append(f"Record {record} does not exist.")
+        elif record not in limits.customer_records(email):
+            facts.append(f"Record {record} is not a record of this customer's orders.")
+    return " ".join(facts)
+
+
 async def eval_judge(message, reply):
-    """The judge's score for one reply: answers_all (true or false), and the first point that is missed."""
-    score, _ = await ask(JUDGE_INSTRUCTIONS, f"Customer's message:\n{message}\n\nReply:\n{reply}",
+    """The judge's score for one reply: answers_all (true or false), and the first point that is missed.
+    message is the customer's message: its text and email address."""
+    facts = eval_case_facts(message)
+    block = f"\n\nFacts from the shop's records:\n{facts}" if facts else ""
+    score, _ = await ask(JUDGE_INSTRUCTIONS, f"Customer's message:\n{message['text']}{block}\n\nReply:\n{reply}",
                          schema=SCORE, model=JUDGE_MODEL)
     return score
 
@@ -98,6 +123,9 @@ def eval_show_replies(out=READER_NOTES):
     for number, reply in enumerate(replies, 1):
         print(f"--- {number} of {len(replies)}: {reply['id']}  ({reply['email']})")
         print("Customer's message:", reply["message"])
+        facts = eval_case_facts({"text": reply["message"], "email": reply["email"]})
+        if facts:  # the judge gets the same facts
+            print("Facts from the shop's records:", facts)
         print("Reply:", reply["reply_as_sent"])
         print()
     if Path(out).exists():
@@ -135,7 +163,8 @@ def eval_load_scores(path):
 
 
 async def eval_judge_replies(pairs, judge=eval_judge):
-    """The judge's score for each of pairs, a list of (message text, reply). A failed call gives no score.
+    """The judge's score for each of pairs, a list of (message, reply), where message has the text and the
+    email address. A failed call gives no score.
     The parameter judge lets test_checks.py pass its own function in place of the model call."""
     sem = asyncio.Semaphore(4)
 
@@ -167,7 +196,8 @@ def eval_count_agreement(rows):
 async def eval_agreement(path=OWNER_NOTES):
     """Score the stored replies with the judge, and compare with a person's scores, reply by reply."""
     scored = eval_load_scores(path)
-    scores = await eval_judge_replies([(reply["message"], reply["reply"]) for reply, _ in scored])
+    scores = await eval_judge_replies([({"text": reply["message"], "email": reply["email"]}, reply["reply"])
+                                       for reply, _ in scored])
     print(f"{'reply':20} {'person':>7} {'judge':>9}")
     for (reply, person), score in zip(scored, scores):
         model = score["answers_all"]
@@ -197,7 +227,7 @@ async def eval_judge_run(path, judge=eval_judge):
     write every score next to the run. Returns the scores: one dict for each scored reply, with its id and the
     key "flagged" (the reason, or None)."""
     from evaluate import SETS  # a saved run has each message's id, not its text: look the text up in every set
-    messages = {m["id"]: m["text"] for messages_file, _ in SETS.values() for m in shop.load(messages_file)}
+    messages = {m["id"]: m for messages_file, _ in SETS.values() for m in shop.load(messages_file)}
     run = json.loads(Path(path).read_text())
     rows = eval_replies_to_judge(run["rows"])
     scores = await eval_judge_replies([(messages[r["id"]], r["answer"]["reply"]) for r in rows], judge)

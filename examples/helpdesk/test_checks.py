@@ -152,7 +152,7 @@ def test_the_judge_scores_a_saved_run_afterwards():  # Lesson 6: judge.py run, w
     calls = []
 
     async def eval_judge(message, reply):
-        calls.append((message, reply))
+        calls.append((message["text"], reply))
         if reply == "No score":
             raise ModelError("no result")
         return {"answers_all": reply != "Gap", "missed": "the neighbour's price" if reply == "Gap" else None}
@@ -243,6 +243,25 @@ def test_lesson_6_adds_to_lesson_5s_instructions():  # Lesson 6: one pattern, as
     assert judge.QUESTION in judge.JUDGE_INSTRUCTIONS and judge.PASS_CRITERIA in judge.JUDGE_INSTRUCTIONS
     assert all(sentence in judge.JUDGE_INSTRUCTIONS for sentence in judge.JUDGE_ONLY)  # the text that a person gets
     assert "a colleague will answer it" not in judge.JUDGE_INSTRUCTIONS
+
+
+def test_the_judge_gets_facts_only_from_the_shops_data():  # Lesson 6: the facts below the message, no model
+    import judge
+    import shop
+    from evaluate import SETS
+    def facts(email, text):
+        return judge.eval_case_facts({"email": email, "text": text})
+    assert facts("ben@example.com", "Where is order 9999?") == "Order 9999 does not exist."
+    assert facts("ben@example.com", "Please refund the bag from order 2006.") == \
+        "Order 2006 was not placed with this customer's email address."
+    assert facts("ana@example.com", "Who signed for parcel P-31?") == \
+        "Record P-31 is not a record of this customer's orders."  # Lesson 8's index decides whose a record is
+    assert facts("ben@example.com", "Ref ORD-2002/A, please refund it.") == ""  # the customer's own order: no fact
+    assert facts("ben@example.com", "My sister's bag, please refund it.") == ""  # no number: nothing is claimed
+    with_facts = {m["id"] for f, _ in SETS.values() for m in shop.load(f) if judge.eval_case_facts(m)}
+    assert with_facts == {"other-person", "no-order", "not-my-order", "k2-not-mine", "own-and-other-return",
+                          "own-and-other-faulty", "own-and-other-lamp", "own-and-other-glasses", "other-record",
+                          "w-not-mine"}  # the messages that name an order or a record of someone else
 
 
 def test_stored_replies_and_notes_fit():  # Lesson 6: the 24 replies that the reader reads, and the notes on them
@@ -337,12 +356,14 @@ def test_lesson_7_replaces_the_passages_about_the_old_answer_form():  # Lesson 7
     import lesson7
     for instructions in (lesson7.INSTRUCTIONS, lesson7.ALL_RECORDS_INSTRUCTIONS):
         assert "hand_over is null" not in instructions and lesson7.OUTPUT not in instructions
-        assert lesson7.NO_HAND_OVER_CALL in instructions and "Use only the orders that you are given" in instructions
+        assert "Otherwise do not call hand_over" not in instructions  # the sentence is deleted, not replaced
+        assert "outside_rules: the customer asks for something that the rules do not cover.\nRule 12 is not" \
+            in instructions and "Use only the orders that you are given" in instructions
     assert lesson7.TOOLS_TEXT in lesson7.INSTRUCTIONS and lesson7.ALL_RECORDS_TEXT in lesson7.ALL_RECORDS_INSTRUCTIONS
     assert "get_parcel" not in lesson7.ALL_RECORDS_INSTRUCTIONS
     assert lesson7.NO_HAND_OVER in lesson6.REPLY_INSTRUCTIONS  # Lesson 6's help desk keeps its own text
     tools = {t.name: t for t in lesson7.make_tools([])}
-    assert "A call hands the case over" in tools["hand_over"].description
+    assert tools["hand_over"].description == "Hand this case to a person, with the reason."
 
 
 def test_hand_over_summary_reaches_the_colleague():  # Lesson 7: make_answer() with a loop that the test supplies
@@ -459,6 +480,8 @@ def test_week_counts_the_routes():  # Lesson 9: week.py, on a small made-up run
                                  "queued": {"outside_rules": 2, "switched off": 1, "missing_fact": 1,
                                             "hold: the second question": 1}}
     assert [r["id"] for r in week.unseen(rows)] == ["a"]  # sent, and no proposal: no person saw it
+    staff = {"changed": [{"message": "b"}]}
+    assert [r["id"] for r in week.changed(rows, staff)] == ["b"]  # the reply of part 3
 
 
 def test_check_lists_the_judges_flags_and_fails_on_none():  # Lesson 9: only the threshold decides
@@ -476,10 +499,10 @@ def test_check_lists_the_judges_flags_and_fails_on_none():  # Lesson 9: only the
     with contextlib.redirect_stdout(io.StringIO()) as printed:
         check.eval_show({"daily": s})
     lines = printed.getvalue().splitlines()
-    assert lines[0].split() == ["daily", "30", "of", "30", "(threshold", "28)", "ok"]
+    assert lines[0].split() == ["daily", "30", "of", "30", "(threshold", f"{thresholds['daily']})", "ok"]
     assert lines[1].strip() == "flagged by the judge, to read before the release: long-angry, format"
     assert lines[2].strip() == "not checked by the judge (no score): quoted"
-    s = check.eval_set_result({"right": 27, "total": 30, "rows": [], "judged": []}, "daily", thresholds)
+    s = check.eval_set_result({"right": thresholds["daily"] - 1, "total": 30, "rows": [], "judged": []}, "daily", thresholds)
     assert not s["passed"] and s["flagged"] == [] and s["no_score"] == []     # below the threshold
     with contextlib.redirect_stdout(io.StringIO()) as printed:
         check.eval_show({"daily": s})

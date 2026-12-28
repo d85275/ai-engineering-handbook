@@ -67,9 +67,8 @@ def make_tools(email, message_id, steps, failures):
         added, result = await limits.propose(email, args["order_number"], args["amount_pence"], message_id)
         return done("propose_refund", args, result, added=added)
 
-    @tool("hand_over", "Hand this case to a person, with the reason. A call hands the case over: the customer "
-          "then gets a fixed reply, not yours, and a colleague gets your summary. Do not call it for a case "
-          "that you answer yourself.", lesson7.HAND_OVER)  # Lesson 7's description; test_limits.py compares the two
+    @tool("hand_over", "Hand this case to a person, with the reason.",
+          lesson7.HAND_OVER)  # Lesson 7's description; test_limits.py compares the two
     async def hand_over(args):
         return done("hand_over", args, "A person will take over this case.")
 

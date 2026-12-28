@@ -3,7 +3,8 @@
 Run:  python week.py                       (the stored week: shop/week_run.json, with the staff's changes)
       python week.py results/<run>.json    (any saved run of the help desk)
 First the counts that need no reading: replies sent, proposals, the queue by reason, and the proposals that
-staff changed. Then the sent replies without a proposal, in full: no person saw them.
+staff changed. Then the sent replies without a proposal, in full: no person saw them. Then, for the
+stored week, the replies whose proposal staff changed.
 The help desk does not call the judge, so a route holds no score and no flag: the judge scores a saved run
 afterwards (python judge.py run).
 """
@@ -29,6 +30,19 @@ def unseen(rows):
     return [r for r in rows if not r["route"]["queue"] and r["route"]["proposal_pence"] is None]
 
 
+def changed(rows, staff):
+    """The routes whose proposal staff changed: the replies of part 3, which a person saw only on the approval list."""
+    ids = {s["message"] for s in staff["changed"]}
+    return [r for r in rows if r["id"] in ids]
+
+
+def print_replies(rows, texts):
+    for r in rows:
+        print(f"\n--- {r['id']}")
+        print("Customer:", texts.get(r["id"], "(not a message of the week)"))
+        print("Reply:", r["route"]["reply"])
+
+
 def show(run, staff=None):
     texts = {m["id"]: m["text"] for m in json.loads((SHOP / "week_messages.json").read_text())}
     c = counts(run["rows"])
@@ -42,10 +56,10 @@ def show(run, staff=None):
             decision = "refused" if s["staff_decision_pence"] is None else f"£{s['staff_decision_pence'] / 100:.2f}"
             print(f"  {s['message']:20} proposed £{s['proposed_pence'] / 100:.2f}, staff: {decision}. {s['why']}")
     print(f"\nSent replies without a proposal (no person saw them): {len(unseen(run['rows']))}")
-    for r in unseen(run["rows"]):
-        print(f"\n--- {r['id']}")
-        print("Customer:", texts.get(r["id"], "(not a message of the week)"))
-        print("Reply:", r["route"]["reply"])
+    print_replies(unseen(run["rows"]), texts)
+    if staff is not None:
+        print(f"\nReplies whose proposal staff changed: {len(changed(run['rows'], staff))}")
+        print_replies(changed(run["rows"], staff), texts)
 
 
 if __name__ == "__main__":

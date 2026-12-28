@@ -1,7 +1,7 @@
 """Lesson 9: one failure from real use becomes a test, then a fix.
 
 The week of real use (shop/week_run.json, read with python week.py) showed a failure. Its message is now a
-test set (shop/from_use.json), and the fix is two sentences at the end of Lesson 7's instructions. check.py
+test set (shop/from_use.json), and the fix is one sentence at the end of Lesson 7's instructions. check.py
 shows whether the fix made anything else worse.
 
 Run:  python evaluate.py lesson8 --from-use   (before the fix)
@@ -24,8 +24,8 @@ from model import ModelError
 
 # The fix, at the end of the reply's instructions (model call 2), for the week's w-socks-q.
 QUESTIONS = (" When the customer only asks a question about a refund or a return, such as \"how much would I"
-             " get?\" or \"can I still send it back?\", answer it and propose nothing. A message that asks for a"
-             " return or reports faulty goods is a request: apply the rules to it as before.")
+             " get?\" or \"can I still send it back?\", answer it with the same rules that you would apply to the"
+             " request, and propose nothing.")
 
 
 async def write_answer(message):

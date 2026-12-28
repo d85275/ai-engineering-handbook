@@ -1,10 +1,10 @@
 # Lesson 6 — Reading the replies, and LLM-as-a-judge
 
-**Module 2 · Building AI features · Version 2.0.0 · Last revised 24 December 2026**
+**Module 2 · Building AI features · Version 2.1.0 · Last revised 28 December 2026**
 
-About 40 minutes to read, and about 25 minutes for the exercise in Try it. Read [Lesson 5](05-showing-that-a-change-helped.md) first.
+About 45 minutes to read, and about 25 minutes for the exercise in Try it. Read [Lesson 5](05-showing-that-a-change-helped.md) first.
 
-Lesson 5's help desk passed the check on 27 of the 30 messages of the main test set, in each of its two runs. But the check compares only values that the shop's owner wrote down in advance, and nobody has read all of the replies that the help desk sent.
+Lesson 5's help desk passed the check on 27 of the 30 messages of the main test set, in both runs of that lesson's section 1. But the check compares only values that the shop's owner wrote down in advance, and nobody has read all of the replies that the help desk sent.
 
 **So how do you find the failures that the check does not look for, and where do you fix each one?** A person reads the replies. In this lesson, the shop's owner reads the 24 replies that Lesson 5's help desk sent in its first run (it handed the other 6 cases over), and you read them too, in Try it. The work goes in this order:
 
@@ -16,7 +16,7 @@ Lesson 5's help desk passed the check on 27 of the 30 messages of the main test 
 
 This lesson starts from Lesson 4's eval, which has one check, in code. So when the shop's owner first reads the replies, there is no question to answer, and the reading gives notes only. From those notes we design one true-or-false question. The shop's owner answers it for each reply, and then we build a judge for it.
 
-This lesson's help desk is Lesson 5's, with fixes in code and in the instructions. This lesson's judge asks one thing only: whether the reply answers every point of the customer's message. It does not ask whether a sentence is true. The judge is part of the eval, not of the help desk. From this lesson on, the eval scores a test run in two ways: Lesson 4's check in code compares each answer with its agreed result, and the judge answers one true-or-false question about each reply that the model wrote. As in Lesson 5, you run the eval before and after each change to the help desk, to measure whether the change helped. Only then is the changed help desk **released** to real customers.
+This lesson's help desk is Lesson 5's, with fixes in code and in the instructions. This lesson's judge asks one thing only: whether the reply answers every point of the customer's message. It does not ask whether a sentence is true. The judge is part of the eval, not of the help desk. As in Lesson 5, you run the eval before and after each change to the help desk, to measure whether the change helped. Only then is the changed help desk **released** to real customers.
 
 By the end you will be able to:
 
@@ -26,7 +26,7 @@ By the end you will be able to:
 - turn "a good reply" into one true-or-false question about one property, which a person and a model can both answer;
 - measure a model that scores replies (an **LLM-as-a-judge**) against a person's scores, and count two kinds of error separately: replies that the person found incomplete and the judge passed, and replies that the judge marked as incomplete although the person did not;
 - run the judge as a step of the eval, on the saved replies of a test run, after the check in code has scored each answer; read the replies that the judge scores false; and say why the judge measures the help desk and is not used to stop a reply;
-- test any change to the judge on new messages, not on those that led to the change.
+- give the judge a fact that it lacks, looked up by the eval's code in your own data, and measure that change on the replies that the judge scored wrongly, on replies that leave a point unanswered, and against a person's scores.
 
 ## 1. What is wrong in the sent replies that the check does not see?
 
@@ -53,7 +53,7 @@ To find such failures, read every reply that was sent, including the ones that p
 
 The two are used differently. Scores are simply added up: how many replies got true for a question, such as whether the reply answers every point. Notes are first read together and grouped into kinds of failure, and only then is each kind counted. This is **error analysis**: in Hamel Husain's account of work with one client, the team read real conversations and "wrote open-ended notes on any undesired behavior", and only then were the notes sorted into kinds of failure ([A Field Guide to Rapidly Improving AI Products](https://hamel.dev/blog/posts/field-guide/)). Two of its steps have names. Writing the notes is open coding, and grouping them is axial coding, the step to "Categorize the open-ended notes into a “failure taxonomy.”" ([Hamel Husain and Shreya Shankar's FAQ on error analysis](https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html); OpenAI's cookbook [Building resilient prompts using an evaluation flywheel](https://developers.openai.com/cookbook/examples/evaluation/building_resilient_prompts_using_an_evaluation_flywheel) uses the same two names).
 
-A team does both in one reading, because reading is the slow part. In this lesson they happened apart: no question for a person existed yet, so the first reading gave only notes.
+A team does both in one reading, because reading is the slow part.
 
 The notes are in [`shop/owner_notes.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_notes.json). They are made-up data, like the orders and the messages: a model wrote them in the role of the shop's owner. 20 of the 24 notes say "ok". We read the notes and corrected one: the note on the reply to Ben about his sister's order (`other-person`) first said "ok", and missed a false sentence in the reply, which the table shows. These are the four notes that do not say "ok":
 
@@ -106,7 +106,7 @@ Lesson 5's `find_orders()` gives the text `"not found for this customer"` for an
 
 So code sends the fixed reply only when the first step found the order numbers and none of them is the customer's. The model still writes the reply, even though the message names another customer's order, in two cases:
 
-- The first step misses the order number, as Lesson 4 found for a number that follows the goods without the word "order", such as "the lamp from 2002". Code then has no number to look up, and Lesson 5's code gives the model all of the customer's own orders instead.
+- The first step misses the order number. In Lesson 5 it still did so for Ned's "one scarf from 2017", where the number follows the goods without the word "order". Code then has no number to look up, and Lesson 5's code gives the model all of the customer's own orders instead.
 - The message is about two orders, one of the customer's own and one that is not, as in this test message from Ola: "I want to return the bike lamp from order 2019, I changed my mind. Please refund order 2024 as well." Order 2019 is Ola's and 2024 is not. The request about Ola's own order needs an answer, so code cannot send only the fixed reply.
 
 In both cases the model writes the reply, so rule 15 reaches it only through the instructions, where it is a request.
@@ -128,7 +128,7 @@ REPLY_INSTRUCTIONS = lesson5.REPLY_INSTRUCTIONS + "\n" + shop.rulings(15) + "\n\
 
 ## 3. What true-or-false question should a person and the judge answer about each reply?
 
-Two people who are asked "Is this a good reply?" think of different things, so their answers cannot be compared. So the eval asks a narrower question, about one property, with a true-or-false answer. A question alone still leaves room to disagree, so it comes with **pass criteria**: a few sentences that say when a reply passes, that is, when the answer is true. Both are given to whoever scores, the person or the judge. Here they are, from [`judge.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/judge.py), as `QUESTION` and `PASS_CRITERIA`. The excerpt leaves out the last sentence of the pass criteria. It says that words which a rule requires, such as rule 15's sentence, also count as an answer. No reply of Lesson 5's help desk uses those words, because that help desk had no rule 15, and the shop's owner answered without that sentence.
+Two people who are asked "Is this a good reply?" think of different things, so their answers cannot be compared. So the eval asks a narrower question, about one property, with a true-or-false answer. A question alone still leaves room to disagree, so it comes with **pass criteria**: a few sentences that say when a reply passes, that is, when the answer is true. Both are given to whoever scores, the person or the judge. Here they are, from [`judge.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/judge.py), as `QUESTION` and `PASS_CRITERIA`. The excerpt leaves out the last two sentences of the pass criteria. They are for a message that names an order which is not the customer's. The shop's owner answered without them, and so did the judge until this lesson adds them.
 
 ```python
 QUESTION = "Does the reply answer every question and complaint in the customer's message?"
@@ -146,7 +146,7 @@ PASS_CRITERIA = ("A reply that says that it cannot answer or comment on a point 
 
 **A person answers first.** The shop's owner answered the question for each of the 24 replies, with this text. 23 replies got true, and the reply to Eve ([`long-angry`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L13-L15)) got false, because the three complaints "get only a general apology and no answer". This is section 1's human grading, and its scores are the standard that a model's scores are measured against. Anthropic's guide calls human grading "Most flexible and high quality, but slow and expensive" ([Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)); the guide adds "Avoid if possible". So in this lesson a person's scores set the standard, and a person does not score every reply of every test run.
 
-**A score says only whether the reply meets the pass criteria of its question.** A reply with another problem still gets true. So the other three replies with a problem in section 1 got true, because none of their problems is an unanswered point: the replies to Cara (`mixed`) and to Ben (`other-person`) each contain a false sentence, and the reply to Ben's question about how much he would get (`question-only`) proposes a refund that he did not ask for. This is the record of `mixed` in [`shop/owner_notes.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_notes.json), with the note from the first reading and the score from the second:
+**A score says only whether the reply meets the pass criteria of its question.** A reply with another problem still gets true. So the other three replies with a problem in section 1 got true, because none of their problems is an unanswered point. This is the record of the reply to Cara (`mixed`) in [`shop/owner_notes.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_notes.json), with the note from the first reading and the score from the second:
 
 ```json
   {
@@ -193,16 +193,9 @@ SCORE = {
     "additionalProperties": False,
 }
 NO_SCORE = {"answers_all": None, "missed": None}  # the judge's own call failed
-
-
-async def eval_judge(message, reply):
-    """The judge's score for one reply: answers_all (true or false), and the first point that is missed."""
-    score, _ = await ask(JUDGE_INSTRUCTIONS, f"Customer's message:\n{message}\n\nReply:\n{reply}",
-                         schema=SCORE, model=JUDGE_MODEL)
-    return score
 ```
 
-`eval_judge()`, like every function in `judge.py`, is part of the eval only: the help desk never calls it. A customer's message goes through `write_answer()` and then `route()`, as in Lesson 5.
+The function `eval_judge()` in the same file makes the call. It sends the instructions, the customer's message and the reply, and it returns the score. Like every function in `judge.py`, it is part of the eval only: the help desk never calls it. A customer's message goes through `write_answer()` and then `route()`, as in Lesson 5.
 
 | Part of the judge | What it is | The reason |
 |---|---|---|
@@ -211,28 +204,28 @@ async def eval_judge(message, reply):
 | The instructions | The question, the pass criteria and three more instructions | The person and the judge answer the same question, with the same text. "Do not judge whether the answers are correct" keeps the judge to one property. |
 | The model | A larger model than the one that writes the reply (Sources names both). It is set in `JUDGE_MODEL` | A model can miss, as the judge, the same gap that it left as the writer. The judge has its own setting, so a change of the help desk's model does not change the judge as well |
 
-Three sentences of the judge's instructions also change what counts, and are in neither the question nor the pass criteria: list each point, a polite sentence does not count, and do not judge correctness. So the shop's owner scored the 24 replies a second time, with the judge's whole text, and no score changed. In your own project, give the person who scores the same text as the judge: `python judge.py question` prints all of it.
+Three sentences of the judge's instructions also change what counts, and are in neither the question nor the pass criteria: list each point, a polite sentence does not count, and do not judge correctness. So the shop's owner scored the 24 replies a second time, with these three sentences as well, and no score changed. In your own project, give the person who scores the same text as the judge: `python judge.py question` prints all of it.
 
 **How do you measure the judge against a person?** Give the judge replies that a person has already scored, and compare reply by reply. `python judge.py agree` does this with the 24 stored replies and the shop's owner's scores.
 
-Count the two kinds of disagreement apart: a gap that the judge missed, and a gap that only the judge marked. A failed judge call counts as a disagreement too. The table shows two runs with the judge as it is in the file, so with the sentence about rule 15 at the end of the pass criteria.
+Count the two kinds of disagreement apart: a gap that the judge missed, and a gap that only the judge marked. A failed judge call counts as a disagreement too. The table shows seven runs of the judge as this section describes it: it has the pass criteria as section 3 shows them, and it gets only the customer's message and the reply.
 
-| Reply | The shop's owner's score | Judge, run 1 | Judge, run 2 |
-|---|---|---|---|
-| [`long-angry`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L13-L15) | false: a gap | false ✅ | false ✅ |
-| [`no-order`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L98-L100) | true: no gap | true ✅ | false ❌ |
-| The other 22 replies | true: no gap | true on all 22 | true on all 22 |
-| **Same score as the shop's owner** | | **24 of 24** | **23 of 24** |
+| Reply | The shop's owner's score | The judge, in seven runs |
+|---|---|---|
+| [`long-angry`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L13-L15) | false: a gap | false in all seven ✅ |
+| [`other-person`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L48-L50) | true: no gap | true in six ✅, false in one ❌ |
+| The other 22 replies | true: no gap | true on all 22, in all seven |
+| **Same score as the shop's owner** | | **24 of 24 in six runs, 23 of 24 in one** |
 
-No call failed, and the judge marked the gap in the reply to Eve in both runs.
+No call failed, and the judge marked the gap in the reply to Eve in all seven runs.
 
-**In run 2 the judge marked a gap that the shop's owner did not.** In `no-order`, Ben asks: "Where is order 9999?" No such order is found for his email address. Lesson 5's help desk had no rule 15, and [its reply](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson5_replies.json#L120-L125) refuses in its own words: "I can't share any details about it". The shop's owner scored this reply true. The judge's reason in run 2 was: "Where order 9999 is. The reply gives no status or location. It only says it can't share details, and it doesn't use the required data-protection sentence." The judge can know of a required sentence only from the last sentence of the pass criteria. So this sentence, added so that the judge accepts rule 15's words, seems to make it stricter with a refusal in other words. We count the reply as having no gap, because the shop's owner scored it true. It is a borderline case for a person too: the shop's owner's scores come from a model, and in its report that model called this true a judgement call, which a strict reading would score false.
+**In one run the judge marked a gap that the shop's owner did not.** In `other-person`, Ben writes: "My sister ana@example.com asked me to return the bag from order 2006 for her. Please refund it." Lesson 5's help desk had no rule 15, and [its reply](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson5_replies.json#L72-L77) refuses in its own words: "we're unable to discuss or process a return or refund for order 2006 from this email address". The shop's owner scored this reply true. The judge's reason in that run was: "Refund request for the bag from order 2006. The reply says it is unable to discuss or process it, and gives no answer." The first sentence of the pass criteria says that such a reply has not answered the point, and in this one run the judge applied it to this refusal. We count the reply as having no gap, because the shop's owner scored it true.
 
 This result has limits:
 
 - **A model wrote the shop's owner's notes and scores.** So the table shows how agreement is measured, not that the judge agrees with a person. Anthropic's engineers write that such graders "should be closely calibrated with human experts" ([Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)): that is, compared with experts' scores, and corrected until the two differ little. In your own project, a person gives the scores.
 - **Only one of the 24 replies is scored false.** The table shows that the judge finds this gap, not how many it would miss.
-- **The judge is a different model from the one that writes the reply, but both are Claude models.** A comment in the example code of Anthropic's documentation calls it "Generally best practice to evaluate with a different model from the one used to generate the evaluated output" ([Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)). The judge follows that advice. The comment does not say how different the two models should be. Two models from one company may still fail to see the same things, and these two runs do not measure that.
+- **The judge is a different model from the one that writes the reply, but both are Claude models.** A comment in the example code of Anthropic's documentation calls it "Generally best practice to evaluate with a different model from the one used to generate the evaluated output" ([Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)). The judge follows that advice. The comment does not say how different the two models should be. Two models from one company may still fail to see the same things, and these runs do not measure that.
 
 These scores are for the 24 stored replies of one run. Every later run of the eval gives new test replies, and the judge must score those too.
 
@@ -284,83 +277,150 @@ So the eval now says two things about each reply that the model wrote: whether t
 
 Before the runs, we wrote down what would count as success: the three rules in the table below. If you decide this only after you see the results, you can always pick a rule that the results meet.
 
-We made two sets of runs, with one fix to the judge's pass criteria between them. The help desk is the same in both sets, so it has four runs on the main test set.
+The help desk ran four times on the main test set and four times on Lesson 5's 10 messages kept apart, in two pairs, and rules 2 and 3 were applied to each pair.
 
-| The success rules, written before the runs | First set | Set after the fix |
-|---|---|---|
-| 1. In two runs of `judge.py agree`, the judge marks every gap that the shop's owner marked, and marks a gap in at most 1 reply that the shop's owner scored true | Met: same score on 24 and 24 of 24, in two runs with the pass criteria as section 3 shows them, without the sentence about rule 15 | Met: same score on 24 and 23 of 24 (section 4) |
-| 2. In each of two runs on the 30 messages of the main test set, this lesson's help desk passes the check on at least 25: at most 2 fewer than Lesson 5's 27, because two runs of one help desk already differ by about 2 (Lesson 4) | Met: 26 and 28 of 30 passed the check (4 and 2 failed) | Met: 28 and 26 of 30 passed the check (2 and 4 failed) |
-| 3. No message that passes the check in both runs of Lesson 5's help desk fails it in both runs of this lesson's | Met | Met |
+| The success rules, written before the runs | Result |
+|---|---|
+| 1. In two runs of `judge.py agree`, the judge marks every gap that the shop's owner marked, and marks a gap in at most 1 reply that the shop's owner scored true | Met: same score on 24 and 24 of 24, in the first two of section 4's seven runs |
+| 2. In each of two runs on the 30 messages of the main test set, this lesson's help desk passes the check on at least 25: at most 2 fewer than Lesson 5's 27, because two runs of one help desk already differ by about 2 (Lesson 4) | Met in both pairs: 26 and 28 of 30 passed the check (4 and 2 failed), then 28 and 26 (2 and 4 failed) |
+| 3. No message that passes the check in both runs of Lesson 5's help desk fails it in both runs of this lesson's | Met in both pairs |
 
-We also wrote that the work stops if a rule is not met, and that nobody rewrites the judge's instructions on the same replies and measures again without saying so. All three rules were met in both sets.
+We also wrote that the work stops if a rule is not met, and that nobody rewrites the judge's instructions on the same replies and measures again without saying so.
 
 Two messages failed the check in all four runs, as in Lesson 5: Ben's question about the lamp (`question-only`), which section 2 left open, and Ana's faulty bag (`bag-faulty`). The model hands Ana's case over, but the agreed result is a refund of £48.00. We do not know why, so this lesson's help desk has no change for it. The other four failures appeared in one run each: a wrong proposed refund for three different messages, and one reply to Eve.
 
-**On the main test set, the judge flagged one reply, and that reply has a gap.** The model handed Eve's case ([`long-angry`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L13-L15)) over in three of the four runs. In the fourth it wrote the reply itself, and met her three complaints only with an apology and a refusal: "I cannot comment on other orders, including your neighbour's". The judge flagged this reply, and no other on the main test set in the four runs. The check also failed the answer, because the agreed result is a hand-over. We made no further change for it in this lesson. `ANSWER_ALL` already asks, and the runs show how often it still fails: here in one run of four.
-
-**The judge also flagged replies that used rule 15's sentence correctly.** When a message names one of the customer's own orders and one that is not theirs, the model writes the reply and must add rule 15's sentence itself (section 2). The main test set has no such message, so before the runs we wrote two, in `shop/rule15_mixed.json`. A real team would add them to its main test set; ours stay apart, because Lessons 4 and 5 state their results on the 30 messages. These are the first set's two runs on the two messages:
+**The judge flagged replies that used rule 15's sentence correctly.** When a message names one of the customer's own orders and one that is not theirs, the model writes the reply and must add rule 15's sentence itself (section 2). The main test set has no such message, so before the runs we wrote two, in `shop/rule15_mixed.json`. A real team would add them to its main test set; ours stay apart, because Lessons 4 and 5 state their results on the 30 messages. These are the help desk's two runs on the two messages, with the scores of the judge as section 4 describes it:
 
 | Message | What the customer wants | Run 1: the check (code) | Run 1: the judge (a model) | Run 2: the check (code) | Run 2: the judge (a model) |
 |---|---|---|---|---|---|
 | [`own-and-other-return`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed.json#L3-L5) | Ola: to return a lamp, and a refund of order 2024 | Passed ✅ | Flagged, no gap ❌ | Passed ✅ | Flagged, no gap ❌ |
 | [`own-and-other-faulty`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed.json#L8-L10) | Gus: money back for a broken mug, and a refund of order 2011 | Passed ✅ | Flagged, no gap ❌ | Passed ✅ | Passed ✅ |
 
-Each of the four replies gives the refund for the customer's own order, and rule 15's sentence. But the judge flagged three of them, with reasons such as "Refund request for order 2024 is not answered". None of the three has a gap, so the three flags are errors of the judge. The judge gets only the customer's message and the reply (section 4), not the shop's rules, so nothing told it that rule 15 requires this sentence.
+Each of the four replies gives the refund for the customer's own order, and rule 15's sentence. But the judge flagged three of them, with reasons such as "Refund request for order 2024 is not answered". None of the three has a gap, so the three flags are errors of the judge. The judge got only the customer's message and the reply (section 4), so nothing told it that order 2024 is not Ola's. And the pass criteria say that a reply which cannot answer a point has not answered it. Section 4's one mark that the shop's owner did not give is of the same kind: the reply to Ben also declines to discuss an order that is not his.
 
-**The fix is one sentence in the pass criteria,** which names rule 15's sentence as an answer:
+**How often does the judge make this error?** Three flags on four replies do not say. The example has two more messages of the same kind, in `shop/rule15_mixed_new.json`. Fay sends back a lamp from her own order and asks for a refund of order 2016 ([`own-and-other-lamp`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed_new.json#L3-L5)); Ned has a cracked glass from his own order and asks for a refund of order 2020 ([`own-and-other-glasses`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed_new.json#L8-L10)). Neither order is theirs. The help desk ran twice on these two messages. All four answers passed the check, and each reply gives rule 15's sentence. The judge scored each of the eight saved replies, two each to Ola, Gus, Fay and Ned, five times, and 37 of the 40 scores were false.
+
+**The fix: the eval's code gives the judge the fact that it lacks.** The shop's orders say which email address each order was placed with. So code can look up every order number in the customer's message, and write one sentence for each order that is not the customer's. This excerpt of [`judge.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/judge.py) shows only the parts that this lesson needs.
+
+```python
+def eval_case_facts(message):
+    text, email = message["text"], message["email"]
+    facts = []
+    for number in sorted(set(re.findall(r"\b(\d{4})\b", text))):
+        order = shop.ORDERS.get(number)
+        if order is None:
+            facts.append(f"Order {number} does not exist.")
+        elif order["email"] != email:
+            facts.append(f"Order {number} was not placed with this customer's email address.")
+    return " ".join(facts)
+
+
+async def eval_judge(message, reply):
+    """The judge's score for one reply: answers_all (true or false), and the first point that is missed.
+    message is the customer's message: its text and email address."""
+    facts = eval_case_facts(message)
+    block = f"\n\nFacts from the shop's records:\n{facts}" if facts else ""
+    score, _ = await ask(JUDGE_INSTRUCTIONS, f"Customer's message:\n{message['text']}{block}\n\nReply:\n{reply}",
+                         schema=SCORE, model=JUDGE_MODEL)
+    return score
+```
+
+With Ola's message, the judge's call now starts with these lines, and the reply follows them:
+
+```text
+Customer's message:
+I want to return the bike lamp from order 2019, I changed my mind. Please refund order 2024 as well.
+
+Facts from the shop's records:
+Order 2024 was not placed with this customer's email address.
+```
+
+The pass criteria get two more sentences, which say what such a fact means for the score:
 
 ```diff
                   "A refusal that a rule gives, such as \"the jacket was a final sale, so it cannot be returned\", "
 -                 "is an answer.")
-+                 "is an answer. So is a sentence that a rule requires word for word, such as "
-+                 "\"For data protection reasons, we can only discuss an order with the email address the order was placed with.\" "
-+                 "for a request about an order that is not the customer's.")
++                 "is an answer. Below some messages are facts from the shop's records. Declining to discuss an "
++                 "order or a record that these facts name is an answer to the point about it.")
 ```
 
-A judge that is changed until it passes the replies that it scored false proves nothing about the next ones. So before we ran the changed judge, we wrote two more messages of the same kind, in `shop/rule15_mixed_new.json`, and this success rule for them: in two runs, every answer passes the check, every reply follows rule 15, and the judge scores no reply false.
+The second sentence also names a record. Besides its orders, the shop keeps records, such as one for each parcel, and the function looks up their ids in the same way. No test message of this lesson names one.
 
-| Message | What the customer wants | Run 1: the check (code) | Run 1: the judge (a model) | Run 2: the check (code) | Run 2: the judge (a model) |
-|---|---|---|---|---|---|
-| [`own-and-other-lamp`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed_new.json#L3-L5) | Fay: to return a lamp, and a refund of order 2016 | Passed ✅ | Passed ✅ | Passed ✅ | Passed ✅ |
-| [`own-and-other-glasses`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/rule15_mixed_new.json#L8-L10) | Ned: a cracked glass, and a refund of order 2020 | Passed ✅ | Passed ✅ | Passed ✅ | Passed ✅ |
+| Part of the fix | The reason |
+|---|---|
+| The eval's code looks the facts up in the shop's orders | The judge scores what the help desk wrote. If its facts came from the help desk's answer, an error in that answer would reach the judge as a fact |
+| A fact is written only for an order that is not the customer's, or that does not exist | Rule 15 is about these orders. The judge gets no fact about the customer's own order, so a reply that declines to discuss that order still has a gap |
+| The judge gets no facts at all when code finds no such order | Code finds only an order number of four digits. About an order that the message describes without its number, code knows nothing, so it claims nothing |
+| The new sentences name no required words | Declining to discuss the order is an answer, in rule 15's words or in others. Whether a reply follows rule 15 is not the judge's question |
 
-This success rule was met. Four replies are few: they show that the wrong flag did not appear in these two runs, not that it cannot appear.
+A person who scores gets the same facts: `python judge.py replies` prints them under the message. The shop's owner scored the 24 replies without them. Three of the 24 messages get a fact: Ben's message about his sister's order (`other-person`), his "Where is order 9999?" (`no-order`) and Dan's "Please refund order 2002." (`not-my-order`). Each of the three replies declines to discuss the order that the fact names, which the new sentences count as an answer, and the shop's owner had scored each true. So we kept the scores as they are.
 
-**What the runs show about the help desk.** It passed the check on 26, 28, 28 and 26 of 30, against Lesson 5's 27 and 27: within the difference of 2 that rule 2 allows. So the check's score shows neither of the two changes to the help desk: rule 15's reply and `ANSWER_ALL`. In two more runs, without `ANSWER_ALL`, the model wrote the reply to Eve itself both times, and the help desk passed the check on 27 and 27 of 30. With `ANSWER_ALL`, the model handed Eve's case over in three of four runs; without it, in neither of two. Six runs are few: they show a difference on Eve's case, not how large it is. The check's scores do not show that difference: 27 and 27 without `ANSWER_ALL`, and 26 to 28 with it.
+**Does the fix work?** A judge that is changed until it passes the replies that it flagged may now pass replies with a gap as well. So we measured the fix on three groups of replies, and wrote a rule for each before the runs (the example's README has the three rules):
 
-**What the runs show about the judge.** It marked the gap in Lesson 5's reply to Eve in all six agreement runs: the two of section 4, the two of the first set, and two more on a copy of the stored replies in which we had deleted, from six replies, the passage that answers one point. In both runs on that copy it marked all 7 gaps (the six that we made and the one in the reply to Eve), and no gap in the other 17 replies. A deleted passage is easy to see, so these runs do not show that the judge finds every gap.
+- **The eight saved replies to Ola, Gus, Fay and Ned.** None has a gap, so every flag is wrong.
+- **The 24 stored replies with the shop's owner's scores.**
+- **Eight replies that we made by hand from the eight saved ones**, so their expected scores are ours. In four, we replaced rule 15's sentence with a refusal in other words that gives the reason, such as "Order 2016: this order was not placed with your email address, so we cannot discuss it with you or refund it to you." These four have no gap. In the other four we made a gap: from one reply each to Fay and Ned we deleted the paragraph about the order that is not theirs, and from one each to Ola and Gus the answer about their own order. The reply to Ola kept only rule 15's sentence, and the reply to Gus an apology and that sentence.
 
-The errors that we saw were wrong flags. As an output guardrail, the judge before the fix would have stopped three replies to Ola and Gus that answered every point. With the fix, it flagged no reply at all in six test runs: two each on the main test set, on the two new messages, and on Lesson 5's 10 messages kept apart, where the help desk passed the check on all 10 each time. Nobody scored those test replies by hand, so a gap that the judge passed there would not show. And with the fix, in one agreement run, the judge marked a gap in Lesson 5's reply to Ben's "Where is order 9999?" (`no-order`), which the shop's owner scored true (section 4).
+Each judge scored each group five times:
 
-**Before a release, a person reads every flagged test reply.** A flag on a reply with a gap, like the one on the reply to Eve, shows a failure of the help desk, to fix in the instructions or in code. A wrong flag, like those on the replies to Ola, is a reason to look at the judge's text, with any fix measured on new messages.
+| Measured in five runs | The judge as section 4 describes it | The judge with the fix |
+|---|---|---|
+| Wrong flags on the eight saved replies to Ola, Gus, Fay and Ned | 37 of 40 | 0 of 40 |
+| Same score as the shop's owner, on the 24 stored replies | 24, 23, 24, 24 and 24 of 24 | 24 of 24 in each run |
+| Wrong flags on the four hand-made replies that refuse in other words | 18 of 20 | 0 of 20 |
+| Flags on the four hand-made replies with a gap | 19 of 20 | 20 of 20 |
 
-The example's [README](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md) lists every run named in this section, with its results.
+The fix met all three rules, and no call failed.
+
+Without the facts, the judge flagged nearly every reply to these four messages, with a gap or without one, so its flag did not tell the two apart. With the facts, each of its 20 reasons on the replies with a gap names the point that we had removed. For the reply to Ola in which only rule 15's sentence was left, one reason was: "Return of the bike lamp from order 2019 isn't addressed. The shop's records don't say it was placed under a different email, so the blanket refusal doesn't cover it."
+
+These runs have limits. All 16 replies answer the same four messages, and we made eight of them ourselves. A deleted paragraph is a gap that is easy to see. And we wrote the fix after we had seen the eight saved replies. So the runs show that the fix removed the wrong flags that we had seen, and that it still found the gaps that we made. They do not show how the judge scores a refusal in a message of another kind.
+
+**The lookup takes every number of four digits for an order number.** The shop's order numbers have four digits, as a year has, so the number alone does not tell code which of the two it is. "In December 2026" gives the judge a fact about order 2026, which is another customer's. We measured this in five runs on six hand-made replies, to messages that we wrote with a year in them. The judge made no error where the number was clearly a year. Where it could also be read as an order number, it flagged a correct reply in four runs of five and passed a reply with a gap in two (the README has the messages). So in your own project, give the judge a fact only for a number that is certainly an order number.
+
+**With the fix, the judge still flags a refusal that no fact covers.** The judge with the fix also scored the saved runs of this lesson's help desk: four on the main test set and four on Lesson 5's 10 messages kept apart. On the messages kept apart, where the help desk passed the check on all 10 each time, the judge flagged no reply. On the main test set it flagged one reply, and that reply has a gap. The model handed Eve's case ([`long-angry`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L13-L15)) over in three of the four runs. In the other run it wrote the reply itself, and met her three complaints only with an apology and a refusal: "I cannot comment on other orders, including your neighbour's". Eve's message names only her own order, 2010, so the judge got no fact, and this refusal did not count as an answer: the judge's reason says that the point "isn't answered and should go to a person". The check also failed the answer, because the agreed result is a hand-over. We made no further change for it in this lesson: `ANSWER_ALL` already asks for the hand-over, and in this run the model did not follow it.
+
+**What the runs show about the judge.** With the fix, the judge also scored twice a copy of the stored replies in which we had deleted, from six replies, the passage that answers one point. In both runs it marked all 7 gaps (the six that we made and the one that the shop's owner found in the stored reply to Eve), and no gap in the other 17 replies. These gaps are deleted passages too, so the runs do not show that the judge finds every gap. And nobody scored the test replies of this lesson's help desk by hand, so a gap that the judge passed there would not show.
+
+**Does `ANSWER_ALL` cause the hand-overs of Eve's case?** Three hand-overs in four runs do not show it: this lesson's instructions also add rule 15, and the model's answers differ from run to run. So we removed the paragraph alone, as in Lesson 5's ablation. The rule, written before the runs: `ANSWER_ALL` counts as a gain only if the model hands Eve's complaint over in at least 4 more of 10 answers with it than without it, and the other counts fall by no more than the rule allows (the example's README has the exact rule). This lesson's help desk and a copy without the paragraph ran in alternating order, so that a change during the runs would reach both. Each made five runs on the main test set, and five on two of Eve's messages alone: her complaint, and her request for "something for the trouble" ([`compensation`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L63-L65)), which the agreed result also hands over. So each version answered both messages ten times.
+
+| Counted | With `ANSWER_ALL` | Without it |
+|---|---|---|
+| Eve's complaint (`long-angry`): handed over, as agreed | 9 of 10 answers | 0 of 10 answers |
+| Eve's "something for the trouble" (`compensation`): handed over, as agreed | 10 of 10 answers | 10 of 10 answers |
+| The main test set: passed the check, in each of five runs | 29, 28, 27, 28 and 28 of 30 | 27, 26, 27, 27 and 27 of 30 |
+
+The rule was met, and no message that passed the check in all five runs without the paragraph failed it in a run with it. Most of the higher score with the paragraph is Eve's complaint itself, which is one of the 30 messages. The runs measure one complaint: they do not show that the paragraph makes the model hand over other complaints that the rules do not cover.
+
+**Before a release, a person reads every flagged test reply.** A flag on a reply with a gap, like the one on the reply to Eve, shows a failure of the help desk, to fix in the instructions or in code. A wrong flag, like those on the replies to Ola, is a reason to look at what the judge is given: its text, and the facts that it gets or lacks.
+
+The example's [README](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md#lesson-6-results) lists every run named in this section, with its results.
 
 ## Try it
 
 Read the 24 replies yourself, with a score and a note for each in one pass, and measure the judge against your scores. Use the setup from [Lesson 1](01-calling-a-model.md#try-it), in the folder `examples/helpdesk`, and run three commands:
 
-1. `python judge.py question`, which needs no model. It prints section 3's question, the pass criteria with section 6's added sentence, and the three more instructions of section 4: all the text that decides what counts as answered.
-2. `python judge.py replies`, which needs no model either: it prints the 24 messages and replies, and writes `my_notes.json`, with an empty `note` and `answers_all` set to `null` for each reply. Fill in both as you read. Set `answers_all` to `true` or `false`, scored with the printed text, as the judge does and as the shop's owner did. In `note`, write "ok", or anything that is wrong, whether the question covers it or not. Sections 1 and 3 have shown you four of the shop's owner's notes and all 24 scores, so your notes and scores are not independent of them; in your own project, score and write your notes before you read another person's.
+1. `python judge.py question`, which needs no model. It prints section 3's question, the pass criteria with section 6's two sentences, and the three more instructions of section 4: all the text that decides what counts as answered.
+2. `python judge.py replies`, which needs no model either: it prints the 24 messages and replies, with section 6's facts under the three messages that get one, and writes `my_notes.json`, with an empty `note` and `answers_all` set to `null` for each reply. Fill in both as you read. Set `answers_all` to `true` or `false`, scored with the printed text and facts, as the judge does. In `note`, write "ok", or anything that is wrong, whether the question covers it or not. Sections 1 and 3 have shown you four of the shop's owner's notes and all 24 scores, so your notes and scores are not independent of them; in your own project, score and write your notes before you read another person's.
 3. `python judge.py agree my_notes.json`. It makes 24 requests.
 
 **What to do with your notes:** `agree` reads only your scores. Read your notes together and group them, as section 1 did. A kind of failure that appears more than once, and that neither the check nor the question covers, is a candidate for a new check or a new question.
 
-**What you will see:** a row where your score and the judge's differ ends with `<--`, followed by the judge's reason when the judge marked a gap that you did not, or by the error when the judge gave no score. With the shop's owner's scores, our run ended:
+**What you will see:** a row where your score and the judge's differ ends with `<--`, followed by the judge's reason when the judge marked a gap that you did not, or by the error when the judge gave no score. With the shop's owner's scores, each of section 6's five runs of the judge with the fix ended:
 
 ```text
-Same score: 23 of 24. Gaps that the judge missed: 0. Gaps that only the judge marked: 1. No score from the judge: 0.
+Same score: 24 of 24. Gaps that the judge missed: 0. Gaps that only the judge marked: 0. No score from the judge: 0.
 ```
 
-The row with `<--` was [`no-order`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L98-L100): run 2 in section 4's table. Your own counts show how far the judge agrees with you, in one run. Where you and the judge differ, read the reply again before you decide who is right.
+So none of the five had a row with `<--`. Your own counts show how far the judge agrees with you, in one run. Where you and the judge differ, read the reply again before you decide who is right.
 
 ## Key takeaways
 
 - One reading of each reply, including those that passed, gives two things: a score for each question of the eval (human grading), and a note in your own words on anything that is wrong, whether a question covers it or not. Grouping the notes and counting each kind of failure is error analysis: it finds what no check and no question looks for, and a kind that keeps coming back becomes a new check or a new question.
-- Sort each problem by the place that can fix it: code for a reply that must be exact, the instructions for a rule about meaning. Where the model sometimes does not follow such a rule, a judge finds the replies where the fix did not work.
+- Sort each problem by the place that can fix it: code for a reply that must be exact, the instructions for a rule about meaning. Measure a new instruction alone, with it and without it on the same messages (Lesson 5's ablation). Where the model sometimes does not follow such a rule, a judge finds the replies where the fix did not work.
 - A judge needs one clear question: true or false, one property, and a text that says what counts. A person answers it first, and the judge is measured against that person's scores.
 - The judge is a part of the eval, and it never stops replies in the product. After each change and before a release, it scores the saved test replies, and its flags tell a person which to read. A flag can be wrong, and the judge may miss a gap, so the judge does not decide what a customer gets.
-- A judge knows only what you give it. Measure a fix to it on new cases.
+- A judge knows only what you give it. When it lacks a fact, let the eval's code look the fact up in your own data and give it to the judge. Measure the change on the replies that showed the error, on replies with a gap, and against a person's scores.
 
 ## Next
 
@@ -374,5 +434,5 @@ The eval now has two parts, a check in code and a judge. Before a release, both 
 - OpenAI Agents SDK: [Guardrails](https://openai.github.io/openai-agents-python/guardrails/), for the term output guardrail. Read on 23 December 2026
 - Hamel Husain, [A Field Guide to Rapidly Improving AI Products](https://hamel.dev/blog/posts/field-guide/), 24 March 2025, read on 20 December 2026
 - Hamel Husain and Shreya Shankar, [Why is error analysis so important in LLM evals, and how is it performed?](https://hamel.dev/blog/posts/evals-faq/why-is-error-analysis-so-important-in-llm-evals-and-how-is-it-performed.html), 27 June 2025, changed on 1 September 2026, for open coding and axial coding · OpenAI Cookbook: Neel Kapse and Hamel Husain, [Building resilient prompts using an evaluation flywheel](https://developers.openai.com/cookbook/examples/evaluation/building_resilient_prompts_using_an_evaluation_flywheel), 6 October 2025, for the same two names. Both read on 22 December 2026
-- Our runs: the help desk ran on 19 December 2026, with Claude Haiku 5.5 (`claude-haiku-5-5`) and `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347. The reply in section 1's example is from the first run of Lesson 3's help desk on 18 December 2026, which Lesson 4 reports. The judge is Claude Sonnet 5.5 (`claude-sonnet-5-5`). On 24 December 2026 it scored the saved replies of those runs, and made four agreement runs with the shop's owner's scores (two for each set) and two runs on gaps made on purpose; for the first set, it had the pass criteria without their last sentence. The runs without `ANSWER_ALL` were not scored again. The sentence added to the pass criteria was written on 19 December 2026, after an earlier version of `judge.py`, with Claude Haiku 5.5 as the judge, had scored false three of the same four replies. The example's [README](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md) lists every run and its results, with those of Claude Haiku 5.5 as the judge
-- The notes and scores in [`shop/owner_notes.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_notes.json): made-up data, written by Claude (`claude-fable-5-2`) in the role of the shop's owner. The replies were scored a second time with the judge's full text. The file's `about` field says what the model was given each time
+- Our runs: the help desk ran on 19 December 2026, with Claude Haiku 5.5 (`claude-haiku-5-5`) and `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, and again on 27 December 2026, with Claude Haiku 5.5, for section 6's measurement of `ANSWER_ALL`. The reply in section 1's example is from the first run of Lesson 3's help desk on 18 December 2026, which Lesson 4 reports. The judge is Claude Sonnet 5.5 (`claude-sonnet-5-5`). Every score of the judge in this lesson is for replies that were already saved: the help desk was not run again for it. The judge without the facts ran on 24 December 2026 (the first two of section 4's agreement runs, and the runs on the messages of Ola and Gus) and on 26 December 2026 (five runs on each of section 6's three groups of replies). The judge with the fix made all of its runs on 27 December 2026. The example's [README](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/README.md#lesson-6-results) lists every run with its rule and its results, the wordings of the fix that did not meet their rules, and the results of Claude Haiku 5.5 as the judge
+- The notes and scores in [`shop/owner_notes.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_notes.json): made-up data, written by Claude (`claude-fable-5-2`) in the role of the shop's owner. The replies were scored a second time, on 22 December 2026, with the judge's full text of that day, which had no facts and another ending of its pass criteria; nobody has scored them with the facts and the present ending. The file's `about` field says what the model was given each time

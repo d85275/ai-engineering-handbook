@@ -19,6 +19,7 @@ Start here before editing or reviewing this repository.
 - Edit locally and ask the owner before any commit or push. Pushing to `main` publishes the site. Publish a lesson only after the owner has read and approved it.
 - Report honestly: say what was checked and what was not; a check that was not run is "not run".
 - Every result in a lesson comes from a run with its rule written first. Never write a number that no run produced. Ask the owner before a new run of the product with a model.
+- A fix goes into a lesson only if it is shown to make "after" clearly better on its own target: same messages before and after, runs alternating, at least 5 per side, its cost measured, the rule never changed after the results. If it is not, try other fixes; the lesson describes only the one that passed (RUNBOOK, "A fix is in a lesson only if it is shown to work").
 - Only made-up data goes to a model, to Langfuse or into the repository. Never put keys, tokens, e-mail addresses, local paths or employer-specific information into the repository or a lesson. Langfuse is the eval tool; never give a reason for that choice that is tied to an employer.
 - People by role ("the shop's owner"), with they/them. No money costs of using a model in the lessons.
 - When you ask the owner to decide something, end with the question in its own paragraph.

@@ -23,8 +23,7 @@ Hand the case to a person when you must not answer it yourself, and give one rea
 - missing_fact: you need a fact that the orders do not give. An order that is not found
   for this customer is not a missing fact: follow rule 11, and do not hand over.
 - outside_rules: the customer asks for something that the rules do not cover.
-Otherwise hand_over is null. Rule 12 is not a reason to hand over: a person approves every
-proposed refund later anyway. When you hand over, propose no refund, and tell the customer
+Otherwise hand_over is null. When you hand over, propose no refund, and tell the customer
 that a colleague will reply.
 Return the reply to the customer, the refund that you propose in pence (null if none),
 and hand_over. In the reply, write pounds, for example £12.50."""

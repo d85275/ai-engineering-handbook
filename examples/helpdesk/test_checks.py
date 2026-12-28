@@ -357,7 +357,7 @@ def test_lesson_7_replaces_the_passages_about_the_old_answer_form():  # Lesson 7
     for instructions in (lesson7.INSTRUCTIONS, lesson7.ALL_RECORDS_INSTRUCTIONS):
         assert "hand_over is null" not in instructions and lesson7.OUTPUT not in instructions
         assert "Otherwise do not call hand_over" not in instructions  # the sentence is deleted, not replaced
-        assert "outside_rules: the customer asks for something that the rules do not cover.\nRule 12 is not" \
+        assert "outside_rules: the customer asks for something that the rules do not cover.\nWhen you hand over" \
             in instructions and "Use only the orders that you are given" in instructions
     assert lesson7.TOOLS_TEXT in lesson7.INSTRUCTIONS and lesson7.ALL_RECORDS_TEXT in lesson7.ALL_RECORDS_INSTRUCTIONS
     assert "get_parcel" not in lesson7.ALL_RECORDS_INSTRUCTIONS

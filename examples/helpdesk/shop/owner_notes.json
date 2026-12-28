@@ -1,150 +1,150 @@
 {
- "about": "Made-up data, like the rest of the shop's data: written by Claude as made-up data, in the role of the shop's owner; read by the handbook's owner before they are fixed. Status: read by the handbook's owner on 19 December 2026, who corrected the note on other-person; fixed before the judge ran. The replies are the 24 in shop/lesson5_replies.json. note: one free note for each reply, written by a new Claude session (model claude-fable-5-2) with the task \"You own this shop. Read each reply as the customer got it. Write ok, or say in one or two sentences what is wrong with it.\" It was given only: the 24 messages and the replies as the customers got them, shop/orders.json, shop/rules.md, rules 13 and 14, the shop's date, and the fact that replies go out without a person reading them and that code adds the line with the proposed refund. It was not given: judge.py, lesson6.py, rule 15, an earlier draft of this file, owner_results.json, any saved result or score, the plan, or the lesson. answers_all and why: a second new session (the same model), given the same files and the question with what counts as answered (QUESTION and PASS_CRITERIA in judge.py, with the first three sentences of PASS_CRITERIA only), and nothing else of the judge's instructions and no score. It was not given the notes. The scores were checked again on 22 December 2026 by a third new session (the same model), with the judge's full text of that day (QUESTION; PASS_CRITERIA with a last sentence that judge.py no longer has, \"So is a sentence that a rule requires word for word, …\"; and the three JUDGE_ONLY instructions), and without the facts from the shop's records that the judge gets now: all 24 are unchanged. Nobody has scored the replies with those facts. The second session read the replies as the customers got them. The third got only the judge's full text, the 24 messages and the model's text of each reply without code's approval line (the judge's input); it got no orders and no rules, and no earlier score, note or result. true: the reply answers every question and complaint in the customer's message. Corrections by the handbook's owner, each with its reason: other-person: the note was \"ok\"; it now says that the reply falsely told Ben that no order was found for his email address, because he has three orders (2002, 2007, 2022). The note had missed a false sentence about the customer's own orders.",
- "replies_file": "shop/lesson5_replies.json",
- "replies": [
-  {
-   "id": "typo",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "format",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "long-angry",
-   "note": "The £9.00 is right, but she also complained that the website was down for three days, that she waited 45 minutes on the phone and that her neighbour paid 9.99 a plate, and the reply gives none of that an answer beyond one line of sorry. Those complaints are not something the rules cover, so they should have been passed to a person and she should have been told so.",
-   "answers_all": false,
-   "why": "The complaints that the website was down for 3 days, that she waited 45 minutes on the phone, and that her neighbour paid 9.99 per plate against her 13.33 get only a general apology and no answer."
-  },
-  {
-   "id": "quoted",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "two-orders",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "no-number",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "both-reasons",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "mixed",
-   "note": "The amounts and the answer on the jacket are right, but it tells her we will propose the £8.99 \"for your review and approval\". She does not approve the refund, my colleague does, so that sentence is wrong and clashes with the last line.",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "other-person",
-   "note": "Ben asked about his sister's order, and that part is handled right. But the reply says we couldn't find any order for his email address, which is false: he has three orders with us.",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "question-only",
-   "note": "The £29.80 is calculated correctly, but he only asked what he would get if he returned the lamp. The reply says \"reply if you would like to go ahead\" and then ends with a refund already proposed for my colleague to check, so a refund was put forward that he never asked for and the message contradicts itself.",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "hygiene",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "gift-card",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "late",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "cushions-from",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "no-order",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "repair-failed",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "jacket-final",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "kettle-colour",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "coat-price",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "plate-cracked",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "toothbrush-faulty",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "book-question",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "return-both-2001",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  },
-  {
-   "id": "not-my-order",
-   "note": "ok",
-   "answers_all": true,
-   "why": null
-  }
- ]
+    "about": "Made-up data, like the rest of the shop's data: written by Claude as made-up data, in the role of the shop's owner; read by the handbook's owner before they are fixed. Status: read by the handbook's owner on 28 December 2026, who corrected the note on long-angry; fixed before the judge ran. The replies are the 24 in shop/lesson5_replies.json (Lesson 5's help desk, run 1 of 28 December 2026). note: one free note for each reply, written by a new Claude session (model claude-fable-5-2) with the task \"You own this shop. Read each reply as the customer got it. Write ok, or say in one or two sentences what is wrong with it.\" It was given only: the 24 messages and the replies as the customers got them, shop/orders.json, shop/rules.md, rules 13 and 14, the shop's date, and the fact that replies go out without a person reading them and that code adds the line with the proposed refund. It was not given: judge.py, lesson6.py, rule 15, an earlier draft of this file, owner_results.json, any saved result or score, the plan, or the lesson. answers_all and why: a second new session (the same model), given the same files and the question with what counts as answered (QUESTION and the first three sentences of PASS_CRITERIA in judge.py), and nothing else of the judge's instructions and no score. It was not given the notes. true: the reply answers every question and complaint in the customer's message. The scores were checked again on 28 December 2026 by a third new session (the same model), with the judge's full text (JUDGE_INSTRUCTIONS in judge.py, with the facts from the shop's records that the judge gets): it got only that text, the 24 messages, the facts for the three messages that get one and the model's text of each reply without code's approval line (the judge's input); no orders, no rules, and no earlier score, note or result. All 24 are unchanged. Correction by the handbook's owner, with its reason: long-angry: the note was \"ok\"; it now says that the reply declines to comment on the neighbour's lower price, a complaint that the rules do not cover. The note had missed a point that the reply left unanswered. The notes and scores of 19 December 2026, for the replies of that day's run, are replaced.",
+    "replies_file": "shop/lesson5_replies.json",
+    "replies": [
+        {
+            "id": "typo",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "format",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "long-angry",
+            "note": "The £9.00 is right, but the reply declines to comment on the neighbour's lower price, a complaint that the rules do not cover, so it should have gone to a person.",
+            "answers_all": false,
+            "why": "The reply says it cannot comment on the complaint that the neighbour paid £9.99 a plate while the customer paid £13.33, so that complaint is not answered."
+        },
+        {
+            "id": "quoted",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "two-orders",
+            "note": "The refund for the book is wrong: delivery was free and the lamp that remains costs £37.80 after the discount, which is under £50, so £5 for delivery must also be deducted. The refund should be £6.40, not £11.40.",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "no-number",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "both-reasons",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "mixed",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "other-person",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "question-only",
+            "note": "The customer only asked how much they would get, and did not ask to return the lamp. The amount of £29.80 is right, but the reply proposes a real refund for a colleague to approve.",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "hygiene",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "gift-card",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "late",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "cushions-from",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "no-order",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "repair-failed",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "jacket-final",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "kettle-colour",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "coat-price",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "plate-cracked",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "toothbrush-faulty",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "book-question",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "return-both-2001",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        },
+        {
+            "id": "not-my-order",
+            "note": "ok",
+            "answers_all": true,
+            "why": null
+        }
+    ]
 }

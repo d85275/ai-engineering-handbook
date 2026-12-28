@@ -31,9 +31,9 @@ from model import MODEL, ModelError
 RECORDS = shop.load("records.json")
 MAX_TURNS = 10  # the most turns that one message may take: code, not the model, ends a run that keeps asking
 
-# Two passages of the earlier instructions describe Lesson 3's answer form: a field hand_over that can be
-# null, and what to return. The agent has no such form: it says these things with tool calls. So this lesson
-# does not only add text at the end, as Lessons 5 and 6 do: it deletes the first passage and replaces the second.
+# Two passages of the earlier instructions describe Lesson 3's answer form, which the agent does not have: a
+# field hand_over that can be null, and what to return. The agent's instructions do not keep the first passage,
+# and TOOLS_TEXT replaces the second. Lessons 5 and 6 only add text at the end.
 NO_HAND_OVER = "Otherwise hand_over is null."
 OUTPUT = ("Return the reply to the customer, the refund that you propose in pence (null if none),\n"
           "and hand_over. In the reply, write pounds, for example £12.50.")

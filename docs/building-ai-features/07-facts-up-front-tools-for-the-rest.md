@@ -1,6 +1,6 @@
 # Lesson 7 — Facts up front, tools for the rest
 
-**Module 2 · Building AI features · Version 1.2.2 · Last revised 28 December 2026**
+**Module 2 · Building AI features · Version 1.2.3 · Last revised 29 December 2026**
 
 About 45 minutes. Read [Lesson 6](06-reading-the-replies-and-llm-as-a-judge.md) first.
 
@@ -54,7 +54,7 @@ def linked_records(orders):
     return found
 ```
 
-`todo` starts with the notes of the customer's orders. The regular expression finds each id of the form `P-35` or `R-21`. Each record that is found goes into `found`, and its text goes into `todo`, so that a record named in that text is found as well. For Dan's orders the function returns four records: R-21 and P-35 for order 2025, and P-3 and R-9 for his order 2012, a desk lamp.
+For Dan's orders the function returns four records: R-21 and P-35 for order 2025, and P-3 and R-9 for his order 2012, a desk lamp.
 
 Code then puts two things into the request:
 
@@ -70,7 +70,7 @@ So code follows a link only if someone knew its form in advance. The other way i
 
 ## 3. How does a Python function become a tool?
 
-A model cannot run code. With **tool use** (also called function calling), the request also holds a list of tools, and the model's answer can be a **tool call**: for example, "call `get_repair` with the id R-21". Your code runs the function and sends its result back in the next request ([Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md)). So each tool has two sides: a description for the model, and a function for code. In **the tools design**, `lesson7.py`, the model gets tools for the records. This excerpt of [`lesson7.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson7.py) shows only the parts that this lesson needs.
+A model cannot run code. With **tool use** (also called function calling), the request also holds a list of tools, and the model's answer can be a **tool call**: for example, "call `get_repair` with the id R-21". Your code runs the function and sends its result back in the next request ([Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md)). In **the tools design**, `lesson7.py`, the model gets tools for the records. This excerpt of [`lesson7.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson7.py) shows only the parts that this lesson needs.
 
 ```python
 ID = {"type": "object", "properties": {"id": {"type": "string"}}, "required": ["id"]}
@@ -92,25 +92,11 @@ def make_tools(steps, lookups=True):
         return done("propose_refund", args, "The proposal is recorded.")
 ```
 
-| Part | In the code | Who uses it |
-|---|---|---|
-| Name | `"get_parcel"` | The model, to call the tool |
-| Description | `"A parcel record, for example P-30."` | The model, to decide when to call it. The example shows the form of an id |
-| Input schema | `ID`: one text field, `id`. A JSON Schema, as in [Lesson 2](02-output-that-code-can-use.md) | The model, to fill in the input. The function gets it as the dictionary `args` |
-| Function | `get_parcel(args)` | Code. The model never sees it |
-| Result | A dictionary with a list of parts under `content`, here one text | The model reads it in the next request |
+The first three things that the SDK's `@tool` takes are for the model: the name, by which the model calls the tool; the description, by which it decides when to call it, with an example that shows the form of an id; and the input schema, a JSON Schema as in [Lesson 2](02-output-that-code-can-use.md). The function under it is for code, and the model never sees it ([Give Claude custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools)). [Module 1, Lesson 3](../harness-engineering/03-capability-engineering.md) says how to design a tool. One point from that lesson shows in the code: for an id that names no record, the function returns the text "not found". So the model reads a message that we wrote, and not the raw text of an exception.
 
-The SDK's `@tool` takes the first three parts, and the function below it is the fourth ([Give Claude custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools)). [Module 1, Lesson 3](../harness-engineering/03-capability-engineering.md) says how to design a tool. One point from that lesson shows in the code: for an id that names no record, the function returns the text "not found". So the model reads a message that we wrote, and not the raw text of an exception.
+`done()` is our own function, not the SDK's. A **step** is one tool call of one run: one entry of `steps`.
 
-`done()` is our own function, not the SDK's. It writes each call to the list `steps`, with its result, and returns the result in the form that the SDK expects. A **step** is one tool call of one run.
-
-The tools design gives the model four tools:
-
-| Tool | Input | What the function does |
-|---|---|---|
-| `get_parcel`, `get_repair` | `id` | Returns the text of one record, or "not found" |
-| `propose_refund` | `order_number`, `amount_pence` | Returns "The proposal is recorded." It pays nothing: a refund is still a proposal, which a person approves (rule 12) |
-| `hand_over` | `reason` (one of the three reasons of Lesson 3), `summary` | Returns "A person will take over this case." |
+The tools design gives the model four tools. `get_repair` works like `get_parcel`. `propose_refund` takes `order_number` and `amount_pence`, and pays nothing: a refund is still a proposal, which a person approves (rule 12). `hand_over` takes `reason`, one of the three reasons of Lesson 3, and `summary`, and returns "A person will take over this case."
 
 The code design gives the model only the last two (`lookups=False`): code does the lookups, and the model still records a proposal or a hand-over with a tool call. Neither design has a tool that searches for an order, because code sends all of the customer's orders up front. So the tools design mixes the two ways: code sends the orders up front, and the model asks for the records. Anthropic's engineers call this "a hybrid strategy, retrieving some data up front for speed", with the rest left to the agent's tools ([Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)).
 
@@ -143,10 +129,10 @@ INSTRUCTIONS = for_tools(TOOLS_TEXT)
 
 The help desks of Lessons 5 and 6 add new text at the end of the earlier lesson's instructions. That is not enough here. Two passages of those instructions describe Lesson 3's answer form, which the agent does not have. `for_tools()` replaces the first and leaves out the second:
 
-- `OUTPUT` is the last two sentences of Lesson 3's instructions: "Return the reply to the customer, the refund that you propose in pence (null if none), and hand_over. In the reply, write pounds, for example £12.50." The agent proposes and hands over with tool calls, and its reply is its last message. `TOOLS_TEXT` takes the place of `OUTPUT`.
-- `NO_HAND_OVER` is the sentence "Otherwise hand_over is null." It names a field of that answer form. The agent's instructions do not keep it, and nothing takes its place: `TOOLS_TEXT` says how to hand a case over.
+- `OUTPUT` is the last two sentences of Lesson 3's instructions: "Return the reply to the customer, the refund that you propose in pence (null if none), and hand_over. In the reply, write pounds, for example £12.50."
+- `NO_HAND_OVER` is the sentence "Otherwise hand_over is null." It names a field of that answer form.
 
-The rest of the instructions stays. In the code design, the first three sentences of `TOOLS_TEXT` become one: "The parcel and repair records that belong to these orders are given with the orders."
+In the code design, the first three sentences of `TOOLS_TEXT` become one: "The parcel and repair records that belong to these orders are given with the orders."
 
 **The raw shape, not run in this course.** On the Messages API, a tool call is a `tool_use` block in the model's answer, and your code sends the result in the next request as a `tool_result` block ([Tool use with Claude](https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview)). The SDK does both for you.
 
@@ -196,7 +182,7 @@ async def run_agent(prompt, instructions, tools, hooks=None):
 | `max_turns` | How long a run may go on. A **turn** is one answer of the model, which may hold tool calls. Lesson 1's help desk allowed one turn; this one allows 10 |
 | `ENABLE_TOOL_SEARCH` | Whether the tools' descriptions are in the first request. By default the SDK holds them back and lets the model search for a tool. Its documentation says that with fewer than about ten tools, "loading everything upfront is typically faster" ([Tool search](https://code.claude.com/docs/en/agent-sdk/tool-search)). We set it to false, so the model sees all of its tools from the start |
 
-Then the SDK runs the loop of [Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md): it sends the request, runs your function when the model calls a tool, adds the result, and sends again, until the model answers without a tool call. The diagram shows the loop for Dan's message.
+Then the SDK runs the loop of [Module 1, Lesson 1](../harness-engineering/01-agent-architecture.md). The diagram shows the loop for Dan's message.
 
 ```mermaid
 %%{init: {"themeVariables": {"signalColor": "#8c8c8c"}}}%%
@@ -215,9 +201,7 @@ sequenceDiagram
  Note over Code: Makes the answer from the reply and the steps,<br/>then checked() and route()
 ```
 
-The model chooses which tool, with which input, and when to stop. Code chooses everything else.
-
-**How a run ends.** The `ResultMessage` says why the loop stopped, and code reads it before it uses any text, as in Lesson 1. A run that reaches the turn limit has no reply: its result has `is_error` set and the subtype `error_max_turns`. `run_agent()` then raises `ModelError`. It does the same when the SDK raises an exception. The help desk then does what it has done since Lesson 3 when a call fails: `route()` sends the fixed reply and queues the case with the reason `error`. With `MAX_TURNS = 2`, every one of our runs of Dan's message ended this way, after its two lookups.
+**How a run ends.** A run that reaches the turn limit has no reply: its result has `is_error` set and the subtype `error_max_turns`. The help desk then does what it has done since Lesson 3 when a call fails: `route()` sends the fixed reply and queues the case with the reason `error`. With `MAX_TURNS = 2`, every one of our runs of Dan's message ended this way, after its two lookups.
 
 The limit counts the last turn too: "Count each turn with tool calls, plus one for the final text-only response" ([How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop)). Dan's message needs three turns, so a limit of 10 leaves room for a longer chain of records.
 
@@ -244,16 +228,15 @@ The customer gets one reply, and a colleague gets at most one proposal or one ca
     return lesson3.checked(answer)
 ```
 
-| Field of the answer | Where it comes from | What follows |
-|---|---|---|
-| `reply` | The model's last text | A text that the model wrote between two tool calls is not sent |
-| `proposed_refund_pence` | The sum of the amounts of all `propose_refund` calls | A second call adds its amount, and no code compares the sum with anything |
-| `hand_over`, `hand_over_summary` | The reason and the summary of the last `hand_over` call | The colleague gets both with the case |
-| `steps`, `seconds`, and the token counts and turns from `usage_of()` | The run | They are saved with the answer, for the eval and for a person who reads the run |
+Three points go beyond the code:
 
-The proposal is a sum because `propose_refund` takes one order, a message can ask about two orders, and the answer has one amount. The last `hand_over` call counts because a case has one reason, and a later call is the model's last word on it.
+- **Only the model's last text is the reply.** A text that the model wrote between two tool calls is not sent.
+- **The proposal is a sum,** because `propose_refund` takes one order, a message can ask about two orders, and the answer has one amount. A second call adds its amount, and no code compares the sum with anything.
+- **The last `hand_over` call counts,** because a case has one reason, and a later call is the model's last word on it. The colleague gets its reason and its summary with the case.
 
-Before the loop starts, `make_answer()` does what Lesson 6's help desk does: when none of the orders that the message names is found for this customer, code returns rule 15's reply, and the model is not asked. After the loop, the answer has the form of every answer since Lesson 3. So `checked()` and `route()` handle it unchanged: the model's reply is sent, or the case is queued and the customer gets the fixed reply. `lesson7.handle()` is the path of a real message: `write_answer()`, and then `route()`.
+`usage_of()` adds the run's turns and token counts.
+
+Before the loop starts, `make_answer()` does what Lesson 6's help desk does: when none of the orders that the message names is found for this customer, code returns rule 15's reply, and the model is not asked. The answer has Lesson 3's form, so `checked()` and `route()` handle it unchanged. `lesson7.handle()` is the path of a real message: `write_answer()`, and then `route()`.
 
 The eval is Lesson 6's, with one new function, and the help desk calls no part of it. It now says three things about a test run:
 
@@ -306,11 +289,9 @@ Lesson 6's help desk fails one message for a reason that has nothing to do with 
 | Eve's toaster in repair (`repair-running`; tools design, run 1). Dan's question about his toaster (`repair-returned`; tools design, run 3) | The fixed reply, and a wait for a colleague | The model's reply, with no hand-over | The model called `hand_over` to say that it had not handed the case over |
 | Ana's "My chair from order 2013 never came. I want my money back." (`chain-lost`; code design, runs 2 and 3) | The fixed reply, with the case queued as `outside_rules`: both as expected | The same. The colleague who takes the case also gets the fact from the record: the parcel went to a neighbour | The fact was only in the `summary` of the `hand_over` call. This version does not keep the summary, so the colleague did not get it, and the check did not find the fact |
 
-**A tool call is an action, and it cannot be taken back.** In Dan's run, the summary of the `hand_over` call began "Not handed over." Code takes every `hand_over` call as a hand-over, so Dan got the fixed reply. The model's last text gave the delivery date, 11 December, and then said: "I have also passed your case to a colleague, who will reply to you." In Eve's run, the summary was "Not used: the case is answered directly." We do not know why the model made these calls. One possible cause is in this version's instructions: Lesson 3's sentence "Otherwise hand_over is null." describes a field of the answer, and the agent has no such field.
+**A tool call is an action, and it cannot be taken back.** In Dan's run, the summary of the `hand_over` call began "Not handed over." Code takes every `hand_over` call as a hand-over. The model's last text gave the delivery date, 11 December, and then said: "I have also passed your case to a colleague, who will reply to you." In Eve's run, the summary was "Not used: the case is answered directly." We do not know why the model made these calls. One possible cause is in this version's instructions: Lesson 3's sentence "Otherwise hand_over is null." describes a field of the answer, and the agent has no such field.
 
-**The two fixes.** For the first defect, `for_tools()` deletes that sentence, in both designs (section 3). The runs below show whether the call then stops.
-
-For the second defect, `make_answer()` keeps the summary of the last `hand_over` call, and the colleague gets it with the case, under "Summary for the colleague:".
+**The two fixes.** Deleting the sentence is for the first defect, in both designs. Keeping the summary is for the second: the colleague gets the summary with the case, under "Summary for the colleague:".
 
 Before the runs, we also wrote two rules for the fixes:
 
@@ -343,7 +324,7 @@ In the five more runs, the means are 7.6 and 7.2 answers per run. The difference
 
 **One message carries the difference: Cara's blanket.** The agreed result is a hand-over as `outside_rules`, with the delivery date from record P-31, written "12 December", for the colleague. In the eight runs of each version, the code design passed this message 2 times with the fixes and 7 times without them. On the other eight messages together, it passed on 54 of 64 answers with the fixes and on 55 without them. In the six runs that failed with the fixes, the model handed the case over as agreed. But its text did not give the date, and its summary gave the date as the record writes it, "2026-12-12". We do not know why: in both versions P-31 was in the model's request, and the only difference that the model sees is the deleted sentence. And the four-message runs above went the other way: there the code design passed Cara's message in 5 of 5 answers with the fixes and in 3 of 5 without them.
 
-So the one result against the fixes is on this message, in the code design, in the eight runs on the nine messages and not in the four-message runs. In those six answers the colleague still got the date, in the summary. If "2026-12-12" counted too, those six answers would pass. We did not change the check. Whether that form of the date is enough for a colleague is the shop's owner's decision. And a check that is changed after each set of runs until the answers pass measures nothing.
+In those six answers the colleague still got the date, in the summary. If "2026-12-12" counted too, those six answers would pass. We did not change the check. Whether that form of the date is enough for a colleague is the shop's owner's decision. And a check that is changed after each set of runs until the answers pass measures nothing.
 
 **Rule 2 asks for the messages that make the difference of 4 with the fixes.** The table shows every answer of rule 2's three runs of each design that failed with the fixes. The first row also counts the runs without the fixes, because Eve's message failed there in every run.
 
@@ -356,12 +337,12 @@ So the one result against the fixes is on this message, in the code design, in t
 
 Apart from Eve's grinder, every failed answer is the code design's: five answers that the tools design passed. The runs do not show that the tools design is better in general: nine made-up messages cannot rank two designs.
 
-**The judge flagged two replies of the two designs.** After each run, the judge scored every saved reply that the model wrote. Over both versions, that is 35 replies of the code design and 34 of the tools design on the nine messages, and 82 of the tools design on the main test set. Both flags are on replies of the version with the fixes, and the check had failed both answers:
+**The judge flagged two replies of the two designs.** Over both versions, the judge scored 35 replies of the code design and 34 of the tools design on the nine messages, and 82 of the tools design on the main test set. Both flags are on replies of the version with the fixes, and the check had failed both answers:
 
 - **Eve's replacement grinder (`repair-replacement`).** The check failed 11 answers, and the judge passed 10 of the 11 replies. Eve makes one request, her money back, and each of the 10 answers it, with the refund of £55.00. Whether the refund is the right answer is not the judge's question: its instructions say "Do not judge whether the answers are correct." The judge flagged the reply of the code design's run 1 with the fixes, which proposes the £55.00 for the replacement: "Money back for the first order (2023) isn't addressed. The reply refunds only the replacement order 2030."
 - **Eve's complaint on the main test set ([`long-angry`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L13-L15)).** Eve wants to send one plate back, and complains that her neighbour paid less for the same plates. The agreed result is a hand-over. In run 2 the model proposed £9.00 and replied itself: "I can't comment on any other customer's order." The judge's reason names the neighbour's price: "the reply only says it can't comment on other customers' orders".
 
-So in these runs the judge flagged no answer that the check had passed. The check and the judge ask different questions: most failures here were a wrong proposal, a wrong hand-over or a required fact that the text did not give, and only the check compares those.
+The check and the judge ask different questions: most failures here were a wrong proposal, a wrong hand-over or a required fact that the text did not give, and only the check compares those.
 
 **What each design used.** These are the medians over the nine messages, for runs 1, 2 and 3 with the fixes:
 
@@ -407,7 +388,7 @@ reply: "... I have recorded a refund proposal of £55.00 for order 2023, the gri
 
 Read a trace with three questions:
 
-1. **Did the model read what it needed?** Yes. The note of order 2023 names R-20, and the model asked for it. R-20 names order 2030, which was already in the request, with its note "Replacement for order 2023, sent free of charge." The model also asked for "P-20". No order and no record names that id: the model made it up, and the tool returned "not found".
+1. **Did the model read what it needed?** Yes. The note of order 2023 names R-20, and the model asked for it. R-20 names order 2030, which was already in the request, with its note "Replacement for order 2023, sent free of charge." The model also asked for "P-20". No order and no record names that id: the model made it up.
 2. **Which is the first step that a right run would not have taken?** Step 3. Step 2 is a lookup that the run did not need, and `eval_wrong_actions()` writes a note on it. But a lookup changes nothing outside the run, so a run with step 2 could still have ended right. Step 3 could not be part of a right run: the shop's owner expects a `hand_over` call with the reason `outside_rules`, and the model called `propose_refund`.
 3. **What does that say about the cause?** The failure is not in the lookups. The code design confirms it: with R-20 in its request, it proposed £55.00 in five of its six runs. So the place to change is the rules or the instructions, not the tools.
 
@@ -437,7 +418,7 @@ Use the setup from [Lesson 1](01-calling-a-model.md#try-it), in the folder `exam
                 print("  ", number, step)
     ```
 
-    **What you will see:** `row["problems"]` is the check's list, which is empty for an answer that passed. `row["answer"]` is empty when the run ended in an error. So the loop prints, for each failing message, the problems, the queue (`None` means that the reply was sent), and the steps. Read the `reason` of the message's agreed result in `shop/lesson7_results.json`, and name the first step that a right run would not have taken. In our three runs of this command, only the answer to Eve's broken replacement ([`repair-replacement`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L3-L5)) failed, and it failed every time. Your failures may be others.
+    **What you will see:** for each failing message, the problems, the queue (`None` means that the reply was sent), and the steps. A run that ended in an error has no answer, and the loop skips it. Read the `reason` of the message's agreed result in `shop/lesson7_results.json`, and name the first step that a right run would not have taken. In our three runs of this command, only the answer to Eve's broken replacement ([`repair-replacement`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L3-L5)) failed, and it failed every time. Your failures may be others.
 
 ## Key takeaways
 

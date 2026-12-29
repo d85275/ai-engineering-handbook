@@ -22,7 +22,7 @@ You are the writer. A separate agent reviews your work afterwards. Edit only the
 9. A test message named only by its id. Quote it, or say in a few words what it asks, where it is mentioned. Use only real messages from the test set, never an invented one.
 10. Design history of the example ("a first design…", "was named…", "as before"). Never in the body; at most one line in Sources if the evidence needs it.
 11. An excerpt that lists the lines it removed. Write only: "This excerpt of [file](link) shows only the parts that this lesson needs."
-12. Prose that retells a table or a diagram. The reader gets what a table or diagram shows from the table or diagram itself. The text under it says only what the reader cannot see there: a pattern across rows, a cause, or a result that the table hides (a ✅ whose reply says something false). If a cell needs a sentence of explanation, change the cell.
+12. Prose that retells a table, a diagram, a code excerpt or printed output. The reader gets what these show from the thing itself. The text around it says only what the reader cannot see there: a pattern across rows, a cause, a result that the table hides (a ✅ whose reply says something false), or why the code does something that it does not say itself. If a cell needs a sentence of explanation, change the cell. A table that only repeats what the text or the code already says goes too. The model is Lesson 4 section 3 (29 December 2026): about 1,000 words of prose became about 450, keeping only what goes beyond the code.
 
 Also: a sentence that is complex without a reason, strange phrasing, repetition, and a limit without what follows from it.
 

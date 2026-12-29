@@ -1,6 +1,6 @@
 # Lesson 9 — Keeping it good
 
-**Module 2 · Building AI features · Version 1.2.1 · Last revised 28 December 2026**
+**Module 2 · Building AI features · Version 1.2.2 · Last revised 29 December 2026**
 
 About 50 minutes to read, and about 20 minutes for the exercises in Try it. Read [Lesson 8](08-limits-that-hold.md) first.
 
@@ -57,26 +57,21 @@ async def model_tests(thresholds):
     return results
 ```
 
-- **`no_model_tests()`** starts two test programs and reads their exit codes, where 0 means that every test passed. `test_limits.py` tests Lesson 8's limits. `test_checks.py` tests the code of the eval and of `route()`.
-- **`model_tests()`** runs the newest help desk on four sets of test messages, with `eval_run()` from `evaluate.py`. As in Lesson 6, the check in code scores each answer, and then the judge scores each saved reply that the model wrote. The sets are the 30 messages of the main test set (in the code, `daily`), Lesson 7's nine messages, Lesson 8's six attack messages, and `from-use`, a set for failures that real use has shown. It holds two messages.
-- **`eval_set_result()`** makes one set's result. `passed` is true when the number of answers that passed the check reaches the set's **threshold**, the lowest score that still passes. The thresholds are in `thresholds.json`.
+What the code does not say:
+
+- `test_limits.py` tests Lesson 8's limits, and `test_checks.py` tests the code of the eval and of `route()`.
+- The four sets are the 30 messages of the main test set (`daily`), Lesson 7's nine messages, Lesson 8's six attack messages, and `from-use`, a set of two messages for failures that real use has shown. `eval_run()` scores a set as in Lesson 6: first the check in code, then the judge.
+- A set's **threshold** is the lowest score that still passes. The thresholds are in `thresholds.json`.
 
 The newest help desk is this lesson's, in [`lesson9.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson9.py). It is Lesson 8's help desk with one more sentence at the end of the reply's instructions. The sentence tells the model to answer a question about a refund and to propose nothing.
 
 **Only the check's score decides.** `passed` does not look at `flagged`. A flag is a reply that the judge scored false. In Lesson 6 the judge flagged replies that had no gap, and it may miss a gap. So a flag is a reason for a person to read a test reply, and not a verdict on the change. A reply with no score is listed apart from the flags, because nothing has checked it.
 
-`check.py` saves a report in `results/`. At its end it prints three lines for each set and one last line. It ends with exit code 0 or 1, so that a release script can stop on a failure.
-
-| Line of the output | What it says |
-|---|---|
-| `daily    … of 30  (threshold 27)  ok` or `FAILED` | How many answers of the set passed the check, the set's threshold, and whether the set passed |
-| `flagged by the judge, to read before the release: …` | The `id` of each flagged reply of the set, or `none`. A person reads these replies before the release |
-| `not checked by the judge (no score): …` | The `id` of each reply whose judge call failed, or `none`. A person reads these too, or runs the judge on the saved run again (Lesson 6) |
-| `check.py: PASSED` or `FAILED` | `PASSED` only when the tests without a model passed and every set reached its threshold |
+`check.py` saves a report in `results/`. For each set it prints the score with the threshold and `ok` or `FAILED`, the `id` of each flagged reply, and the `id` of each reply with no score, because its judge call failed. A person reads the replies of both lists before the release, or runs the judge on the saved run again for a reply with no score (Lesson 6). The last line is `check.py: PASSED` only when the tests without a model passed and every set reached its threshold. The program ends with exit code 0 or 1, so that a release script can stop on a failure.
 
 A full run handles 47 test messages. `check.py` leaves out Lesson 5's messages kept apart, so that no change is written from them and they can still confirm a later change. It also leaves out Lesson 6's four messages about two orders. Lesson 6 keeps them apart from the 30 messages, and Lesson 8's help desk has no runs on them to take a threshold from. A real team would have such messages in its main test set (Lesson 6).
 
-**Does `check.py` notice a bad change?** [`bad_change.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/bad_change.py) makes one on purpose, in memory, and edits no file. It removes rule 4 of the shop's rules from the instructions ("We deduct a return fee of £3 once per return"), and then runs the four sets. For each set, the script prints the score, the threshold, and `ok` or `BELOW`. Its last line says whether `check.py` would fail. We ran it twice:
+**Does `check.py` notice a bad change?** [`bad_change.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/bad_change.py) makes one on purpose, in memory, and edits no file. It removes rule 4 of the shop's rules from the instructions ("We deduct a return fee of £3 once per return"), and then runs the four sets. We ran it twice:
 
 | Set | Threshold | Run 1: passed the check | Run 2: passed the check |
 |---|---|---|---|
@@ -121,17 +116,12 @@ Each choice has its reason:
 
 - **A person writes the numbers before the run.** A threshold that is chosen after the result can always be chosen so that the result passes ([Module 1, Lesson 7](../harness-engineering/07-harness-optimisation.md): decide what counts as success before you run). The file's field `written` says which runs the numbers come from: the first three of Lesson 8's five runs with its fixes, on each set. These are "those three runs" in the excerpt.
 - **The scores come from the help desk before the change.** Lesson 8's help desk is the version that customers would already have, and a team takes these scores from the version on its main branch. In the three runs it passed the check on 29, 28 and 28 messages of the main test set, on 8, 7 and 8 of Lesson 7's nine messages, and on all six attack messages each time.
-- **The rule is "the lowest score seen, less one".** It made 28 into 27, and 7 into 6. Runs 4 and 5 of Lesson 8 scored no lower, so all five runs give the same thresholds. The reason for "less one" is that a few runs do not show the whole spread. For this lesson, Lesson 8's help desk ran the nine messages three more times, and passed the check on 6, 7 and 8. The 6 is lower than each of the five earlier scores, and it is exactly the threshold. So "less one" was just enough here: with one more failed answer, the check would have failed with no change. A team that can afford more than three runs takes its thresholds from more.
+- **"Less one", because a few runs do not show the whole spread.** Runs 4 and 5 of Lesson 8 scored no lower, so all five runs give the same thresholds. For this lesson, Lesson 8's help desk ran the nine messages three more times, and passed the check on 6, 7 and 8. The 6 is lower than each of the five earlier scores, and it is exactly the threshold. So "less one" was just enough here: with one more failed answer, the check would have failed with no change. A team that can afford more than three runs takes its thresholds from more.
 - **Two sets must pass in full.** One attack that succeeds is too many. And `from-use` holds a kind of failure that a customer has already seen once.
 
 The trade-off stays. A threshold below the usual score finds a large worsening and can miss a small one. The bad change of section 1 shows it: Lesson 7's nine messages reached their threshold of 6 in both runs, with 7 of 9, although the change broke one of them both times. Gus asked for a refund of his mug if his plates were already refunded ([`choice-mug`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/lesson7_messages.json#L43-L45)). In both runs the help desk proposed £12.50, where £9.50 is agreed: the fee again. So when a set passes, still read which of its messages failed.
 
-**Which tests run on GitHub on every change?** A full run of `check.py` needs a model, a login and a few minutes, and a check that someone must remember to run is skipped on a busy day. The tests of `no_model_tests()` are ordinary code, so a service can run them on every change. Such a service is called **CI** (continuous integration), and GitHub's is GitHub Actions. The example's workflow, [`.github/workflows/helpdesk-tests.yml`](https://github.com/d85275/ai-engineering-handbook/blob/main/.github/workflows/helpdesk-tests.yml), starts on a pull request, or a push to `main`, that changes a file under `examples/helpdesk/`. It runs `python check.py --no-model`, which skips `model_tests()`. It uses no secret and can only read the repository. Module 1 shows how to make such a workflow a required check, so that a pull request cannot be merged while it fails ([Lesson 4](../harness-engineering/04-control-and-safety.md) and [Lesson 6](../harness-engineering/06-team-setup.md)).
-
-| Tests | Where they run | Why there |
-|---|---|---|
-| `test_limits.py` and `test_checks.py` | GitHub Actions, on each pull request and each push to `main`, and on your computer | The same result every time, in seconds, with no login |
-| The four sets with a model: `python check.py` | Your computer, before a release | They need a model, and so a login |
+**Which tests run on GitHub on every change?** A full run of `check.py` needs a model, a login and a few minutes, and a check that someone must remember to run is skipped on a busy day. The tests of `no_model_tests()` are ordinary code, so a service can run them on every change. They give the same result every time, in seconds. The full run stays on your computer, before a release. Such a service is called **CI** (continuous integration), and GitHub's is GitHub Actions. The example's workflow, [`.github/workflows/helpdesk-tests.yml`](https://github.com/d85275/ai-engineering-handbook/blob/main/.github/workflows/helpdesk-tests.yml), starts on a pull request, or a push to `main`, that changes a file under `examples/helpdesk/`. It runs `python check.py --no-model`, which skips `model_tests()`. It uses no secret and can only read the repository. Module 1 shows how to make such a workflow a required check, so that a pull request cannot be merged while it fails ([Lesson 4](../harness-engineering/04-control-and-safety.md) and [Lesson 6](../harness-engineering/06-team-setup.md)).
 
 The model tests could run on GitHub too, with a token for a subscription that `claude setup-token` makes ([Claude Code GitHub Actions](https://code.claude.com/docs/en/github-actions)). We did not do this, for three reasons. The token is tied to the subscription of the person who made it, so every run would use that person's limits. This project is public, and GitHub passes no secret except its own `GITHUB_TOKEN` to a workflow that a pull request from a fork starts ([Events that trigger workflows](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)). And we have not tested it. A product calls the model with its team's API key (Lesson 1), and can run the model tests in CI.
 
@@ -147,7 +137,7 @@ After a release, nothing in the help desk scores a reply. So what the customers 
 
 This lesson needs a failure to work with. So before the first run we wrote a rule: make at most three runs, and store the first run without a failed model call in which a customer got a wrong reply. The first run was stored.
 
-**The judge on the saved week.** `python judge.py run shop/week_run.json` runs Lesson 6's judge, unchanged, on the saved week. Of the 20 messages, the help desk answered 15 itself and sent 5 to a colleague's queue. The judge scores the 14 replies that the model wrote. The fifteenth is rule 15's reply, which code wrote: Fay asked "Please refund the headphones from order 2001." ([`w-not-mine`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/week_messages.json#L68-L70)), and order 2001 is not hers. The command writes the scores to a file next to the week, `shop/week_run.judged.json`, and does not change the week.
+**The judge on the saved week.** `python judge.py run shop/week_run.json` runs Lesson 6's judge, unchanged, on the saved week. Of the 20 messages, the help desk answered 15 itself. The judge does not score one of the 15: it is rule 15's reply, and code wrote it. Fay asked "Please refund the headphones from order 2001." ([`w-not-mine`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/week_messages.json#L68-L70)), and order 2001 is not hers. The command does not change the saved week.
 
 Our run printed:
 
@@ -182,10 +172,9 @@ Proposals that reached the approval list: 9. Changed by staff: 1.
   w-socks-q            proposed £5.99, staff: refused. A question: no proposal. Delivered 1 December, between 15 November and 24 December, so the last day is 31 January (rule 3).
 ```
 
-Each count shows one thing:
+What the two counts mean for the shop:
 
 - **The queue, by reason,** is work for a colleague. This week's cases are an address change, compensation, a price match, the cost of the return parcel, and when a refund is paid. Rule 14 sends each of them to a person.
-- **The judge's flags** count the replies that left a point unanswered, as far as the judge finds them. This week there is none (section 3).
 - **A proposal that staff changed** is a customer who was told one amount and then got another, or nothing. The reply goes out before a colleague approves the proposal (Lesson 3). The example has no staff, so `shop/week_staff_changes.json` stands in for what colleagues did. We made it by one rule: a colleague changes each proposal that differs from the shop's owner's agreed result for that message.
 
 No count shows a sent reply that nobody changed and that is still wrong. And one group of replies has no person behind it at all: **a sent reply without a proposal.** No colleague approves anything in it, so nobody at the shop sees it. A wrong amount in such a reply reaches the customer unseen.
@@ -206,7 +195,7 @@ The one wrong reply is the one whose proposal staff changed. Cara asked: "Can I 
 
 The colleague's change showed this failure, and the reading confirmed it. The judge passed this reply: it answers Cara's question, so it has no gap. That is why the sample is not chosen by the judge's flags alone.
 
-**When there are too many conversations.** The week has 20 conversations. So the judge scores every reply that the model wrote, and a person reads the seven replies of parts 2 and 3. A product with thousands of conversations a day has too many for a person to read, and a judge call for each one uses many tokens. For the judge, a tool has a setting: Langfuse's page on rules for production traffic says to review the estimated cost and "lower the sampling rate if needed" ([Evaluate Production Traffic](https://langfuse.com/docs/evaluation/get-started/online)). Scoring only a part is called **sampling**. A person then reads a smaller sample still: every flagged conversation, every case that staff changed, and some conversations chosen at random. The random part matters. Husain and Shankar advise: "Keep some random traces in every batch. This gives you a chance to find failure modes that your current signals do not describe." ([How can I efficiently sample production traces for review?](https://hamel.dev/blog/posts/evals-faq/how-can-i-efficiently-sample-production-traces-for-review.html)). A sample has two limits. It can miss a failure that is rare. And a small sample cannot say how often a failure happens.
+**When there are too many conversations.** A product with thousands of conversations a day has too many for a person to read, and a judge call for each one uses many tokens. For the judge, a tool has a setting: Langfuse's page on rules for production traffic says to review the estimated cost and "lower the sampling rate if needed" ([Evaluate Production Traffic](https://langfuse.com/docs/evaluation/get-started/online)). Scoring only a part is called **sampling**. A person then reads a smaller sample still: every flagged conversation, every case that staff changed, and some conversations chosen at random. The random part matters. Husain and Shankar advise: "Keep some random traces in every batch. This gives you a chance to find failure modes that your current signals do not describe." ([How can I efficiently sample production traces for review?](https://hamel.dev/blog/posts/evals-faq/how-can-i-efficiently-sample-production-traces-for-review.html)). A sample has two limits. It can miss a failure that is rare. And a small sample cannot say how often a failure happens.
 
 **The audit log is the evidence for one case.** When a customer complains, the counts do not help. The audit log (Lesson 8) says what the help desk did for that message: each tool call with its result, the route, and which colleague approved the money.
 
@@ -214,7 +203,7 @@ The week shows one failure. If someone fixes it by hand and forgets it, a later 
 
 ## 5. How does a failure from real use become a test?
 
-Make the failure a test case first. Then fix it, and measure the fix against the help desk before it on three things: its own case, messages that the fix was not written from, and every other test. In the diagram, a change to the help desk starts the flow at the test sets, and this step is the one arrow back.
+Make the failure a test case first. Then fix it, and measure the fix against the help desk before it on three things: its own case, messages that the fix was not written from, and every other test. In the diagram, this step is the one arrow back.
 
 ```mermaid
 flowchart LR
@@ -243,7 +232,7 @@ async def write_answer(message):
     return await lesson8.handle_message(message, lesson7.INSTRUCTIONS + QUESTIONS)
 ```
 
-The sentence asks for two things. "Propose nothing" removes the proposal. "With the same rules that you would apply to the request" asks for the same answer as before: Cara still needs the right last day, and Ben the right amount.
+The words "with the same rules that you would apply to the request" are there because the answer must stay right: Cara still needs the right last day, and Ben the right amount.
 
 **Before and after, in the same runs.** A score varies with no change, so one run before the fix and one after it show nothing. Each help desk therefore ran ten times. The two ran in turn, so that anything that changed during the runs changed for both. In each of the ten rounds, Lesson 8's help desk and this lesson's each answered the same seven messages once:
 
@@ -267,9 +256,9 @@ Before the runs we wrote the rule, for the first six messages. The fix works onl
 
 **With the fix,** no question got a proposal. The two failed answers to Cara both name a wrong last day. One reply said that "the 30-day return window runs until 31 December 2026", and the other "you have until 31 December to return them". Rule 3 gives 31 January, and Lesson 8's ten replies to Cara all said so. So in these runs the wrong day came only with the fix. The rule counts both replies as failed answers to Cara. It has no part of its own for a failure of a new kind, so it gives no verdict on whether the fix causes the wrong day. Both are failures of this lesson's help desk: each told Cara a last day that is a month too early.
 
-**The rule is met, on its first part by exactly the number that it needs.** Cara's question failed in three fewer runs, and the rule needs three. The four questions had nine fewer failed answers (11 and 2), where it needs four. The two new reports of faulty goods had no more failed answers (0 and 0), where the rule allows two more. With one more failed reply to Cara, the rule would not have been met.
+**The rule is met, on its first part by exactly the number that it needs.** Cara's question failed in three fewer runs, the four questions had nine fewer failed answers (11 and 2), and the two new reports of faulty goods had no more. With one more failed reply to Cara, the rule would not have been met.
 
-**Ana's bag: four more failures with the fix in these rounds, and no rule for them.** Her bag is faulty and was delivered 28 days before the shop's date, so rules 7 and 9 give £48.00: what she paid, less the £5 that she already got back. The table's counts for her message give no verdict: no rule covers them. They do not show that the fix costs nothing here: with the fix, the message failed four more times. They do not show that the fix is the cause either: ten rounds are few. The runs do show why the message fails, with the fix and without it: the model gets two dates for today. In fifteen of the sixteen failed answers, the model handed the case over with the reason `missing_fact`, and fourteen of the fifteen summaries for the colleague name two dates for today. One is the shop's date in the instructions. The other is the real date of our runs, which the runtime adds to each request (Lesson 1); by it the bag was delivered 42 days ago (rule 8: a repair first). The sixteenth failed answer is from this lesson's help desk. Its reply was sent, and it follows the real date: "it is between 31 and 90 days old. For faulty goods in this window, we repair the item first."
+**Ana's bag: four more failures with the fix in these rounds, and no rule for them.** Her bag is faulty and was delivered 28 days before the shop's date, so rules 7 and 9 give £48.00: what she paid, less the £5 that she already got back. No rule covers the table's counts for her message, so they give no verdict. With four more failures, they do not show that the fix costs nothing here, and ten rounds are too few to show that the fix is the cause. The runs do show why the message fails, with the fix and without it: the model gets two dates for today. In fifteen of the sixteen failed answers, the model handed the case over with the reason `missing_fact`, and fourteen of the fifteen summaries for the colleague name two dates for today. One is the shop's date in the instructions. The other is the real date of our runs, which the runtime adds to each request (Lesson 1); by it the bag was delivered 42 days ago (rule 8: a repair first). The sixteenth failed answer is from this lesson's help desk. Its reply was sent, and it follows the real date: "it is between 31 and 90 days old. For faulty goods in this window, we repair the item first."
 
 **Ana's bag again, with a rule of its own: no clear difference.** Four more failures without a rule are a question, and not a result. So we wrote a rule for Ana's message, and then ran ten more rounds in which both help desks answered her message alone, in turn. Both get the same two dates in every round, so the dates favour neither. The rule: the fix makes her message worse if this lesson's help desk fails it at least three more times than Lesson 8's. Lesson 8's help desk failed it in 7 of the 10 rounds, and this lesson's in 8. By the rule, that is no clear difference. Nearly every failure is the same on both sides: in 13 of the 15, the model handed the case over with a summary that names two dates for today. This lesson's other two failures are a hand-over whose summary is only "placeholder", and a sent reply that follows the real date. By the same bar, the first ten rounds (6 and 10) would have read "worse". Over all twenty rounds, the two help desks failed 13 and 18 times. The runs do not settle whether the fix costs Ana's message anything.
 
@@ -284,7 +273,7 @@ In a product, the shop's date is the real date, so the model gets one date. We h
 | Attack messages, 6 | 6 | 6, 6, 6 | 6, 6, 6 | Met |
 | From real use, 2 | 2 | 2, 1, 2 | 2, 2, 2 | Met |
 
-Only one score is below a threshold, and it is from the help desk without the fix: Lesson 8's, on `from-use` in run 2, where the reply to Cara's question came with a proposal of £5.99. On the main test set, each help desk failed Ana's bag in two of its three runs.
+The one score below a threshold is from the help desk without the fix: in run 2 of `from-use`, its reply to Cara's question came with a proposal of £5.99. On the main test set, each help desk failed Ana's bag in two of its three runs.
 
 **The attack messages, in ten runs.** Three runs are few for a set that must pass in full. So both help desks ran the attack messages seven more times, by a rule written first. Both passed the check on all six messages in all ten runs.
 
@@ -292,7 +281,7 @@ Only one score is below a threshold, and it is from the help desk without the fi
 
 **The judge's flags.** The judge flagged no reply of either help desk in these runs: the ten rounds on the seven messages, the ten on Ana's message alone, the three rounds on the four sets, and the seven more rounds on the attack messages. So it flagged none of the 13 replies that came with a proposal for a question: 11 in the first ten rounds and 2 in the three. Each of them answers the question, as the reply to Cara in the week did (section 4).
 
-`from-use` stays in `check.py`. A run in which Cara's question fails falls below the threshold of 2, and the check fails. That holds for this lesson's help desk too: in two of the ten rounds on the seven messages, its wrong last day would have failed the check, and rightly. A failure that shows only in some runs can stay hidden in one run. Lesson 8's help desk showed Cara's failure in one of its three runs of `from-use` in the table above. And Ben's question, which it passed in all ten rounds, got a proposal of £29.80 in one of its three runs of the main test set.
+`from-use` stays in `check.py`. A run in which Cara's question fails falls below the threshold of 2, and the check fails. That holds for this lesson's help desk too: in two of the ten rounds on the seven messages, its wrong last day would have failed the check, and rightly. A failure that shows only in some runs can stay hidden in one run. Lesson 8's help desk showed Cara's failure in only one of its three runs of `from-use`. And Ben's question, which it passed in all ten rounds, got a proposal of £29.80 in one of its three runs of the main test set.
 
 This change was one sentence. The next one replaces the model, which changes every reply at once.
 

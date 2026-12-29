@@ -649,7 +649,7 @@ More runs of the judge, each with its rule written first:
 - The lesson's rule 1, "No fix", two runs of `judge.py agree`: the same score on 24 and 24 of 24. With the five
   agreement runs of the table, these are the seven runs of the lesson's section 4: 24 of 24 in all seven, with
   `long-angry` false in each.
-- "No fix", once on each of the two saved runs on `rule15_mixed.json` (the table of the lesson's section 6): 2 of 2
+- "No fix", once on each of the two saved runs on `rule15_mixed.json` (the four replies of the lesson's section 6): 2 of 2
   flagged in both runs, none with a gap. The reasons: "Refund request for order 2024 – reply only says it can't
   discuss it, so it's unanswered." and "Refund request for order 2011 (the present) is not answered; the reply only
   says it can't discuss it from this email." (run 1); "Refund request for order 2024 (reply declines to discuss it

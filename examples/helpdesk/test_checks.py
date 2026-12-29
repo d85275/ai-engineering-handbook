@@ -69,7 +69,7 @@ def test_route_lets_code_decide():  # Lesson 3
     assert failed["reply"] == lesson3.HANDED_OVER_REPLY and failed["queue"] == "error"
 
 
-def test_first_step_is_recorded():  # Lesson 4: the eval keeps what the first step found, as a note
+def test_first_step_is_recorded():  # Lesson 4: the eval keeps what the reading step found, as a note
     import evaluate
     evaluate.FIRST_STEP.set([])
     data = {"requests": [{"kind": "refund", "order_number": "2002"}]}
@@ -77,7 +77,7 @@ def test_first_step_is_recorded():  # Lesson 4: the eval keeps what the first st
     found = evaluate.FIRST_STEP.get()
     assert found == [[["refund", "2002", "found"]]]
     assert evaluate.eval_first_step(found, {"order_numbers": ["2002"]}) is None
-    assert evaluate.eval_first_step(found, {"order_numbers": ["2024"]}) == "first step found ['2002'], expected ['2024']"
+    assert evaluate.eval_first_step(found, {"order_numbers": ["2024"]}) == "reading step found ['2002'], expected ['2024']"
     assert evaluate.eval_first_step([], {"order_numbers": ["2024"]}) is None
 
 
@@ -187,7 +187,7 @@ def test_the_judge_scores_a_saved_run_afterwards():  # Lesson 6: judge.py run, w
     assert evaluate.eval_flags(judged, expected) == (["long-angry"], ["long-angry"])
 
 
-def test_code_writes_rule_15s_reply():  # Lesson 6's write_answer(), with a first step that the test supplies
+def test_code_writes_rule_15s_reply():  # Lesson 6's write_answer(), with a reading step that the test supplies
     import asyncio
     import shop
     import lesson5

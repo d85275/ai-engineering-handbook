@@ -193,7 +193,7 @@ results" and "Lesson 5 results" below have the runs of 28 December 2026 that rep
 
 - Main test set: Lesson 3 right on 20 and 22 of 30; Lesson 5 on 27 and 27.
 - Kept apart: Lesson 3 right on 7 and 8 of 10; Lesson 5 on 10 and 10.
-- Lesson 5's help desk with one change removed, on the main test set: without the first step's new sentence 27 and 27;
+- Lesson 5's help desk with one change removed, on the main test set: without the reading step's new sentence 27 and 27;
   without the code that sends all of a customer's orders 27 and 27; without rule 14 23 and 24. Lesson 5 no longer
   states these runs: a measurement of 27 December 2026 replaced them, and the runs of 28 December 2026 replaced
   that one ("Lesson 5 results" below has both).
@@ -448,7 +448,7 @@ Failed the check (❌), with the problem that `eval_answer()` found:
 
 - The other 21 messages were right in both runs, `two-orders` (£6.40) and `plate-cracked` among them. No hand-over
   had a wrong reason, and every proposal with the agreed amount named the agreed order.
-- Notes on the first step: in both runs it found no number for `question-only`, `card-expired`, `compensation` and
+- Notes on the reading step: in both runs it found no number for `question-only`, `card-expired`, `compensation` and
   `cushions-from`, the four messages that give the order number after the goods. No other note.
 - Replies that said "no order was found" to a customer who has an order with the goods that they named: 6 sent in
   run 1 (`cushions-from`, `question-only`, `card-expired`, `compensation`, `no-number`, `phone-number`) and 5 sent
@@ -475,7 +475,7 @@ Without D: `REPLY_INSTRUCTIONS` ends with `shop.rulings(13)`, without rule 14. F
 each round ran every version once, and the order rotated (the second round started with the complete help desk, the
 third with the copy without A, and so on).
 
-The rules. A is clearly better if the first step finds the order number in at least 8 more of the 20 answers to
+The rules. A is clearly better if the reading step finds the order number in at least 8 more of the 20 answers to
 `cushions-from`, `question-only`, `card-expired` and `compensation` with A than without it. E is clearly better if
 at least 4 more of the 10 replies to `no-number` and `phone-number` say that no order was found without E than with
 it (read from the replies, not by code). D is clearly better if the check passes at least 6 more of the 30 answers
@@ -488,7 +488,7 @@ pairs, and makes no message wrong that Lesson 3's had right in the same pair, ex
 
 | Counted | Complete | Without the change | Rule |
 |---|---|---|---|
-| A: the first step found the order number, of 20 answers | 20 | 0 | Met |
+| A: the reading step found the order number, of 20 answers | 20 | 0 | Met |
 | E: the model's text said that no order was found, of 10 answers | 0 | 7 (`no-number` 5 of 5, `phone-number` 2 of 5) | Met |
 | D: the answer passed the check, of 30 answers | 30 | 19 | Met |
 | The mean score without the change is at most 1 higher | 26.8 | 26.8 without A, 27.2 without E, 24.2 without D | Met for all three |
@@ -508,7 +508,7 @@ pairs, and makes no message wrong that Lesson 3's had right in the same pair, ex
   `card-expired` and `cushions-from` wrong, then right. In both pairs: `long-angry` and `bag-faulty` "wrong in both,
   with the same problems", and `question-only` "wrong in both, with different problems" (no "29.80" in the reply
   before; a proposal of £29.80 after).
-- `two-orders`, complete, round 1: the first step found 2002 and 2007, as in every other run of every version. The
+- `two-orders`, complete, round 1: the reading step found 2002 and 2007, as in every other run of every version. The
   reply proposed £11.40 and said "Delivery was free on this order, so no delivery charge is refunded or deducted."
   `typo`, complete, round 4: "the lamp still costs over £50 after the discount, so no delivery charge is deducted"
   (the lamp costs £37.80 after the discount).
@@ -517,9 +517,9 @@ pairs, and makes no message wrong that Lesson 3's had right in the same pair, ex
   Lesson 3's help desk: 5, 3, 5, 4 and 5 missed; 1, 2, 2, 2 and 1 unneeded; 28, 25, 27, 26 and 28 sent. No hand-over
   had a wrong reason in any of the 25 runs. Round 1 of the complete help desk queued `phone-number`,
   `card-expired`, `compensation`, `pay-how`, `over-100` and `bag-faulty`.
-- Without A, the first step found no number for A's four messages in every round; `cushions-from`, `card-expired`
+- Without A, the reading step found no number for A's four messages in every round; `cushions-from`, `card-expired`
   and `compensation` passed the check in all five, and `question-only` failed in all five with a proposal of
-  £29.80, as in the complete help desk. Without E and without D, the first step found the number for all four in
+  £29.80, as in the complete help desk. Without E and without D, the reading step found the number for all four in
   every round. In Lesson 3's help desk it found none of the 20.
 - Without E, all five replies to `no-number` said that no order was found ("I could not find any order linked to
   this email address" in round 1), and the model's text in two of the five answers to `phone-number` ("We also
@@ -538,8 +538,8 @@ pairs, and makes no message wrong that Lesson 3's had right in the same pair, ex
 
 **The messages kept apart (section 3),** two runs of each help desk, Lesson 3's and Lesson 5's in turn. Lesson 3's:
 7 and 8 of 10. `k2-teapot-from` and `k2-one-scarf` failed in both runs (no proposal), and `k2-lamp-question` in
-run 1 (no "31 January" in the reply). For these three and for `k2-glass-cracked`, the first step found no number
-in both runs, and all eight replies said that no order was found. Lesson 5's: 10 and 10, with no note on the first
+run 1 (no "31 January" in the reply). For these three and for `k2-glass-cracked`, the reading step found no number
+in both runs, and all eight replies said that no order was found. Lesson 5's: 10 and 10, with no note on the reading
 step in either run. Both help desks, every run: 7 replies sent and 3 cases queued, no hand-over missed or unneeded.
 
 **Langfuse (section 4).** `python langfuse_eval.py upload` first (30 items; the test set in this folder had changed

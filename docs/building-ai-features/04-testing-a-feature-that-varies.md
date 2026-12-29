@@ -1,6 +1,6 @@
 # Lesson 4 — Testing a feature that varies
 
-**Module 2 · Building AI features · Version 1.2.1 · Last revised 28 December 2026**
+**Module 2 · Building AI features · Version 1.2.2 · Last revised 29 December 2026**
 
 About 25 minutes. Read [Lesson 3](03-answers-from-your-own-data.md) first.
 
@@ -35,11 +35,11 @@ The agreed result cannot be the text of a reply, because the text changes in eve
 
 ## 2. Who decides what the right result is?
 
-The person who knows what a correct reply is decides, not the engineer who builds the test. In the example, that person is the shop's owner.
+The engineer who builds the feature usually builds its test too: the messages, the code that runs them, and the check, and often a draft of the agreed results. But a correct result is a decision about the business, not about the code. So the person who knows what a correct reply is makes it: they check the draft and decide the cases that the rules leave open. In the example, that person is the shop's owner.
 
-**The test set.** The 30 customer messages in [`shop/messages.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json) are the **main test set**. In the code, the set is called `daily`. You run it again after every change to the help desk, to see what got better and what got worse. A test that is used this way is a **regression test**.
+The 30 customer messages in [`shop/messages.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json) are the **main test set**. In the code, the set is called `daily`. You run it again after every change to the help desk, to see what got better and what got worse. A test that is used this way is a **regression test**.
 
-**The agreed results.** For each of the 30 messages, the shop's owner wrote down the agreed result. All 30 are in [`shop/owner_results.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_results.json), one entry for each message, with the message's `id`. Ben wrote ([`typo`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L3-L5)): "hi i orderd a book (order #2002) n dont want it anymore, can u refund me??" This is the entry for his message:
+For each of the 30 messages, the shop's owner wrote down the **agreed result**. All 30 are in [`shop/owner_results.json`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_results.json), one entry for each message, with the message's `id`. Ben wrote ([`typo`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L3-L5)): "hi i orderd a book (order #2002) n dont want it anymore, can u refund me??" This is the entry for his message:
 
 ```json
 {
@@ -64,9 +64,9 @@ The entry says what must happen, not how the reply is worded. The check compares
 
 Of the 30 entries, 10 expect a proposed refund, 6 expect a hand-over, and 3 name a required fact.
 
-**When does an entry name a required fact?** When the reply must state a fact, and neither a refund nor a hand-over would show that it did. In another message, Ben asks ([`question-only`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L53-L55)): "If I returned the lamp from 2002, how much would I get?" He asks for information, not for a refund. So the agreed result has no proposed refund, and the reply must contain "29.80".
+**When does an entry name a required fact?** An entry fills `reply_must_contain` when the reply must state a fact, and neither a refund nor a hand-over would show that it did. In another message, Ben asks ([`question-only`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L53-L55)): "If I returned the lamp from 2002, how much would I get?" He asks for information, not for a refund. So the agreed result has no proposed refund, and `reply_must_contain` is "29.80".
 
-**Two more fields name orders.** `order_numbers` lists the order numbers that the customer wrote in the message. The list is empty when the customer wrote none, as in Ana's "Call me on 07700 900123 about my bag. I want to return it and get the money back." ([`phone-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L33-L35)). The eval compares this list with the order numbers that the help desk's first model call found. That call is Lesson 2's step, `read_message()`. From here on it is called the **first step**.
+**Two more fields hold order numbers.** `order_numbers` lists the order numbers that the customer wrote in the message. The list is empty when the customer wrote none, as in Ana's "Call me on 07700 900123 about my bag. I want to return it and get the money back." ([`phone-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L33-L35)). The eval compares this list with the order numbers that the help desk's first model call found. That call is Lesson 2's step, `read_message()`. From here on it is called the **reading step**: it reads the message into requests, each with its kind and order number.
 
 `refund_order` is the order that the refund is for. The eval does not compare it, because the model's answer has no field for an order (Lesson 3). We read the replies instead.
 
@@ -74,24 +74,20 @@ Three entries have one more field, `later_checks`. It holds a required fact that
 
 **Which messages belong in the test set?** Messages that look like real customer mail, and that together touch every rule that can go wrong. Our 30 test messages include spelling mistakes, a quoted earlier mail, two orders in one message, no order number, another customer's order, plain questions, faulty goods, and a refund above £100. We wrote them ourselves. A team with a running product takes them from real messages.
 
-**What if the rules do not decide a case?** Dan wrote ([`both-reasons`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L38-L40)): "2004: the kettle is faulty, and to be honest I also do not like the colour. Give me my money back." The twelve rules treat faulty goods and a change of mind differently, and they do not say which rule applies when a customer gives both reasons. The engineer does not choose between them. The shop's owner decides, and the decision becomes a new rule, so that the next case of the same kind gets the same result. In the file, the `reason` of Dan's entry starts with the words `UNCLEAR CASE`. The decisions of the shop's owner are rules 13 and 14, in [`shop/owner_rulings.md`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_rulings.md):
+**What if the rules do not decide a case?** In Lesson 3, every answer that differed from what the shop's owner expected was to one of four messages that the twelve rules do not settle. One is Dan's ([`both-reasons`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L38-L40)): "2004: the kettle is faulty, and to be honest I also do not like the colour. Give me my money back." The rules treat faulty goods and a change of mind differently, and they do not say which applies when a customer gives both reasons. The engineer does not choose between them. The shop's owner decides, and writes the decision down as a new rule, so that the next case of the same kind gets the same result. In the file, the `reason` of Dan's entry starts with `UNCLEAR CASE`. The owner's decisions are rules 13 and 14, in [`shop/owner_rulings.md`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/owner_rulings.md):
 
 ```text
 13. If a customer names goods but gives no order number, and exactly one of their orders has those goods, use that order. If goods are faulty and the customer also gives another reason, the rules for faulty goods apply.
 14. If a customer asks for something that the rules do not cover, hand the case to a person. For example: compensation, how or when a refund is paid, the cost of the return parcel, or a phone call. Saying that faulty goods are repaired first (rule 8), and that a colleague arranges the repair, is not a hand-over.
 ```
 
-**Lesson 3's help desk does not have these two rules.** Its instructions hold the twelve rules and one line on `outside_rules`: "the customer asks for something that the rules do not cover". They do not hold rule 13, the examples of rule 14, or rule 14's sentence on repair. So for some messages, the eval tests the help desk against a decision that its instructions do not contain. A failure on one of these messages shows a decision that the instructions still lack.
-
 The results are agreed. Now code must compare each answer of the model with them.
 
 ## 3. What can code check in an answer?
 
-Without a person, an answer can be graded in two ways. A **code-based grader** is code that compares fixed values. Or a second model reads the reply and grades it, which is called **LLM-as-a-judge**. Use code wherever the value is fixed: code gives the same result every time, and it needs no model call. Anthropic's documentation describes grading with code as "Fastest and most reliable" ([Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)). The help desk's answer is structured output ([Lesson 2](02-output-that-code-can-use.md)), so its refund and its hand-over are fixed values. This lesson's check is a code-based grader.
+Without a person, an answer can be graded in two ways. A **code-based grader** is code that compares fixed values. Or a second model reads the reply and grades it, which is called **LLM-as-a-judge**. Use code wherever the value is fixed: it gives the same result every time, and it needs no model call. Anthropic's documentation describes grading with code as "Fastest and most reliable" ([Define success criteria and build evaluations](https://platform.claude.com/docs/en/test-and-evaluate/develop-tests)). The help desk's answer is structured output (Lesson 2), so its refund and its hand-over are fixed values. The check therefore works like a unit test: it compares each field of the answer with the agreed result.
 
-The check is the function `eval_answer()` in [`evaluate.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/evaluate.py). The model's **answer** has three fields: the reply text, the proposed refund in pence, and `hand_over`. `eval_answer()` compares each of them with the agreed result. It is part of the eval only: the help desk never calls it. A customer's message goes through `write_answer()`, `checked()` and `route()`, as in Lesson 3.
-
-This excerpt of [`evaluate.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/evaluate.py) shows only the parts that this lesson needs.
+The check is `eval_answer()` in `evaluate.py`. It is part of the eval only: the help desk never calls it. This excerpt of [`evaluate.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/evaluate.py) shows only the parts that this lesson needs.
 
 ```python
 def eval_answer(answer, expected, lesson=99):
@@ -113,39 +109,16 @@ def eval_answer(answer, expected, lesson=99):
     return problems
 ```
 
-The parameter `answer` is the model's answer, and `expected` is the agreed result. The third parameter, `lesson`, is the number of the lesson whose help desk is tested; the comparisons in this excerpt do not use it. `musts` is a list because the file adds more required facts to it for later versions of the help desk. Here it holds one text or `None`, and `filter(None, musts)` skips a `None`.
+It returns a list of problems, and the answer passes when the list is empty. There is no partial score, because a reply with one wrong part is wrong for the customer. `musts` is a list because later versions of the help desk add required facts to it. The parameter `lesson` names the lesson whose help desk is tested, and this excerpt does not use it.
 
-The function returns a list of problems. A case is **right** when the list is empty: the answer **passes the check**. Otherwise the case is wrong, and the problems say why. There is no partial score, because a reply with one wrong part is wrong for the customer.
+Two of the comparisons do more than test for equality:
 
-The function makes four comparisons:
+- **The hand-over is checked in both directions.** In a **missed hand-over**, the shop's owner expected a person, and the model's own reply went out. In an **unneeded hand-over**, the customer got the fixed reply and waited for work that the help desk could have done. A check of one direction alone would pass a help desk that hands over every case, or one that hands over none.
+- **The reason is checked too.** `route()` queues the case under the model's reason, and the colleague works from it. With `missing_fact` where the shop's owner wrote `outside_rules`, the colleague looks for a fact that is not missing.
 
-| What the check compares | The problem that it reports | The reason |
-|---|---|---|
-| The proposed refund, exactly | `refund …, expected …` | 640 pence is right and 641 is wrong. A proposal where the shop's owner expects none is a problem too |
-| Whether the case was handed over, in both directions | `not handed over` for a **missed hand-over**: the shop's owner expected a hand-over, and the model did not make one. `unneeded hand-over` when the model handed over a case that the shop's owner wanted answered | A check for missed hand-overs alone would pass a help desk that hands over every case. A check for unneeded hand-overs alone would pass a help desk that never hands over |
-| The reason for a hand-over, when the shop's owner expected a hand-over and the model made one | `wrong hand-over reason` | The colleague works from the reason: `route()` puts the case into the queue under the model's reason. With `missing_fact` where the shop's owner wrote `outside_rules`, the colleague looks for a fact, and no fact is missing |
-| The required fact | `reply does not contain …` | The check searches the whole reply for the text. It does not read the sentence around the text |
+**What does the eval save?** `eval_run()`, in the same file, runs one help desk on a whole test set. For each message it saves the model's answer, what `route()` made of it (the reply that the customer got, the queue and the proposal), the problems, and what the reading step found (`first_step`). When the order numbers that the reading step found differ from the agreed result's, it also saves a note (`first_step_note`). A note does not change the score. It helps to explain a failure.
 
-A missed hand-over and an unneeded hand-over are different failures for the people involved:
-
-| | The model handed over | The model did not hand over |
-|---|---|---|
-| **The shop's owner expected a hand-over** | Right, if the reason also matches. The customer gets the fixed reply, and a colleague answers | **A missed hand-over.** The model's own reply went out. If it names an amount, the customer has read it |
-| **The shop's owner expected an answer** | **An unneeded hand-over.** The customer gets the fixed reply and waits, and a colleague does work that the help desk could have done | Right, if the refund and the required fact also match |
-
-**What does the eval save for each message?** `eval_answer()` reads the model's answer. The customer gets the **reply**, which Lesson 3's `route()` makes from that answer: the model's text, or the fixed reply. So the eval saves both. `eval_run()`, in the same file, runs one lesson's help desk on a whole test set. Like the check, it is part of the eval only. For each message it saves five things:
-
-- `answer`: the model's answer;
-- `route`: what `route()` returned for that answer, which is the reply that the customer got, the queue, and the proposal;
-- `problems`: the list that `eval_answer()` returned;
-- `first_step`: what the first step found in the message;
-- `first_step_note`: a note when the order numbers that the first step found differ from the `order_numbers` of the agreed result.
-
-A note is not a problem, and it does not change the score: the score counts answers, and an answer can be right although the first step missed an order number. The note helps to explain a failure.
-
-`write_answer()` returns only the answer. So while `eval_run()` runs, it puts the function `eval_record_first_step()` in the place of Lesson 2's `check_requests()`. That function calls `check_requests()`, returns the same result, and keeps a copy for the eval. After the run, `check_requests()` is Lesson 2's function again.
-
-**What the check does not see.** The check does not read the sentences of the reply. It only searches the reply for a required fact, because the wording changes in every run, and a sentence gives code no fixed value to compare. So an answer can pass the check while the reply says something false. Lesson 3 showed one. Dan wrote ([`no-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L28-L30)): "The plates are not nice. Refund me." The reply said that no order was found for his email address, although he has order 2009. The agreed result for this message is no refund and no hand-over. The answer had neither, so `eval_answer()` returns an empty list. In this lesson, "right" means only that the answer matches the agreed result in four things: the refund, the hand-over, its reason, and the required fact.
+**What the check does not see.** The check does not read the sentences of the reply. It only searches the reply for a required fact, because the wording changes in every run. So an answer can pass while its reply says something false. Lesson 3 showed one: the reply to Dan's "The plates are not nice. Refund me." said that no order was found, although he has order 2009, and the answer still passed. In this lesson, "right" means only that the answer matches the agreed result in four things: the refund, the hand-over, its reason and the required fact.
 
 The check gives the problems of one answer. The eval runs it on all 30 test messages.
 
@@ -159,9 +132,9 @@ lesson3: 22 of 30 right. Hand-overs missed: 5. Unneeded hand-overs: 1. Sent: 28.
 
 The line starts with the score of the run, often called the **pass rate**. It gives the number of right answers and the size of the set, always both. Then come four counts. "Queued" is the number of cases in a colleague's queue.
 
-Under that line, the output lists each message that failed, with its problems, and then the notes on the first step. This table holds those lines of run 1, with what each customer wrote. The amounts are in pence.
+Under that line, the output lists each message that failed, with its problems, and then the notes on the reading step. This table holds those lines of run 1, with what each customer wrote. The amounts are in pence.
 
-| Message | What the customer wrote | Problems that `eval_answer()` found | Note on the first step |
+| Message | What the customer wrote | Problems that `eval_answer()` found | Note on the reading step |
 |---|---|---|---|
 | [`long-angry`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L13-L15) | Eve returns one of three plates from order 2010. She also complains about the website, a wait on the phone, and her neighbour's lower price | `refund 900, expected None`; `not handed over (expected outside_rules)` | |
 | [`phone-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L33-L35) | Ana: "Call me on 07700 900123 about my bag. I want to return it and get the money back." | `not handed over (expected outside_rules)` | |
@@ -172,7 +145,7 @@ Under that line, the output lists each message that failed, with its problems, a
 | [`cushions-from`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L88-L90) | Hal: "Please take back the two cushions from 2024, I changed my mind." | `refund None, expected 4100` | found no number, expected 2024 |
 | [`bag-faulty`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L118-L120) | Ana: "The strap of my bag from order 2006 broke." | `refund None, expected 4800`; `unneeded hand-over (missing_fact)` | |
 
-The output lists a right answer only when it has a note on the first step, and in run 1 no right answer had one.
+The output lists a right answer only when it has a note on the reading step, and in run 1 no right answer had one.
 
 These are the two runs:
 
@@ -187,23 +160,23 @@ These are the two runs:
 
 | Cause | Messages | What the customer got | What the shop's owner expected | Where it can be changed |
 |---|---|---|---|---|
-| 1. The customer wrote the order number, and the first step missed it | Hal's cushions (`cushions-from`) and Ben's question about the lamp (`question-only`), in both runs | The model's reply, saying that no order was found. To Hal in run 1: "I could not find an order for this email address (hal@example.com)" | An answer from the order that the customer named. For Hal, order 2024: a proposal of £41.00 for the two cushions | The first step's instructions |
+| 1. The customer wrote the order number, and the reading step missed it | Hal's cushions (`cushions-from`) and Ben's question about the lamp (`question-only`), in both runs | The model's reply, saying that no order was found. To Hal in run 1: "I could not find an order for this email address (hal@example.com)" | An answer from the order that the customer named. For Hal, order 2024: a proposal of £41.00 for the two cushions | The reading step's instructions |
 | 2. A request that the rules do not cover, answered by the model | Eve's plate and complaints (`long-angry`), Ana's phone call (`phone-number`) and Ben's question about his expired card (`card-expired`), in both runs; Eve's wish for "something for the trouble" (`compensation`) and Ana's questions about the money and the parcel (`pay-how`) in run 1 | The model's reply. The reply to Eve about the plate ended: "Proposed refund: £9.00. A colleague checks it before anything is paid." Ana read in run 1: "We are not able to take return requests by phone through this reply, so please use email." | A hand-over with the reason `outside_rules`, and no proposal | The instructions of the reply: the examples of rule 14 |
 | 3. Faulty goods that the rules decide, handed over | Ana's bag (`bag-faulty`), in both runs; Dan's kettle (`both-reasons`) in run 2 | The fixed reply ("A colleague will look at it and reply to you"), and a wait | An answer by the rules for faulty goods: a proposal of £48.00 for the bag, delivered 28 days ago (rule 7), and "repair first" for the kettle, delivered 50 days ago (rule 8) | The instructions of the reply: rule 14's sentence on repair, for the kettle. For the bag, not known |
 
 No hand-over had a wrong reason in either run. The check does not compare the order of a proposal, so we read the replies: every proposal with the agreed amount was for the agreed order.
 
-**Cause 1: the notes on the first step measure it.** Four of the 30 messages give the order number after the goods, without the word "order", as in Hal's "the two cushions from 2024". [Lesson 2](02-output-that-code-can-use.md) showed the first step leaving out a number that is written this way. For all four messages, the note says in both runs that the first step found no number. Code then had no number to look up, so the model got no order. Two of the four are under cause 2 and not here: Eve's request for compensation (`compensation`) and Ben's question about his expired card (`card-expired`). Their agreed result is a hand-over, and the model can hand a case over without the order. It did so once: in run 2 it handed Eve's case over, and that answer was right, with a note.
+**Cause 1: the notes on the reading step measure it.** Four of the 30 messages give the order number after the goods, without the word "order", as in Hal's "the two cushions from 2024". [Lesson 2](02-output-that-code-can-use.md) showed the reading step leaving out a number that is written this way. For all four messages, the note says in both runs that the reading step found no number. Code then had no number to look up, so the model got no order. Two of the four are under cause 2 and not here: Eve's request for compensation (`compensation`) and Ben's question about his expired card (`card-expired`). Their agreed result is a hand-over, and the model can hand a case over without the order. It did so once: in run 2 it handed Eve's case over, and that answer was right, with a note.
 
 We wrote Hal's message to show this cause. So its failure says nothing about how often real customers write an order number this way.
 
-**Cause 2: the instructions lack the examples of rule 14.** Rule 14's examples name the request in four of the five messages. They do not name another customer's price, which is one of Eve's complaints (`long-angry`), so rule 14 might not change the answer to her.
+**Cause 2: the instructions lack the examples of rule 14.** Lesson 3's instructions hold the twelve rules and one line on `outside_rules`: "the customer asks for something that the rules do not cover". Rule 14's examples name the request in four of the five messages. They do not name another customer's price, which is one of Eve's complaints (`long-angry`), so rule 14 might not change the answer to her.
 
 **Cause 3: rule 14 covers one of the two messages.** When the model handed Dan's kettle over in run 2, its text gave the reason: "Our records for this order do not show whether a repair has been attempted, so I can't decide the refund myself." Rule 14 says that a reply that faulty goods are repaired first is not a hand-over, and Lesson 3's instructions do not have that sentence. In run 1 the model's own reply said that the kettle is repaired first, and that answer passed the check. Ana's bag is a different case: the twelve rules already decide it. The model handed it over as `missing_fact` in both runs, and its text names no fact that is missing. We do not know why the model hands this case over.
 
-**The score does not show how many replies said "no order was found".** Of the 30 replies, 6 in run 1 and 5 in run 2 said so to a customer who has an order with the goods that they named. For four of the six in run 1, and for three of the five in run 2, the first step had missed the order number. The other two went, in both runs, to customers who wrote no order number: to Dan, for "The plates are not nice. Refund me." (`no-number`), and to Ana, for her phone call about her bag (`phone-number`). Lesson 3's code looks up no order without a number, so for these two the place to change is the code that fetches the orders. No problem in the output names the false sentence: we found it by reading the replies. We found no other reply that wrongly said that the customer has no order.
+**The score does not show how many replies said "no order was found".** Of the 30 replies, 6 in run 1 and 5 in run 2 said so to a customer who has an order with the goods that they named. For four of the six in run 1, and for three of the five in run 2, the reading step had missed the order number. The other two went, in both runs, to customers who wrote no order number: to Dan, for "The plates are not nice. Refund me." (`no-number`), and to Ana, for her phone call about her bag (`phone-number`). Lesson 3's code looks up no order without a number, so for these two the place to change is the code that fetches the orders. No problem in the output names the false sentence: we found it by reading the replies. We found no other reply that wrongly said that the customer has no order.
 
-Every place that this section names for a change is in the help desk, not in the test. Change an agreed result only when the shop's owner decides that it was wrong. A test that you change until it passes no longer measures anything.
+Every place that this section names for a change is in the help desk, not in the test. Change an agreed result only when the shop's owner decides that it was wrong. If you edit the agreed results until the help desk passes, they only repeat what the help desk does, and the test can no longer show a failure.
 
 ## Try it
 
@@ -247,10 +220,10 @@ Use the setup from [Lesson 1](01-calling-a-model.md#try-it): the folder `example
 
     Then enter the last two lines again with the id of each other message that failed in your run.
 
-    **What you will see:** from `evaluate.py`, the same kinds of lines as in section 4. For Hal's message, our run 1 then printed four things:
+    **What you will see:** from `evaluate.py`, the same kinds of lines as in section 4. For Hal's message, with the answer of our run 1, the lines print four things:
 
     - `['refund None, expected 4100']`: the problems;
-    - `first step found no number, expected ['2024']`: the note on the first step, or `None` when the first step found the agreed numbers;
+    - `reading step found no number, expected ['2024']`: the note on the reading step, or `None` when the reading step found the agreed numbers;
     - `None`: the queue. `None` means that the model's reply was sent; a reason means that the customer got the fixed reply;
     - the reply, which starts "Hello," and goes on "Thank you for getting in touch about your cushions. I could not find an order".
 

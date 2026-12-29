@@ -32,7 +32,7 @@ ANSWER_ALL = ("Before you finish, read the customer's message again. Answer ever
 # The help desk makes up to two model calls for each message, as in Lesson 5. Each call takes the
 # earlier lesson's instructions, with new text at the end.
 
-# Model call 1, the first step: unchanged, Lesson 5's FIRST_STEP_INSTRUCTIONS (lesson5.find_orders).
+# Model call 1, the reading step: unchanged, Lesson 5's FIRST_STEP_INSTRUCTIONS (lesson5.find_orders).
 
 # Model call 2: write the reply to the customer. Lesson 5's instructions, then rule 15,
 # then one new paragraph: answer every point, or hand the case over.

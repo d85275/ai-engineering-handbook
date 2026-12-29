@@ -1,6 +1,6 @@
 # Lesson 6 — Reading the replies, and LLM-as-a-judge
 
-**Module 2 · Building AI features · Version 2.2.1 · Last revised 28 December 2026**
+**Module 2 · Building AI features · Version 2.2.2 · Last revised 28 December 2026**
 
 About 50 minutes to read, and about 25 minutes for the exercise in Try it. Read [Lesson 5](05-showing-that-a-change-helped.md) first.
 
@@ -106,9 +106,9 @@ This excerpt of [`lesson6.py`](https://github.com/d85275/ai-engineering-handbook
 
 Lesson 5's `find_orders()` gives the text `"not found for this customer"` for an order that code does not find. When code finds none of the orders that the message names, `write_answer()` returns rule 15's reply, marked `written_by: "code"`, and the model is not asked to write a reply: when code already knows the answer, code decides ([Lesson 3](03-answers-from-your-own-data.md#5-what-does-code-decide-about-each-answer)). In every other case, `lesson5.write()` makes the second model call, as in Lesson 5, with this lesson's `REPLY_INSTRUCTIONS`.
 
-So code sends the fixed reply only when the first step found the order numbers and none of them is the customer's. The model still writes the reply, even though the message names another customer's order, in two cases:
+So code sends the fixed reply only when the reading step, the help desk's first model call, found the order numbers and none of them is the customer's. The model still writes the reply, even though the message names another customer's order, in two cases:
 
-- The first step misses the order number. Lesson 5's sentence for the first step is an instruction, and the model may not follow it. Code then has no number to look up, and Lesson 5's code gives the model all of the customer's own orders instead.
+- The reading step misses the order number. Lesson 5's sentence for the reading step is an instruction, and the model may not follow it. Code then has no number to look up, and Lesson 5's code gives the model all of the customer's own orders instead.
 - The message is about two orders, one of the customer's own and one that is not, as in this test message from Ola: "I want to return the bike lamp from order 2019, I changed my mind. Please refund order 2024 as well." Order 2019 is Ola's and 2024 is not. The request about Ola's own order needs an answer, so code cannot send only the fixed reply.
 
 In both cases rule 15 reaches the model only through the instructions, where it is a request.
@@ -290,7 +290,7 @@ One message failed the check in all four runs, as in Lesson 5: Ben's question ab
 
 Two messages that failed in both of Lesson 5's runs passed in all four. The model handed Eve's complaint ([`long-angry`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L13-L15)) over each time, as agreed. And for Ana's "The strap of my bag from order 2006 broke." ([`bag-faulty`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L118-L120)), the help desk proposed the agreed £48.00 each time. This lesson has no change for Ana's message, and we do not know why its answer differs.
 
-**Rule 15's reply came from code in every run.** For each of the three messages whose agreed result requires rule 15's sentence (section 2), such as Dan's "Please refund order 2002.", the first step found the order number, and the reply was rule 15's reply, word for word, in all four runs. Each answer passed the check.
+**Rule 15's reply came from code in every run.** For each of the three messages whose agreed result requires rule 15's sentence (section 2), such as Dan's "Please refund order 2002.", the reading step found the order number, and the reply was rule 15's reply, word for word, in all four runs. Each answer passed the check.
 
 **The judge flagged replies that used rule 15's sentence correctly.** When a message names one of the customer's own orders and one that is not theirs, the model writes the reply and must add rule 15's sentence itself (section 2). The main test set has no such message, so before the runs we wrote two, in `shop/rule15_mixed.json`. A real team would add them to its main test set; ours stay apart, because Lessons 4 and 5 state their results on the 30 messages. These are the help desk's two runs on the two messages, with the scores of the judge as section 4 describes it:
 

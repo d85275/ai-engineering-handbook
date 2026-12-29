@@ -2,10 +2,10 @@
 
 The help desk makes two model calls for each message. This lesson's help desk changes the instructions of both,
 and the code between them (the letters are the ones that Lesson 5 uses):
-A. The first step's instructions say where an order number can appear ("the lamp from 2002").
+A. The reading step's instructions say where an order number can appear ("the lamp from 2002").
 B, C, D. The reply's instructions get the shop owner's rulings 13 (two sentences: B and C) and 14 (D),
    from shop/owner_rulings.md, at the end.
-E. If the first step finds no order number, code sends all of this customer's orders,
+E. If the reading step finds no order number, code sends all of this customer's orders,
    so that rule 13 can be applied.
 
 Run:  python lesson5.py          (the first 10 test messages, each with its route, as in lesson3.py)
@@ -20,7 +20,7 @@ from model import ask
 # The help desk makes two model calls for each message. This lesson's help desk takes the instructions
 # of each call from the earlier lessons, and adds new text at the end.
 
-# Model call 1, the first step (Lesson 2): list each request in the message, with its kind
+# Model call 1, the reading step (Lesson 2): list each request in the message, with its kind
 # (return, faulty, question or other) and its order number. Code then fetches those orders.
 # Change A: Lesson 2's instructions, and one new sentence about where the number can stand.
 FIRST_STEP_INSTRUCTIONS = (lesson2.INSTRUCTIONS +

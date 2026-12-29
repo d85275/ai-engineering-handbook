@@ -1,6 +1,6 @@
 # Lesson 5 — Showing that a change helped
 
-**Module 2 · Building AI features · Version 1.3.1 · Last revised 28 December 2026**
+**Module 2 · Building AI features · Version 1.3.2 · Last revised 28 December 2026**
 
 About 35 minutes to read. Read [Lesson 4](04-testing-a-feature-that-varies.md) first.
 
@@ -17,15 +17,15 @@ In two runs, Lesson 3's help desk passed Lesson 4's check on 22 and 23 of the 30
 
 Run the same messages with the same check before the change and after it, more than once each. Then compare message by message, and look for messages that got worse as well as for those that got better.
 
-**What does this lesson's help desk change?** Lesson 3's help desk makes two model calls for each message. The first call, the first step, reads the order numbers in the message. Code then fetches those orders, and the second call writes the reply. [`lesson5.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson5.py) changes the instructions of both calls and the code between them. It makes five changes, which this lesson names A to E. Each was written for certain messages of the main test set:
+**What does this lesson's help desk change?** Lesson 3's help desk makes two model calls for each message. The first call, the reading step, finds the order numbers in the message. Code then fetches those orders, and the second call writes the reply. [`lesson5.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson5.py) changes the instructions of both calls and the code between them. It makes five changes, which this lesson names A to E. Each was written for certain messages of the main test set:
 
 | | Change | Written for these messages |
 |---|---|---|
-| A | One new sentence in the first step's instructions: the order number can come after the goods | Four messages with the number after the goods and without the word "order": Hal's "the two cushions from 2024" ([`cushions-from`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L88-L90)), Ben's "If I returned the lamp from 2002, how much would I get?" ([`question-only`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L53-L55)), Ben's "Please refund the lamp from 2002" ([`card-expired`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L58-L60)) and Eve's "all three plates from 2010" ([`compensation`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L63-L65)) |
+| A | One new sentence in the reading step's instructions: the order number can come after the goods | Four messages with the number after the goods and without the word "order": Hal's "the two cushions from 2024" ([`cushions-from`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L88-L90)), Ben's "If I returned the lamp from 2002, how much would I get?" ([`question-only`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L53-L55)), Ben's "Please refund the lamp from 2002" ([`card-expired`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L58-L60)) and Eve's "all three plates from 2010" ([`compensation`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L63-L65)) |
 | B | Rule 13, first sentence, in the reply's instructions: the customer names goods and no number, and exactly one of their orders has those goods | Dan's "The plates are not nice. Refund me." ([`no-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L28-L30)) and Ana's "Call me on 07700 900123 about my bag. I want to return it and get the money back." ([`phone-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L33-L35)) |
 | C | Rule 13, second sentence: goods are faulty and the customer also gives another reason | Dan's "2004: the kettle is faulty, and to be honest I also do not like the colour." ([`both-reasons`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L38-L40)) |
 | D | Rule 14: a request that the rules do not cover goes to a person, and saying "repair first" is not a hand-over | Four requests outside the rules: Eve's "I also want something for the trouble." (`compensation`), Ben's "My old card has expired, so where will the money go?" (`card-expired`), Ana's "When do I get the money, and do I have to pay for the parcel?" ([`pay-how`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L68-L70)) and Ana's phone call (`phone-number`). Two "repair first" cases: Dan's kettle (`both-reasons`) and Dan's "One plate from order 2009 arrived cracked." ([`plate-cracked`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L128-L130)). The answer to Dan's plate passed the check in both of Lesson 4's runs; rule 14's sentence covers it as well |
-| E | Code gives the model all of the customer's orders when the first step finds no order number | The two messages that name no order number: `no-number` and `phone-number` |
+| E | Code gives the model all of the customer's orders when the reading step finds no order number | The two messages that name no order number: `no-number` and `phone-number` |
 
 Two of Lesson 4's failing messages get no change:
 
@@ -37,7 +37,7 @@ None of the five changes touches the sums: in both help desks, the model calcula
 **The two instructions** follow one pattern: the earlier lesson's instructions, with new text at the end. This excerpt of [`lesson5.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson5.py) shows only the parts that this lesson needs.
 
 ```python
-# Model call 1, the first step (Lesson 2): list each request in the message, with its kind
+# Model call 1, the reading step (Lesson 2): list each request in the message, with its kind
 # (return, faulty, question or other) and its order number. Code then fetches those orders.
 # Change A: Lesson 2's instructions, and one new sentence about where the number can stand.
 FIRST_STEP_INSTRUCTIONS = (lesson2.INSTRUCTIONS +
@@ -75,7 +75,7 @@ The file of the twelve rules, `shop/rules.md`, is unchanged. Lesson 3's help des
      return orders
 ```
 
-When the first step returns no order number, Lesson 3's help desk gives the model no orders. This lesson's help desk gives it every order that was placed with the customer's email address. Code can do this without asking the model, because code knows that it looked up no order. Rule 13 then tells the model which of those orders to use. The rest of `lesson5.py` builds the prompt from these orders, as Lesson 3 does, and sends it with `REPLY_INSTRUCTIONS`.
+When the reading step returns no order number, Lesson 3's help desk gives the model no orders. This lesson's help desk gives it every order that was placed with the customer's email address. Code can do this without asking the model, because code knows that it looked up no order. Rule 13 then tells the model which of those orders to use. The rest of `lesson5.py` builds the prompt from these orders, as Lesson 3 does, and sends it with `REPLY_INSTRUCTIONS`.
 
 **What do the runs show?** We ran each of the two versions twice on the 30 messages of the main test set. The two runs of Lesson 3's help desk are Lesson 4's. We compare the runs in two pairs: run 1 of Lesson 3's help desk with run 1 of this lesson's, and run 2 with run 2.
 
@@ -112,9 +112,9 @@ When the first step returns no order number, Lesson 3's help desk gives the mode
 | `two-orders` | Right in both | Wrong in run 1 | A message that got worse. The two runs do not show whether the changes are the cause |
 | [`no-number`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L28-L30) | Right in both | Right in both | A better reply, which the score does not show |
 
-- **Strong evidence.** A change was written for each of the three messages. For `cushions-from`, the saved runs also show the cause: before the changes, the first step found no number, and after them it returned 2024. One caution: we chose this message's order number so that the failure would show ([Lesson 4's Sources](04-testing-a-feature-that-varies.md#sources)). So the message shows that the changes fix a failure that we built on purpose. It does not show how often a real message fails this way.
+- **Strong evidence.** A change was written for each of the three messages. For `cushions-from`, the saved runs also show the cause: before the changes, the reading step found no number, and after them it returned 2024. One caution: we chose this message's order number so that the failure would show ([Lesson 4's Sources](04-testing-a-feature-that-varies.md#sources)). So the message shows that the changes fix a failure that we built on purpose. It does not show how often a real message fails this way.
 - **Weaker evidence.** A change was written for each of the three messages too. But Lesson 3's help desk already had each of them right in one of its two runs, so two right runs after the changes could also be chance.
-- **A message that got worse.** No change touches the sums, and in both versions the first step found Ben's two order numbers, so the model got the same two orders. But the reply's instructions are longer in this lesson's help desk, and one wrong sum in two runs cannot show whether that matters. A message that goes from right to wrong is not always broken by the change, and one that goes from wrong to right is not always fixed by it. Read the reply before you decide, and run again.
+- **A message that got worse.** No change touches the sums, and in both versions the reading step found Ben's two order numbers, so the model got the same two orders. But the reply's instructions are longer in this lesson's help desk, and one wrong sum in two runs cannot show whether that matters. A message that goes from right to wrong is not always broken by the change, and one that goes from wrong to right is not always fixed by it. Read the reply before you decide, and run again.
 - **A better reply.** Dan's "The plates are not nice. Refund me." passed the check in all four runs. In both runs of Lesson 3's help desk, the reply said that no order was found for his email address, which is false. In both runs of this lesson's, the reply names order 2009 and says that the return period is over. The agreed result has no refund, no hand-over and no required fact, so the check cannot tell these replies apart.
 
 This lesson's help desk makes five changes at once, and these runs cannot say which of the five made the difference.
@@ -123,7 +123,7 @@ This lesson's help desk makes five changes at once, and these runs cannot say wh
 
 To find out, remove one change, run again, and compare with the complete help desk. The rule is to change only one thing between two runs. ([Module 1, Lesson 7](../harness-engineering/07-harness-optimisation.md) gives the same rule for a coding agent.) A test that removes one part to see what that part does is often called an **ablation**.
 
-This lesson's help desk breaks that rule, and two of its changes, A and E, are meant to overlap. If the first step still misses a number in spite of its new sentence (A), code gives the model all of the customer's orders (E), and rule 13 lets the model pick the right one.
+This lesson's help desk breaks that rule, and two of its changes, A and E, are meant to overlap. If the reading step still misses a number in spite of its new sentence (A), code gives the model all of the customer's orders (E), and rule 13 lets the model pick the right one.
 
 So we made three copies of this lesson's help desk, each with one change removed: one without A, one without E and one without D. We removed A and E because they overlap, and D because rule 14 was written for six messages, more than any other change. We did not remove B or C, so the runs below do not show what either does alone.
 
@@ -133,7 +133,7 @@ Five versions then ran on the main test set, five times each: Lesson 3's help de
 
 | Change | What we counted | The rule, written before the runs | Complete | Without the change | Result |
 |---|---|---|---|---|---|
-| A | The first step finds the order number, in the answers to A's four messages | With A, at least 8 more of 20 | 20 of 20 | 0 of 20 | Met |
+| A | The reading step finds the order number, in the answers to A's four messages | With A, at least 8 more of 20 | 20 of 20 | 0 of 20 | Met |
 | E | The model's text says that no order was found, which is false, in the answers to Dan's "The plates are not nice. Refund me." (`no-number`) and to Ana's request for a phone call about her bag (`phone-number`) | Without E, at least 4 more of 10 | 0 of 10 | 7 of 10 | Met |
 | D | The answer passes the check, in the answers to D's six messages | With D, at least 6 more of 30 | 30 passed, 0 failed | 19 passed, 11 failed | Met |
 
@@ -147,9 +147,9 @@ Five versions then ran on the main test set, five times each: Lesson 3's help de
 
 Rounds 1 and 2 of the first two versions are the four runs of section 1.
 
-**A does what it was written for, and the score does not show it.** The mean score without A is the same as the complete help desk's, 26.8. In each of the 20 answers where the first step found no number, code gave the model all of the customer's orders (E), and three of A's four messages passed the check in all five rounds: Hal's cushions (`cushions-from`), Eve's request for "something for the trouble" (`compensation`) and Ben's question about his expired card (`card-expired`). The fourth, Ben's question about the lamp (`question-only`), failed in all five with a proposal of £29.80, as it did in the complete help desk.
+**A does what it was written for, and the score does not show it.** The mean score without A is the same as the complete help desk's, 26.8. In each of the 20 answers where the reading step found no number, code gave the model all of the customer's orders (E), and three of A's four messages passed the check in all five rounds: Hal's cushions (`cushions-from`), Eve's request for "something for the trouble" (`compensation`) and Ben's question about his expired card (`card-expired`). The fourth, Ben's question about the lamp (`question-only`), failed in all five with a proposal of £29.80, as it did in the complete help desk.
 
-Hal's message also passed in all five rounds without E, where the first step found 2024 each time. In Lesson 3's help desk, which has neither change, it failed in all five. So "which change fixed Hal's message?" has no single answer.
+Hal's message also passed in all five rounds without E, where the reading step found 2024 each time. In Lesson 3's help desk, which has neither change, it failed in all five. So "which change fixed Hal's message?" has no single answer.
 
 **E changes what Dan is told, and the check cannot see it.** The check does not look for the words "no order was found", so we read the model's text ourselves: ten answers of the complete help desk, and ten of the copy without E. Without E, all five replies to Dan said that no order was found, for example "I could not find any order linked to this email address". The model's text for Ana said so in two rounds, for example "We also could not find an order for this email address". Ana did not read it: the model handed her case over in all five rounds, so she got the fixed reply. All ten answers passed the check, and the mean score without E is not lower. With E, all five replies to Dan named order 2009.
 
@@ -168,7 +168,7 @@ Lesson 3's help desk has no rule 14 either, and it passed Dan's cracked plate in
 
 **How much of the gain is rule 14?** From Lesson 3's help desk to the complete one, the mean score rose by 4.8, from 22.0 to 26.8. Without D it is 2.6 lower. Before the runs, we wrote that "more than half of the gain depends on rule 14" stands only if this fall is larger than half of the rise. Half of the rise is 2.4, so the rule is met, by 0.2: that is one answer in five rounds. But the rule counts the whole score, and only 2.2 of the 2.6 is the 11 failures on D's six messages. The other 0.4 is two answers to messages that rule 14 was not written for: the copy without D made three wrong sums where the complete help desk made two, and it handed Ana's faulty bag over in all five rounds where the complete help desk did so in four. So the runs show that about half of the gain depends on rule 14, and they do not show more than half. They also do not show which changes give the rest: the score did not fall without A or without E, and B and C were not removed.
 
-**Is the help desk better without E?** The runs do not show it. The mean is 0.4 higher without E. That is two of the 150 answers in five rounds, and both are wrong sums of the complete help desk: £11.40 where the shop's owner expects £6.40, for Ben's two orders in round 1 and for Ben's "hi i orderd a book (order #2002) n dont want it anymore, can u refund me??" ([`typo`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L3-L5)) in round 4. In both answers the first step found the order numbers. So code did not send all of Ben's orders (change E), and the model got the same orders with E as without it. Our rule, written before the runs, said that a mean up to 1 higher without a change is no sign that the change does harm.
+**Is the help desk better without E?** The runs do not show it. The mean is 0.4 higher without E. That is two of the 150 answers in five rounds, and both are wrong sums of the complete help desk: £11.40 where the shop's owner expects £6.40, for Ben's two orders in round 1 and for Ben's "hi i orderd a book (order #2002) n dont want it anymore, can u refund me??" ([`typo`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L3-L5)) in round 4. In both answers the reading step found the order numbers. So code did not send all of Ben's orders (change E), and the model got the same orders with E as without it. Our rule, written before the runs, said that a mean up to 1 higher without a change is no sign that the change does harm.
 
 **What do five rounds add to section 1?** More runs of each version, and so firmer counts for the same messages:
 
@@ -190,7 +190,7 @@ So the example has 10 more messages, the **messages kept apart** ([`shop/kept_ap
 | Lesson 3's help desk | 7 | 8 |
 | This lesson's help desk | 10 | 10 |
 
-**Lesson 3's help desk** had all of its failures among those four messages. In each of the four, the first step found no number, in both runs. So code fetched no order, and all eight replies said that no order was found:
+**Lesson 3's help desk** had all of its failures among those four messages. In each of the four, the reading step found no number, in both runs. So code fetched no order, and all eight replies said that no order was found:
 
 | Message | The agreed result | Run 1 | Run 2 |
 |---|---|---|---|
@@ -201,7 +201,7 @@ So the example has 10 more messages, the **messages kept apart** ([`shop/kept_ap
 
 Three of the eight replies passed the check, although each told a customer who has the order that no order was found. Ned's message about the glasses passed because its agreed result has no refund, no hand-over and no required fact: the check does not look for "repair first". Ola's question passed in run 2: after it said that no order was found, the reply gave the shop's general return dates, and so it contained the required fact "31 January".
 
-**This lesson's help desk**: in all eight answers to the four messages, the first step found the order number. So change A also worked on four messages that it was not written for.
+**This lesson's help desk**: in all eight answers to the four messages, the reading step found the order number. So change A also worked on four messages that it was not written for.
 
 This result has limits:
 
@@ -273,7 +273,7 @@ Use the setup from [Lesson 1](01-calling-a-model.md#try-it): the folder `example
 
 2. Remove one change, as section 2 did. In `lesson5.py`, replace the three lines of `FIRST_STEP_INSTRUCTIONS` with `FIRST_STEP_INSTRUCTIONS = lesson2.INSTRUCTIONS`. Run `python evaluate.py lesson5`, and compare the saved file with your `lesson5` file from step 1. Then read Hal's [`cushions-from`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/shop/messages.json#L88-L90) in the new file, with the lines of step 1 and that id. Undo the edit with `git checkout lesson5.py`.
 
-    **What you will see:** below the failures, a "First step" block. It lists each message where the first step found other order numbers than the customer wrote, and `(answer right)` means that the answer passed the check anyway. In all five of our runs without A, the block had `cushions-from` with the words `(answer right)`, and the reply ended with "Proposed refund: £41.00. A colleague checks it before anything is paid."
+    **What you will see:** below the failures, a "Reading step" block. It lists each message where the reading step found other order numbers than the customer wrote, and `(answer right)` means that the answer passed the check anyway. In all five of our runs without A, the block had `cushions-from` with the words `(answer right)`, and the reply ended with "Proposed refund: £41.00. A colleague checks it before anything is paid."
 
 3. Optional, with a Langfuse account and keys as in the example's [guide](https://github.com/d85275/ai-engineering-handbook/tree/main/examples/helpdesk#langfuse): run `python langfuse_eval.py upload`, then `python langfuse_eval.py run lesson3` and `python langfuse_eval.py run lesson5`. Then open the two experiments in Langfuse.
 
@@ -296,6 +296,6 @@ In section 1, this lesson's help desk passed the check on 26 and 27 of the 30 me
 ## Sources
 
 - Langfuse documentation: [Datasets](https://langfuse.com/docs/evaluation/experiments/datasets) · [Experiments via SDK](https://langfuse.com/docs/evaluation/experiments/experiments-via-sdk) · [Environments](https://langfuse.com/docs/observability/features/environments). All three pages were read on 18 December 2026; that experiments get the environment `sdk-experiment` is from the source code of Langfuse's Python SDK 5.3.0
-- Our own runs of [`evaluate.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/evaluate.py) on 28 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. The success rules were written before the runs, and no model call failed. Five rounds on the 30 messages of the main test set, each round with one run of Lesson 3's help desk, of Lesson 5's, and of three copies of Lesson 5's in which only `lesson5.py` differs: without the first step's new sentence, without the two lines of the `if` in `find_orders` (with no order number, it sends no orders), and with only rule 13 after Lesson 3's instructions. Section 1's pairs are rounds 1 and 2 of Lesson 3's help desk and of Lesson 5's; Lesson 4 reports the same two runs of Lesson 3's help desk. Then Lesson 3's help desk and Lesson 5's on the 10 messages kept apart, two runs each. The output of `evaluate.py compare` and the lines that Try it quotes from our saved runs need no model and are from the same day
+- Our own runs of [`evaluate.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/evaluate.py) on 28 December 2026: `claude-agent-sdk` 0.2.194 with its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`), a Claude Code login. The success rules were written before the runs, and no model call failed. Five rounds on the 30 messages of the main test set, each round with one run of Lesson 3's help desk, of Lesson 5's, and of three copies of Lesson 5's in which only `lesson5.py` differs: without the reading step's new sentence, without the two lines of the `if` in `find_orders` (with no order number, it sends no orders), and with only rule 13 after Lesson 3's instructions. Section 1's pairs are rounds 1 and 2 of Lesson 3's help desk and of Lesson 5's; Lesson 4 reports the same two runs of Lesson 3's help desk. Then Lesson 3's help desk and Lesson 5's on the 10 messages kept apart, two runs each. The output of `evaluate.py compare` and the lines that Try it quotes from our saved runs need no model and are from the same day
 - Langfuse experiments on 28 December 2026, with Langfuse's Python SDK 5.3.0 on Langfuse Cloud: the dataset uploaded again, then one experiment for Lesson 3's help desk and one for Lesson 5's
 - These runs replace the runs of 18, 19 and 27 December 2026, which were made before one sentence was removed from Lesson 3's instructions ([Lesson 3's Sources](03-answers-from-your-own-data.md#sources)). That an experiment against an old copy of the dataset still finishes and reports a score is from an experiment of 18 December 2026 with an earlier version of Lesson 5's help desk: its `pass_rate` was 0.800 against a copy whose agreed results were out of date, and 0.900 after the dataset was uploaded again. We did not make that experiment again

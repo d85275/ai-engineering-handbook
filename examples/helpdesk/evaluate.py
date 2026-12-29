@@ -100,7 +100,7 @@ SETS = {"daily": ("messages.json", "owner_results.json"),
         "from-use-new": ("from_use_new.json", "from_use_new_results.json")}  # Lesson 9: new messages, to test the fix
 
 
-# What the first step found for the message being run. Lesson 2's check_requests() reports it, so while
+# What the reading step found for the message being run. Lesson 2's check_requests() reports it, so while
 # eval_run() runs, it puts eval_record_first_step() in its place: the same result, plus a copy for the eval.
 # The help desk itself never calls this, and after the run check_requests() is Lesson 2's function again.
 FIRST_STEP = contextvars.ContextVar("first_step", default=None)
@@ -116,13 +116,13 @@ def eval_record_first_step(data, email):
 
 
 def eval_first_step(found, expected):
-    """Compare the order numbers that the first step found with the owner's list. A note, not a failure:
+    """Compare the order numbers that the reading step found with the owner's list. A note, not a failure:
     the customer gets the reply, so only eval_answer() decides whether a message is right."""
     if not found:
         return None
     numbers = sorted({n for _, n, _ in found[0] if n})
     wanted = sorted(expected.get("order_numbers") or [])
-    return None if numbers == wanted else f"first step found {numbers or 'no number'}, expected {wanted or 'no number'}"
+    return None if numbers == wanted else f"reading step found {numbers or 'no number'}, expected {wanted or 'no number'}"
 
 
 def eval_own_state(number, message):
@@ -223,7 +223,7 @@ async def eval_run(lesson_name, which="daily"):
             print(f"  {r['id']:20} {'; '.join(r['problems'])}")
     notes = [r for r in rows if r["first_step_note"]]
     if notes:
-        print("\nFirst step (a note, not counted):")
+        print("\nReading step (a note, not counted):")
         for r in notes:
             print(f"  {r['id']:20} {r['first_step_note']}{'' if r['problems'] else ' (answer right)'}")
     with_steps = [r for r in rows if "wrong_actions" in r]

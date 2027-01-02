@@ -1,6 +1,6 @@
 # Module 3 outline — Knowledge and larger agents
 
-Status: **draft for the owner's approval**, written on 19 December 2026 while the owner was away, and revised the same day after review round 1 (`lesson-structure` and one independent reviewer in the role of a hiring engineer; both said "not ready as written"). The reviews have not been run on this revision. Nothing here is decided until the owner approves it. No lesson, no example and no line of `CURRICULUM.md` was changed.
+Status: **draft for the owner's approval**, written on 19 December 2026 while the owner was away, and revised the same day after review round 1 (`lesson-structure` and one independent reviewer in the role of a hiring engineer; both said "not ready as written"). The reviews have not been run on this revision. Nothing here is decided until the owner approves it. No lesson, no example and no line of `CURRICULUM.md` was changed. A lesson on many tools was proposed on 2 January 2027 (section 12); it is not reviewed, and sections 2 to 11 do not include it yet.
 
 No result is stated in this file. Every "Check" says what will be measured and which rule is written before the run. The module title is a working title (open question 10).
 
@@ -312,3 +312,45 @@ Each answer names the contracts that change with it.
 8. **Where do the lesson files live?** **Recommended:** a new folder beside `examples/helpdesk/` that starts from a copy of Module 2's newest help desk (`lesson9.py`), with files named after Module 3's lessons, so that Module 2's files and results stay as published. **Changes:** `CURRICULUM.md` line 308.
 9. **Does `propose_refund` belong on the MCP server?** **Recommended:** not in Module 3, with the reason in the lesson: over stdio the caller is whoever started the server, and a tool that proposes money should know the caller's role. It returns in Module 4, Lesson 4 (its open question 4). **Changes:** Lesson 8's "Reader builds".
 10. **The order of Lessons 7 and 8, and the title.** The MCP server could also follow Lesson 4, once the search tool exists. **Recommended:** as drafted: the server last, because Lesson 7's search agent is one more tool to think about offering, and the title "Knowledge and larger agents". **Changes with the other order:** the bridges of Lessons 4, 5 and 7, and the help desk as an MCP client moves to after Lesson 5.
+
+## 12. Proposed addition of 2 January 2027: a lesson on many tools
+
+Added at the owner's request on 2 January 2027. Not reviewed. Like the rest of this file, nothing here is decided until the owner approves the outline. Sections 2 to 11 are unchanged and still number the lessons without it; the last part of this section lists what changes if it is accepted.
+
+**Why.** A feature that keeps growing gets more tools, and too many tools, or tools that overlap, can confuse the model: it picks the wrong one, or none. The owner's view is that a reader who keeps extending an AI feature is likely to face this, and that telling when a job needs a tool, and when instructions or code are enough, is an important ability. Module 1, Lesson 3 gives the advice in one table and one paragraph, for a coding agent's MCP server; no lesson measures it for a product. No job-posting figure was counted for this topic.
+
+**Place.** After Lesson 6 (Long conversations and memory) and before Lesson 7 (A second agent), which become Lessons 8 and 9. By then the help desk has six tools: Module 2's four (`get_parcel`, `get_repair`, `propose_refund`, `hand_over`), `search_handbook` (4) and the memory tool (6). So the growth is the module's own, not invented for the lesson. It is kept apart from "A second agent", which starts from a different problem (a broad question fills the request with passages); moving a group of tools to a second agent is one of this lesson's fixes, so the lesson leads into that one.
+
+### Module 3, Lesson 7 (proposed) — When one agent has many tools
+
+- **Question:** when the help desk gets more tools, does the model still pick the right one, and what do you do when it does not?
+- **Problem at the start:** the shop adds two jobs, for example changing a delivery address and cancelling an order. Each is one more tool, and one of them overlaps with a tool the help desk already has. Nobody has checked which tool the model picks for each message.
+- **Starts from:** a Python function as a tool, facts up front or by tools (Module 2, Lesson 7: apply); limits in code for tools that act (Module 2, Lesson 8: apply); tool names, inputs, results and errors for a model, and "more tools are not always better" (Module 1, Lesson 3: apply); the own loop (5); the memory tool (6).
+- **Reader builds:**
+    - **A test of tool choice:** made-up messages, each with the tool or tools it should use and the ones it must not use, written before the run. Code scores the tool calls of each run, as Module 2, Lesson 7 scores wrong actions by the final result.
+    - **The help desk with more tools:** the six tools, then eight or more, with one overlapping pair on purpose. The same test before and after.
+    - **Fixes, each measured on its own:** merge the overlapping tools into one; clearer names and descriptions; offer only the tools that a step needs; and, named for the next lesson, a group of tools in a second agent.
+    - **The decision for each new job:** code, a tool or instructions. Code for what code can decide in advance; a tool for a fact that code cannot know to fetch in advance, or for an action; instructions for how to write and choose, with the test "what happens if the model ignores it?".
+- **Check:** the tool-choice test with six tools and with more, runs alternating, at least 5 per side; the main test set, so that a fix that helps tool choice does not make replies worse. The rule is written first (section 5 form below). The lesson reports the result as it comes: if the model picks as well with more tools, the finding is that this help desk does not need a fix yet, and the lesson still teaches the test, because another feature, model or set of tools can behave differently.
+- **Reader can:** decide whether a new job needs code, a tool or instructions; write a test of tool choice; measure what more tools do to it; and choose a fix by measurement.
+- **Owns:** the choice between code, a tool and instructions for a product's agent; a test of tool choice; how many tools an agent gets, and overlapping tools; merging, describing and offering fewer tools as fixes.
+- **Leaves out:** the interface of one tool as advice (Module 1, Lesson 3); the size of a tool's result (4); a second agent as a build (the next lesson); choosing between a tool, a skill and an MCP server for a coding agent (Module 1, Lesson 3).
+- **Next problem:** the right tools, but a broad question ("which of your lamps can stand outside?") still loads many passages before the first answer, and the searches run one after another. This is Lesson 6's "Next problem" today, and it moves here.
+
+**Form of the rule (section 5):** a test of about 40 messages for tool choice and the main test set (30). "More tools make choice worse" means at least 3 more wrong choices of 40 in every pair of runs; a fix is "better" only if it is better by the same margin on the same messages, runs alternating, and the main test set is not more than D = 2 lower.
+
+**Sources to read before the draft:** Anthropic, [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents) (too many or overlapping tools; consolidating tools; namespacing), already in section 8 for Lesson 4; Anthropic, [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) (a human engineer who cannot say which tool fits; Module 1, Lesson 3 gives it in its own words, so check the exact wording); the Claude docs on loading tools on demand, if a documented way exists for the SDK and for the Messages API: to find and read, not yet opened.
+
+**Changes if it is accepted:**
+
+| Where | Change |
+|---|---|
+| Section 1 | The module goal adds: "decide whether a job needs code, a tool or instructions, and measure whether more tools confuse the model" |
+| Section 2, story table | A new row 7 with this lesson's problem, question and "Ends on"; today's rows 7 and 8 become 8 and 9; Lesson 6's "Ends on" leads to this lesson |
+| Section 2, "Who decides and who acts" | A new row 7: the model chooses among more tools; code decides which tools each step offers, and scores the choice |
+| Section 3 | This contract as Lesson 7; today's Lessons 7 and 8 renumbered, with every "(7)" and "Lesson 8" in their contracts; Lesson 6's "Next problem" replaced by the problem above |
+| Section 4 | "Lessons 6 to 8" becomes "Lessons 6 to 9"; the table's Lesson 7 and Lesson 8 rows become 8 and 9 |
+| Section 5 | A new row 7 with the rule above; rows 7 and 8 become 8 and 9 |
+| Section 8 | The sources above, for Lesson 7 |
+| Sections 10 and 11 | Risk 3 and open question 6 count nine lessons; risk 7 says nine is above the size asked for; open question 10 names Lessons 8 and 9 |
+| `editorial/CURRICULUM.md` | The row "Tool design for a product's agent" under "Topics no lesson covers yet" names this lesson as its planned home |

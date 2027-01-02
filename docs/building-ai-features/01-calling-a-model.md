@@ -1,8 +1,8 @@
 # Lesson 1 — Calling a model
 
-**Module 2 · Building AI features · Version 1.3.2 · Last revised 31 December 2026**
+**Module 2 · Building AI features · Version 1.4.0 · Last revised 2 January 2027**
 
-About 30 minutes to read, and about ten minutes for Try it. Read Module 1 first, especially [Lesson 1](../harness-engineering/01-agent-architecture.md) and [Lesson 2](../harness-engineering/02-context-engineering.md).
+About 25 minutes to read, and about ten minutes for Try it. Read Module 1 first, especially [Lesson 1](../harness-engineering/01-agent-architecture.md) and [Lesson 2](../harness-engineering/02-context-engineering.md).
 
 In every lesson of Module 1, a program that someone else built asked the model for you. Claude Code sent each model request, kept the session and counted the tokens. In Module 2 you build an AI feature yourself: a part of a product that asks a model. So your own code has to ask the model.
 
@@ -122,23 +122,21 @@ async def main():
             print()
 ```
 
-`answer_safely` calls `answer`, and returns `False` when the call fails or takes too long. In the output of our run, look for the word "lamp" in the second answer. The script also prints, under each answer, the model that answered and four token counts; the text after the output explains them:
+`answer_safely` calls `answer`, and returns `False` when the call fails or takes too long. In the output of our run, look for the word "lamp" in the second answer. The script also prints, under each answer, the model that answered and two token counts; the text after the output explains them:
 
 ```text
 Customer: Hello, my name is Ana. I bought a lamp last week.
-Help desk: Hi Ana, thanks for reaching out! I'm sorry, I don't have details about your order here, but I'd be glad to help with questions about your lamp, returns, or anything else. What can I do for you?
+Help desk: Hi Ana, thanks for reaching out! How can I help you with your lamp purchase today?
   model: claude-haiku-5-5
-  tokens in: 2, read from cache: 629, written to cache: 0, out: 68
+  tokens in: 631, out: 109
 
 Customer: What did I say that I bought?
-Help desk: You mentioned you bought a lamp last week. I don't have your order details, so I can't see the exact model or order number. If you share the order number, I can help with questions about it.
+Help desk: You said you bought a lamp last week. I don't have your order details, so if you share your order number or the lamp's name, I can help with it.
   model: claude-haiku-5-5
-  tokens in: 2, read from cache: 0, written to cache: 732, out: 54
+  tokens in: 776, out: 43
 ```
 
 The second customer message does not contain the word "lamp", but the second answer does. The runtime sent the first message and the first answer again, together with the second message.
-
-Both answers are longer than the two short sentences that the instructions ask for: instructions guide the model, they do not force it.
 
 ### Why count the tokens?
 
@@ -148,38 +146,15 @@ Count the tokens for three reasons:
 - **Size.** The input tokens and the answer must fit in the model's context window.
 - **What the runtime really sends.** Your code passes one message, and the counts show how large the request was.
 
-So print the counts from the start of your project. The `ResultMessage` carries them in its `usage` field. The script prints four of them: three for the input, which is the request, and one for the output, which is the answer (`output_tokens`). It takes the model's name from the field `model_usage`.
+So print the counts from the start of your project. The `ResultMessage` carries them in its `usage` field. The script prints two: the input tokens, which are the request, and the output tokens, which are the answer (`output_tokens`). It takes the model's name from the field `model_usage`.
 
-### Why are there three input numbers?
-
-Because of the **prompt cache**. The provider can keep the start of a request, its prefix, for a short time, when the request asks for it. Claude Code's requests ask for it. When a later request begins with the same text, the provider reads that part from the cache, which costs less than normal input. Storing a part costs more than normal input, so the cache saves money only when a later request reads it.
-
-So each input token of a request is counted in one of three numbers:
-
-- **Read from the cache** (`cache_read_input_tokens`): the token is in a part of the request that the provider had already stored.
-- **Written to the cache** (`cache_creation_input_tokens`): the token is in a part that this request stored, for later requests.
-- **Input, not from the cache** (`input_tokens`): the token is in neither part. The script prints this number as `tokens in`: it is not the whole input.
-
-Added together, the three numbers are all the input tokens of the request. These are the counts of our run:
-
-| | Input, not from the cache | Read from the cache | Written to the cache | Input in total (the sum) | Output |
-|---|---|---|---|---|---|
-| First answer | 2 | 629 | 0 | 631 | 68 |
-| Second answer | 2 | 0 | 732 | 734 | 54 |
-
-The first number was 2 in every answer of our runs. Almost all of each request, the new message included, was read from the cache or written to it. We do not know which 2 tokens were left.
-
-**How long is a part kept?** The API's default time is 5 minutes ([Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). Claude Code asks for one hour instead when you log in with a Claude subscription and stay within the usage that your plan includes. This holds for Agent SDK requests too ([How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching#which-ttl-each-request-gets)).
+The input needs one step more, because of the **prompt cache**. The provider can keep the start of a request for a short time, when the request asks for it, and Claude Code's requests ask for it. When a later request begins with the same text, the provider reads that part from the cache, which costs less than normal input ([Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)). So `usage` counts the input in three parts: the tokens read from the cache (`cache_read_input_tokens`), the tokens stored in it for later requests (`cache_creation_input_tokens`), and the rest (`input_tokens`). The script adds the three. `input_tokens` alone is not the whole input: it can be only a few tokens of a large request.
 
 **The cache is not memory.** Your request must still contain all the text. The cache only lets the provider process the stored part more cheaply and faster. The model sees the same request either way.
 
-**What was already stored decides how many input tokens are counted in each of the three numbers.** In our run, even the first answer read 629 tokens from the cache. An earlier run of the script within the hour had probably stored the start of the same request: the runtime's text, our instructions and the same first message. The second answer read nothing from the cache and wrote 732 tokens. We do not know why. In another run on the same day, hours later, the second answer read 629 tokens and wrote 160. So a read of 0 in your own run does not mean that your code is wrong. In a product, a read of 0 on every request is worth a look: the start of the request may change each time, and writing to the cache costs more than normal input.
-
 ### What do the input totals of our run show?
 
-Compare the totals, not the three numbers.
-
-- **The second request is larger: 734 input tokens against 631.** Your code sent only the new message, but the runtime sent the whole conversation so far. So a long conversation uses more input tokens with every message.
+- **The second request is larger: 776 input tokens against 631.** Your code sent only the new message, but the runtime sent the whole conversation so far. So a long conversation uses more input tokens with every message.
 - **The first request is larger than our text.** Our instructions and the first message are fewer than 30 words, but the request had 631 input tokens. Our string replaced the SDK's default system prompt, but the runtime still adds text of its own to the request: the date and the email address of section 2, and much more that we did not list.
 
 Every one of these tokens is counted on somebody's account. So far, the script has not said whose account.
@@ -284,7 +259,7 @@ Here is the body of such a request, for Ana's second message. We wrote it oursel
   "system": "You answer customers of a small online shop. Answer in one or two short sentences.",
   "messages": [
     {"role": "user", "content": "Hello, my name is Ana. I bought a lamp last week."},
-    {"role": "assistant", "content": "Hi Ana, thanks for reaching out! I'm sorry, I don't have details about your order here, but I'd be glad to help with questions about your lamp, returns, or anything else. What can I do for you?"},
+    {"role": "assistant", "content": "Hi Ana, thanks for reaching out! How can I help you with your lamp purchase today?"},
     {"role": "user", "content": "What did I say that I bought?"}
   ]
 }
@@ -325,7 +300,7 @@ Use a normal terminal, not a terminal inside a Claude Code session. A shell insi
 
 2. Check two things:
     - **Does the second answer name the lamp?**
-    - **Is the second request larger?** Add the three input numbers of each answer: "tokens in", "read from cache" and "written to cache". The second total should be larger than the first, as in our table, 734 against 631. This shows that the runtime sent the whole conversation, not only your new message. Do not compare the two cache numbers with ours: how the tokens split between them depends on what was stored before your run.
+    - **Is the second request larger?** Compare "tokens in" of the two answers. The second should be larger than the first, as in our output, 776 against 631. This shows that the runtime sent the whole conversation, not only your new message.
 
 3. Open `lesson1.py`, add a third message to the list `CUSTOMER_MESSAGES`, for example `"What was my name?"`, and run `python lesson1.py` again.
 
@@ -352,12 +327,11 @@ The help desk can now answer, and continue a conversation. But each answer is a 
 ## Sources
 
 - Claude Agent SDK: [Overview](https://code.claude.com/docs/en/agent-sdk/overview) · [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting) · [Quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart) · [Python reference](https://code.claude.com/docs/en/agent-sdk/python) · [Custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools) · [Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features) · [Modifying system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts) · [Agent loop](https://code.claude.com/docs/en/agent-sdk/agent-loop) · [Sessions](https://code.claude.com/docs/en/agent-sdk/sessions)
-- Claude Code: [How Claude Code uses prompt caching](https://code.claude.com/docs/en/prompt-caching) · [Error reference](https://code.claude.com/docs/en/errors) · [Environment variables](https://code.claude.com/docs/en/env-vars) · [Model configuration](https://code.claude.com/docs/en/model-config)
+- Claude Code: [Error reference](https://code.claude.com/docs/en/errors) · [Environment variables](https://code.claude.com/docs/en/env-vars) · [Model configuration](https://code.claude.com/docs/en/model-config)
 - Claude API: [Messages API reference](https://platform.claude.com/docs/en/api/messages) · [Using the Messages API](https://platform.claude.com/docs/en/build-with-claude/working-with-messages) · [Errors](https://platform.claude.com/docs/en/api/errors) · [Stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons) · [Streaming](https://platform.claude.com/docs/en/build-with-claude/streaming) · [Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) · [Pricing](https://platform.claude.com/docs/en/about-claude/pricing) · [Python SDK](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/python)
 - Our own runs, all with `claude-agent-sdk` 0.2.194 and its own Claude Code 2.1.347, Claude Haiku 5.5 (`claude-haiku-5-5`) and a Claude Code login:
-    - "Our run" of [`lesson1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson1.py) and `lesson1.py --fail`: 15 December 2026.
-    - Try it step 3 ("when we ran this step ourselves"): `lesson1.py` with a third message, the same day.
-    - "Another run on the same day, hours later": a short script that uses `lesson1.py`'s options and messages and prints the whole `usage` field. It showed that the 160 tokens were stored for one hour.
+    - "Our run" of [`lesson1.py`](https://github.com/d85275/ai-engineering-handbook/blob/main/examples/helpdesk/lesson1.py): 2 January 2027. `lesson1.py --fail`: 15 December 2026.
+    - Try it step 3 ("when we ran this step ourselves"): `lesson1.py` with a third message, 15 December 2026, when the script still printed the three input counts; the totals are their sums.
     - The test of a session after a time-out: two runs on 17 December 2026, with the same result in both: no answer in time, then the late answer, then BANANA.
     - The values of `is_error` and `subtype` for the unknown model: a run on 15 December 2026 of a version of the script that printed the text before it checked the result.
     - The runtime's date and the account's email address: read in a logged request on 21 December 2026.

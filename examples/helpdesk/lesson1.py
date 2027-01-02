@@ -49,11 +49,11 @@ async def answer(client, text):
                 return False
             print("Help desk:", " ".join(texts))
             usage = message.usage or {}
+            # The input is counted in three parts (see the lesson); added up, they are the whole request.
+            tokens_in = sum(usage.get(key) or 0 for key in
+                            ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
             print(f"  model: {', '.join(message.model_usage or {})}")
-            print(f"  tokens in: {usage.get('input_tokens')}, "
-                  f"read from cache: {usage.get('cache_read_input_tokens')}, "
-                  f"written to cache: {usage.get('cache_creation_input_tokens')}, "
-                  f"out: {usage.get('output_tokens')}")
+            print(f"  tokens in: {tokens_in}, out: {usage.get('output_tokens')}")
     return True
 
 

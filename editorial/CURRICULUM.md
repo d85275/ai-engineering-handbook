@@ -28,7 +28,7 @@ The module is one argument. Each lesson ends on the problem that the next one so
 
 | Lesson | Status | Question | Ends on (the bridge) |
 |---|---|---|---|
-| 1. Calling a model | [Published](../docs/building-ai-features/01-calling-a-model.md) (1.3.2) | What happens when your own code asks a model? | The customer asks about an order, and its number is somewhere inside the text |
+| 1. Calling a model | [Published](../docs/building-ai-features/01-calling-a-model.md) (1.4.0) | What happens when your own code asks a model? | The customer asks about an order, and its number is somewhere inside the text |
 | 2. Output that code can use | [Published](../docs/building-ai-features/02-output-that-code-can-use.md) (1.3.0) | How do you turn a customer's message into data that code can use? | Code has the right order, but the model does not know the order or the shop's rules |
 | 3. Answers from your own data | [Published](../docs/building-ai-features/03-answers-from-your-own-data.md) (1.3.0) | How does the model answer from the shop's data, which your code fetches, and what happens when that data is not enough? | The replies already go out. Most look right, but some said something false, and not every case that needed a person reached one |
 | 4. Testing a feature that varies | [Published](../docs/building-ai-features/04-testing-a-feature-that-varies.md) (1.2.3) | How often does the help desk pass a check of its answers, and why does it fail? | The score is known and each failure has a cause and a place where it can be changed, but two runs of the same help desk already differ. How do you show that a change fixed a failure, and that the difference is not chance? |
@@ -172,7 +172,7 @@ In this table, the eval (the check and the judge) is not a row of its own, becau
 - **Read, not run:** a small table, SDK beside raw Messages API: the messages sent again on every turn, `system`, `max_tokens`, `stop_reason`, `usage`, the errors for "too many requests" and "overloaded", and one line on streaming. Marked "not run in this course", with a link.
 - **One line each:** a turn is one answer of the model, which may ask for tool calls; this lesson's help desk allows one turn (Lesson 7). Use only made-up data. Where the runtime runs (on your server, next to your code) and that the SDK is one way among several: a mention; hosting is Module 4.
 - **Leaves out:** the form of the output (2); shop facts (3); turns and the loop (7).
-- **Version and length:** version 1.3.2 (31 December 2026), about 4,500 words of prose, read in about 30 minutes, and about ten minutes for Try it (the lesson's own estimate).
+- **Version and length:** version 1.4.0 (2 January 2027), about 4,100 words of prose, read in about 25 minutes, and about ten minutes for Try it (the lesson's own estimate).
 - **Next problem:** the customer asks about an order. Its number is somewhere inside the text.
 
 ### Module 2, Lesson 2 — Output that code can use

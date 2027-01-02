@@ -29,9 +29,21 @@ While you read, note each place where you:
 - see a field or argument of a test file or function (such as `later_checks` or `stage`) that a later sentence relies on, but that was never explained;
 - see printed output, or a table built from it, that does not account for every failure in the score.
 
+**Then, six searches.** A smooth sentence can still leave a reader without what they need, so do not rely on noticing. Go through the lesson again for each search below, and check every entry it names, also those that seem fine. Report only the entries with a problem, and say how many entries you checked.
+
+A. **The reason for each thing.** Every test, run, experiment, example, table, list and code excerpt. Write in one line why it is in the lesson, using only what the lesson says before it or where it starts. If the lesson does not say why there, report: "Why do we do this?", and the sentence that gives the reason.
+B. **The problem behind each answer.** Every sentence that gives a solution, a result, a decision or a conclusion ("The solution is…", "So…", "This means…", "We removed…"). Name the problem or question it answers, as the text states it at that place. If it is not stated there, report: "The answer to what?", and the wording that names it.
+C. **Each new name.** Every bold term, name in quotes, "called", "from here on", and every name for a step, a part, a field or a kind of failure. Write what you would guess it means from the name alone, then what it means. If the guess is vague or wrong, report it with a name that says what it is. Also report each field or value of the code that the text talks about without giving its name in the code.
+D. **Each reference back.** Every mention of a test message (by id or by customer), a rule by number, a reason code, "the sentence", "this result" or "the change". If you would have to look back more than one paragraph to know what it is, report it, with the few words that say it where it stands.
+E. **Each note and cell.** Every note in a diagram and every label or cell in a table. If it could be read as doing something that it does not do, or says less than you need, report it with better wording.
+F. **Each sentence that you read twice,** or whose phrasing is strange. Report it with plain wording.
+
+Do not report the last sentence of a section when it leads to the next section: the handbook requires it.
+
 Report:
 1. In your own words, in at most five sentences: what does the lesson teach, and what can you do now? If you cannot say, that is the most important finding.
 2. **Verdict:** pass or fail. The lesson fails if one "must fix" finding exists.
 3. **Findings.** For each one: MUST FIX (you were lost, misunderstood something, or could not do a step), SHOULD FIX or MINOR; the exact text and its section; what you did not understand; and clearer wording.
+4. **Searches A to F:** for each, the number of entries checked, then each entry with a problem: the section, the exact text, the question, and the new wording.
 
 Do not check facts and do not edit anything. Do not invent findings. "I could follow everything" is a good result.
